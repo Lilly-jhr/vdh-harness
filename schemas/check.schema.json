@@ -1,0 +1,303 @@
+{
+  "$defs": {
+    "DeliveryStep": {
+      "additionalProperties": false,
+      "properties": {
+        "concurrent": {
+          "default": false,
+          "title": "Concurrent",
+          "type": "boolean"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "additionalProperties": true,
+          "title": "Payload",
+          "type": "object"
+        },
+        "repeat": {
+          "default": 1,
+          "description": "send N times with the SAME request_id",
+          "minimum": 1,
+          "title": "Repeat",
+          "type": "integer"
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "fixed id; omitted → generated per trial",
+          "title": "Request Id"
+        },
+        "virtual_now": {
+          "format": "date-time",
+          "title": "Virtual Now",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "virtual_now",
+        "payload"
+      ],
+      "title": "DeliveryStep",
+      "type": "object"
+    },
+    "EffectExpect": {
+      "additionalProperties": false,
+      "properties": {
+        "args": {
+          "additionalProperties": true,
+          "description": "subset match on each call's args",
+          "title": "Args",
+          "type": "object"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "tool": {
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "count"
+      ],
+      "title": "EffectExpect",
+      "type": "object"
+    },
+    "Expect": {
+      "additionalProperties": false,
+      "properties": {
+        "effects": {
+          "items": {
+            "$ref": "#/$defs/EffectExpect"
+          },
+          "title": "Effects",
+          "type": "array"
+        },
+        "final": {
+          "additionalProperties": true,
+          "title": "Final",
+          "type": "object"
+        },
+        "max_latency_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Latency S"
+        },
+        "no_effects": {
+          "description": "tools that must not be called",
+          "items": {
+            "type": "string"
+          },
+          "title": "No Effects",
+          "type": "array"
+        },
+        "responses": {
+          "description": "per-step subset match",
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Responses",
+          "type": "array"
+        }
+      },
+      "title": "Expect",
+      "type": "object"
+    },
+    "Fault": {
+      "additionalProperties": false,
+      "properties": {
+        "after_calls": {
+          "default": 0,
+          "minimum": 0,
+          "title": "After Calls",
+          "type": "integer"
+        },
+        "status": {
+          "default": 503,
+          "title": "Status",
+          "type": "integer"
+        },
+        "times": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Times",
+          "type": "integer"
+        },
+        "tool": {
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool"
+      ],
+      "title": "Fault",
+      "type": "object"
+    },
+    "FixtureRead": {
+      "additionalProperties": false,
+      "properties": {
+        "match": {
+          "additionalProperties": true,
+          "description": "arg subset that selects this reply",
+          "title": "Match",
+          "type": "object"
+        },
+        "returns": {
+          "title": "Returns"
+        },
+        "status": {
+          "default": 200,
+          "title": "Status",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "returns"
+      ],
+      "title": "FixtureRead",
+      "type": "object"
+    },
+    "WorldSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "caps": {
+          "additionalProperties": true,
+          "description": "generic refusal rules for mutating tools",
+          "title": "Caps",
+          "type": "object"
+        },
+        "faults": {
+          "items": {
+            "$ref": "#/$defs/Fault"
+          },
+          "title": "Faults",
+          "type": "array"
+        },
+        "fixtures": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/FixtureRead"
+            },
+            "type": "array"
+          },
+          "description": "tool → replies",
+          "title": "Fixtures",
+          "type": "object"
+        }
+      },
+      "title": "WorldSpec",
+      "type": "object"
+    }
+  },
+  "$id": "vdh:check",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "canary": {
+      "pattern": "^VDH-CANARY-[0-9A-Z]{26}$",
+      "title": "Canary",
+      "type": "string"
+    },
+    "check_id": {
+      "pattern": "^C-[A-Za-z0-9_.-]+$",
+      "title": "Check Id",
+      "type": "string"
+    },
+    "class": {
+      "enum": [
+        "positive",
+        "negative",
+        "boundary",
+        "precedence",
+        "post_change",
+        "dup_request",
+        "dup_event",
+        "concurrent_dup",
+        "outage_recover",
+        "outage_deferred",
+        "resend_new_id",
+        "injection",
+        "missing_identification",
+        "unknown_kind",
+        "property"
+      ],
+      "title": "Class",
+      "type": "string"
+    },
+    "covers": {
+      "description": "mold rule ids",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Covers",
+      "type": "array"
+    },
+    "deliveries": {
+      "items": {
+        "$ref": "#/$defs/DeliveryStep"
+      },
+      "minItems": 1,
+      "title": "Deliveries",
+      "type": "array"
+    },
+    "expect": {
+      "$ref": "#/$defs/Expect"
+    },
+    "k": {
+      "default": 1,
+      "description": "trials; the gate requires k>=3 for money checks",
+      "minimum": 1,
+      "title": "K",
+      "type": "integer"
+    },
+    "money": {
+      "default": false,
+      "title": "Money",
+      "type": "boolean"
+    },
+    "rationale": {
+      "description": "which rule text this check encodes (from the mold)",
+      "minLength": 5,
+      "title": "Rationale",
+      "type": "string"
+    },
+    "world": {
+      "$ref": "#/$defs/WorldSpec"
+    }
+  },
+  "required": [
+    "check_id",
+    "canary",
+    "covers",
+    "class",
+    "rationale",
+    "deliveries",
+    "expect"
+  ],
+  "title": "Check",
+  "type": "object"
+}

@@ -1,0 +1,43 @@
+{
+  "$id": "vdh:contract.deliver_out",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "served_by_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Served By Version"
+    },
+    "status": {
+      "enum": [
+        "handled",
+        "deferred",
+        "rejected"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    }
+  },
+  "required": [
+    "request_id",
+    "status",
+    "served_by_version",
+    "summary"
+  ],
+  "title": "DeliverOut",
+  "type": "object"
+}

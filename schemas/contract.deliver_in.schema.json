@@ -1,0 +1,38 @@
+{
+  "$id": "vdh:contract.deliver_in",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "kind": {
+      "title": "Kind",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    },
+    "product_id": {
+      "title": "Product Id",
+      "type": "string"
+    },
+    "request_id": {
+      "minLength": 1,
+      "title": "Request Id",
+      "type": "string"
+    },
+    "virtual_now": {
+      "format": "date-time",
+      "title": "Virtual Now",
+      "type": "string"
+    }
+  },
+  "required": [
+    "product_id",
+    "request_id",
+    "kind",
+    "virtual_now"
+  ],
+  "title": "DeliverIn",
+  "type": "object"
+}

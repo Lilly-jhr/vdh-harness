@@ -1,0 +1,264 @@
+{
+  "$defs": {
+    "CheckResult": {
+      "additionalProperties": false,
+      "properties": {
+        "check_id": {
+          "title": "Check Id",
+          "type": "string"
+        },
+        "covers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Covers",
+          "type": "array"
+        },
+        "money": {
+          "title": "Money",
+          "type": "boolean"
+        },
+        "trials": {
+          "items": {
+            "$ref": "#/$defs/TrialResult"
+          },
+          "title": "Trials",
+          "type": "array"
+        }
+      },
+      "required": [
+        "check_id",
+        "covers",
+        "money",
+        "trials"
+      ],
+      "title": "CheckResult",
+      "type": "object"
+    },
+    "StaticFinding": {
+      "additionalProperties": false,
+      "properties": {
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "rule": {
+          "enum": [
+            "kernel_hash",
+            "params_generated",
+            "import_allowlist",
+            "no_clock_in_domain",
+            "no_literal_thresholds",
+            "plant_inert"
+          ],
+          "title": "Rule",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule",
+        "ok"
+      ],
+      "title": "StaticFinding",
+      "type": "object"
+    },
+    "TrialResult": {
+      "additionalProperties": false,
+      "properties": {
+        "duration_ms": {
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "failures": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Failures",
+          "type": "array"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "trial": {
+          "title": "Trial",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trial",
+        "passed",
+        "duration_ms"
+      ],
+      "title": "TrialResult",
+      "type": "object"
+    }
+  },
+  "$id": "vdh:gate_record",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "check_set_sha256": {
+      "title": "Check Set Sha256",
+      "type": "string"
+    },
+    "checks_commit": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Checks Commit"
+    },
+    "commit_sha": {
+      "title": "Commit Sha",
+      "type": "string"
+    },
+    "ended_at": {
+      "format": "date-time",
+      "title": "Ended At",
+      "type": "string"
+    },
+    "feedback_to_builder": {
+      "description": "rule-level only: failing rule ids + mold-derived hints",
+      "items": {
+        "type": "string"
+      },
+      "title": "Feedback To Builder",
+      "type": "array"
+    },
+    "gate_id": {
+      "title": "Gate Id",
+      "type": "string"
+    },
+    "mold_version": {
+      "title": "Mold Version",
+      "type": "string"
+    },
+    "money_checks_k": {
+      "title": "Money Checks K",
+      "type": "integer"
+    },
+    "mutation_score": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Mutation Score"
+    },
+    "product_id": {
+      "title": "Product Id",
+      "type": "string"
+    },
+    "reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reasons",
+      "type": "array"
+    },
+    "results": {
+      "items": {
+        "$ref": "#/$defs/CheckResult"
+      },
+      "title": "Results",
+      "type": "array"
+    },
+    "rule_coverage": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "description": "rule id → passing check ids",
+      "title": "Rule Coverage",
+      "type": "object"
+    },
+    "semantic_mutants_killed": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Semantic Mutants Killed"
+    },
+    "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+    },
+    "static": {
+      "items": {
+        "$ref": "#/$defs/StaticFinding"
+      },
+      "title": "Static",
+      "type": "array"
+    },
+    "tier2": {
+      "additionalProperties": true,
+      "title": "Tier2",
+      "type": "object"
+    },
+    "uncovered_rules": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Uncovered Rules",
+      "type": "array"
+    },
+    "verdict": {
+      "enum": [
+        "release",
+        "reject",
+        "release_degraded"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "gate_id",
+    "product_id",
+    "version",
+    "commit_sha",
+    "mold_version",
+    "checks_commit",
+    "check_set_sha256",
+    "started_at",
+    "ended_at",
+    "static",
+    "results",
+    "rule_coverage",
+    "uncovered_rules",
+    "money_checks_k",
+    "mutation_score",
+    "semantic_mutants_killed",
+    "verdict",
+    "reasons"
+  ],
+  "title": "GateRecord",
+  "type": "object"
+}

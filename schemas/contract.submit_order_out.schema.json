@@ -1,0 +1,33 @@
+{
+  "$id": "vdh:contract.submit_order_out",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "accepted": {
+      "title": "Accepted",
+      "type": "boolean"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    },
+    "product_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Product Id"
+    }
+  },
+  "required": [
+    "accepted",
+    "product_id",
+    "message"
+  ],
+  "title": "SubmitOrderOut",
+  "type": "object"
+}

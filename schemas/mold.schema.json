@@ -1,0 +1,1647 @@
+{
+  "$defs": {
+    "AppliesBy": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor": {
+          "description": "Which timestamp selects the rule set, e.g. 'ticket.created_at'",
+          "title": "Anchor",
+          "type": "string"
+        },
+        "fallback": {
+          "default": "delivery.virtual_now",
+          "title": "Fallback",
+          "type": "string"
+        }
+      },
+      "required": [
+        "anchor"
+      ],
+      "title": "AppliesBy",
+      "type": "object"
+    },
+    "Approvals": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Channel"
+        },
+        "decision_kind": {
+          "default": "approval.decided",
+          "title": "Decision Kind",
+          "type": "string"
+        },
+        "decision_path": {
+          "default": "$.payload.decision",
+          "title": "Decision Path",
+          "type": "string"
+        },
+        "dedupe_on": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Dedupe On",
+          "type": "array"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Default"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id_path": {
+          "default": "$.payload.approval_id",
+          "title": "Id Path",
+          "type": "string"
+        },
+        "inclusive_at_limit": {
+          "default": false,
+          "title": "Inclusive At Limit",
+          "type": "boolean"
+        },
+        "limit_cents": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limit Cents"
+        },
+        "request_tool": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Request Tool"
+        },
+        "source": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "title": "Source",
+          "type": "array"
+        }
+      },
+      "title": "Approvals",
+      "type": "object"
+    },
+    "Boundary": {
+      "additionalProperties": false,
+      "properties": {
+        "case": {
+          "title": "Case",
+          "type": "string"
+        },
+        "expect": {
+          "title": "Expect",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case",
+        "expect"
+      ],
+      "title": "Boundary",
+      "type": "object"
+    },
+    "Cap": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "default": "none",
+          "enum": [
+            "remaining_paid",
+            "fact",
+            "none"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "source_fact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Fact"
+        }
+      },
+      "title": "Cap",
+      "type": "object"
+    },
+    "ChangelogEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "effective_from": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective From"
+        },
+        "order_id": {
+          "title": "Order Id",
+          "type": "string"
+        },
+        "rules_added": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Rules Added",
+          "type": "array"
+        },
+        "rules_changed": {
+          "items": {
+            "$ref": "#/$defs/RuleChange"
+          },
+          "title": "Rules Changed",
+          "type": "array"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "order_id",
+        "summary"
+      ],
+      "title": "ChangelogEntry",
+      "type": "object"
+    },
+    "Decision": {
+      "additionalProperties": false,
+      "properties": {
+        "alternatives": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Alternatives",
+          "type": "array"
+        },
+        "decision": {
+          "title": "Decision",
+          "type": "string"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Default"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "source": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "title": "Source",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "decision",
+        "reason"
+      ],
+      "title": "Decision",
+      "type": "object"
+    },
+    "Default": {
+      "additionalProperties": false,
+      "description": "A gap nobody filled, closed by the harness's own choice.",
+      "properties": {
+        "alternatives": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Alternatives",
+          "type": "array"
+        },
+        "asked": {
+          "default": false,
+          "description": "True if we asked and got no usable answer.",
+          "title": "Asked",
+          "type": "boolean"
+        },
+        "confirm_question": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What we would ask the client to confirm this default.",
+          "title": "Confirm Question"
+        },
+        "confirm_with": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "persona id best placed to confirm",
+          "title": "Confirm With"
+        },
+        "reason": {
+          "minLength": 8,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "Default",
+      "type": "object"
+    },
+    "DefaultEntry": {
+      "additionalProperties": false,
+      "description": "Index of defaults (each also sits inline on the decision it closes).",
+      "properties": {
+        "alternatives": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Alternatives",
+          "type": "array"
+        },
+        "applies_to": {
+          "description": "rule/section ids",
+          "items": {
+            "type": "string"
+          },
+          "title": "Applies To",
+          "type": "array"
+        },
+        "asked": {
+          "default": false,
+          "title": "Asked",
+          "type": "boolean"
+        },
+        "confirm_with": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confirm With"
+        },
+        "decision": {
+          "title": "Decision",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "topic": {
+          "title": "Topic",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "topic",
+        "decision",
+        "reason"
+      ],
+      "title": "DefaultEntry",
+      "type": "object"
+    },
+    "DeliveryKind": {
+      "additionalProperties": false,
+      "properties": {
+        "deadline_s": {
+          "default": 60,
+          "title": "Deadline S",
+          "type": "integer"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Default"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "handler": {
+          "description": "python 'module:function' inside app/domain or 'kernel:approvals'",
+          "title": "Handler",
+          "type": "string"
+        },
+        "kind": {
+          "description": "e.g. ticket.created, approval.decided, schedule.<name>; '*' wildcard allowed",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload_schema": {
+          "additionalProperties": true,
+          "title": "Payload Schema",
+          "type": "object"
+        },
+        "source": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "title": "Source",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "handler"
+      ],
+      "title": "DeliveryKind",
+      "type": "object"
+    },
+    "ErrorPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "base_backoff_s": {
+          "default": 0.25,
+          "title": "Base Backoff S",
+          "type": "number"
+        },
+        "max_attempts": {
+          "default": 5,
+          "title": "Max Attempts",
+          "type": "integer"
+        },
+        "max_backoff_s": {
+          "default": 8.0,
+          "title": "Max Backoff S",
+          "type": "number"
+        },
+        "retry_on": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "enum": [
+                  "timeout",
+                  "connection"
+                ],
+                "type": "string"
+              }
+            ]
+          },
+          "title": "Retry On",
+          "type": "array"
+        }
+      },
+      "title": "ErrorPolicy",
+      "type": "object"
+    },
+    "Escalation": {
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Default"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "note_required": {
+          "default": true,
+          "title": "Note Required",
+          "type": "boolean"
+        },
+        "source": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "title": "Source",
+          "type": "array"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status"
+        },
+        "triggers": {
+          "description": "rule ids",
+          "items": {
+            "type": "string"
+          },
+          "title": "Triggers",
+          "type": "array"
+        }
+      },
+      "title": "Escalation",
+      "type": "object"
+    },
+    "Example": {
+      "additionalProperties": false,
+      "properties": {
+        "expect": {
+          "additionalProperties": true,
+          "title": "Expect",
+          "type": "object"
+        },
+        "given": {
+          "additionalProperties": true,
+          "title": "Given",
+          "type": "object"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "given",
+        "expect"
+      ],
+      "title": "Example",
+      "type": "object"
+    },
+    "Extraction": {
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/ExtractionField"
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "model_tier": {
+          "default": "cheap",
+          "enum": [
+            "none",
+            "cheap",
+            "mid"
+          ],
+          "title": "Model Tier",
+          "type": "string"
+        }
+      },
+      "title": "Extraction",
+      "type": "object"
+    },
+    "ExtractionField": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "enum": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enum"
+        },
+        "evidence_required": {
+          "default": false,
+          "description": "True → a true/non-null value must carry a verbatim quote from the text.",
+          "title": "Evidence Required",
+          "type": "boolean"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "bool",
+            "str",
+            "enum",
+            "list[str]",
+            "int"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "description"
+      ],
+      "title": "ExtractionField",
+      "type": "object"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Default"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "from_tool": {
+          "title": "From Tool",
+          "type": "string"
+        },
+        "json_path": {
+          "title": "Json Path",
+          "type": "string"
+        },
+        "meaning": {
+          "default": "",
+          "title": "Meaning",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "title": "Source",
+          "type": "array"
+        },
+        "type": {
+          "enum": [
+            "int",
+            "cents",
+            "decimal",
+            "bool",
+            "str",
+            "date",
+            "datetime",
+            "list",
+            "object"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "name",
+        "from_tool",
+        "json_path",
+        "type"
+      ],
+      "title": "Fact",
+      "type": "object"
+    },
+    "Formal": {
+      "additionalProperties": false,
+      "description": "Optional machine-checkable form (small expression DSL, see harness.examiner.formal).",
+      "properties": {
+        "expr": {
+          "title": "Expr",
+          "type": "string"
+        },
+        "vars": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Vars",
+          "type": "object"
+        }
+      },
+      "required": [
+        "expr"
+      ],
+      "title": "Formal",
+      "type": "object"
+    },
+    "GlossaryTerm": {
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Default"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "meaning": {
+          "title": "Meaning",
+          "type": "string"
+        },
+        "source": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "title": "Source",
+          "type": "array"
+        },
+        "term": {
+          "title": "Term",
+          "type": "string"
+        }
+      },
+      "required": [
+        "term",
+        "meaning"
+      ],
+      "title": "GlossaryTerm",
+      "type": "object"
+    },
+    "Guards": {
+      "additionalProperties": false,
+      "properties": {
+        "cap": {
+          "$ref": "#/$defs/Cap"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Default"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kill_switch": {
+          "default": true,
+          "title": "Kill Switch",
+          "type": "boolean"
+        },
+        "max_money_actions_per_entity": {
+          "default": 1,
+          "title": "Max Money Actions Per Entity",
+          "type": "integer"
+        },
+        "money_tools": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Money Tools",
+          "type": "array"
+        },
+        "require_approval_above_cents": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Require Approval Above Cents"
+        },
+        "source": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "title": "Source",
+          "type": "array"
+        },
+        "test_mode_only": {
+          "default": true,
+          "title": "Test Mode Only",
+          "type": "boolean"
+        }
+      },
+      "title": "Guards",
+      "type": "object"
+    },
+    "Metric": {
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Default"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "metric": {
+          "title": "Metric",
+          "type": "string"
+        },
+        "source": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "title": "Source",
+          "type": "array"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "metric",
+        "target"
+      ],
+      "title": "Metric",
+      "type": "object"
+    },
+    "OpenQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "topic": {
+          "title": "Topic",
+          "type": "string"
+        },
+        "why_unresolved": {
+          "title": "Why Unresolved",
+          "type": "string"
+        }
+      },
+      "required": [
+        "topic",
+        "why_unresolved"
+      ],
+      "title": "OpenQuestion",
+      "type": "object"
+    },
+    "OrderRef": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "new_product",
+            "change"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "order_id": {
+          "title": "Order Id",
+          "type": "string"
+        },
+        "received_at": {
+          "format": "date-time",
+          "title": "Received At",
+          "type": "string"
+        },
+        "request_text": {
+          "title": "Request Text",
+          "type": "string"
+        },
+        "sim_run_id": {
+          "title": "Sim Run Id",
+          "type": "string"
+        },
+        "virtual_now": {
+          "format": "date-time",
+          "title": "Virtual Now",
+          "type": "string"
+        }
+      },
+      "required": [
+        "order_id",
+        "kind",
+        "sim_run_id",
+        "received_at",
+        "virtual_now",
+        "request_text"
+      ],
+      "title": "OrderRef",
+      "type": "object"
+    },
+    "Param": {
+      "additionalProperties": false,
+      "properties": {
+        "inclusive": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For thresholds/windows: does the boundary value itself qualify?",
+          "title": "Inclusive"
+        },
+        "type": {
+          "enum": [
+            "int",
+            "cents",
+            "decimal",
+            "percent",
+            "bool",
+            "str",
+            "date",
+            "days",
+            "list"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "value": {
+          "title": "Value"
+        }
+      },
+      "required": [
+        "value",
+        "type"
+      ],
+      "title": "Param",
+      "type": "object"
+    },
+    "Persona": {
+      "additionalProperties": false,
+      "properties": {
+        "ask_about": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ask About"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Role"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "Persona",
+      "type": "object"
+    },
+    "ProductMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "client_name": {
+          "title": "Client Name",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "parent_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Version"
+        },
+        "product_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+          "title": "Product Id",
+          "type": "string"
+        },
+        "repo_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Repo Url"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "product_id",
+        "name",
+        "client_name",
+        "version"
+      ],
+      "title": "ProductMeta",
+      "type": "object"
+    },
+    "Replies": {
+      "additionalProperties": false,
+      "properties": {
+        "cite_rules": {
+          "default": true,
+          "title": "Cite Rules",
+          "type": "boolean"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Default"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "language": {
+          "default": "en",
+          "title": "Language",
+          "type": "string"
+        },
+        "signature": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Signature"
+        },
+        "source": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "title": "Source",
+          "type": "array"
+        },
+        "style": {
+          "default": "",
+          "title": "Style",
+          "type": "string"
+        }
+      },
+      "title": "Replies",
+      "type": "object"
+    },
+    "Rule": {
+      "additionalProperties": false,
+      "properties": {
+        "boundaries": {
+          "items": {
+            "$ref": "#/$defs/Boundary"
+          },
+          "title": "Boundaries",
+          "type": "array"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Default"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "examples": {
+          "items": {
+            "$ref": "#/$defs/Example"
+          },
+          "title": "Examples",
+          "type": "array"
+        },
+        "formal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Formal"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "eligibility",
+            "amount",
+            "approval",
+            "routing",
+            "reply",
+            "schedule",
+            "safety",
+            "identification",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Param"
+          },
+          "title": "Params",
+          "type": "object"
+        },
+        "precedence": {
+          "default": 50,
+          "description": "Lower runs first when rules conflict.",
+          "title": "Precedence",
+          "type": "integer"
+        },
+        "source": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "title": "Source",
+          "type": "array"
+        },
+        "status": {
+          "default": "active",
+          "enum": [
+            "active",
+            "superseded"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "text",
+        "kind"
+      ],
+      "title": "Rule",
+      "type": "object"
+    },
+    "RuleChange": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "default": null,
+          "title": "After"
+        },
+        "before": {
+          "default": null,
+          "title": "Before"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "RuleChange",
+      "type": "object"
+    },
+    "RuleSet": {
+      "additionalProperties": false,
+      "properties": {
+        "applies_by": {
+          "$ref": "#/$defs/AppliesBy"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Default"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective From"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "rules": {
+          "items": {
+            "$ref": "#/$defs/Rule"
+          },
+          "title": "Rules",
+          "type": "array"
+        },
+        "source": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "title": "Source",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "rules"
+      ],
+      "title": "RuleSet",
+      "type": "object"
+    },
+    "Schedule": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "cadence_hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cadence Hint"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Default"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "handler": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Handler"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "title": "Source",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "action"
+      ],
+      "title": "Schedule",
+      "type": "object"
+    },
+    "ServiceTool": {
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Default"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "errors": {
+          "$ref": "#/$defs/ErrorPolicy"
+        },
+        "idempotency_param": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Idempotency Param"
+        },
+        "input_schema": {
+          "additionalProperties": true,
+          "title": "Input Schema",
+          "type": "object"
+        },
+        "money": {
+          "default": false,
+          "title": "Money",
+          "type": "boolean"
+        },
+        "mutating": {
+          "title": "Mutating",
+          "type": "boolean"
+        },
+        "purpose": {
+          "default": "",
+          "title": "Purpose",
+          "type": "string"
+        },
+        "sample_response": {
+          "default": null,
+          "title": "Sample Response"
+        },
+        "source": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "title": "Source",
+          "type": "array"
+        },
+        "tool": {
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "mutating"
+      ],
+      "title": "ServiceTool",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "description": "Where a fact came from.",
+      "properties": {
+        "kind": {
+          "default": "conversation",
+          "enum": [
+            "conversation",
+            "request",
+            "brief",
+            "view",
+            "tool_schema",
+            "practice_probe"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "persona": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Persona"
+        },
+        "quote": {
+          "description": "Verbatim text from the referenced record.",
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "ref": {
+          "title": "Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref",
+        "quote"
+      ],
+      "title": "Source",
+      "type": "object"
+    }
+  },
+  "$id": "vdh:mold",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "approvals": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Approvals"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "changelog": {
+      "items": {
+        "$ref": "#/$defs/ChangelogEntry"
+      },
+      "title": "Changelog",
+      "type": "array"
+    },
+    "decisions": {
+      "items": {
+        "$ref": "#/$defs/Decision"
+      },
+      "title": "Decisions",
+      "type": "array"
+    },
+    "defaults": {
+      "items": {
+        "$ref": "#/$defs/DefaultEntry"
+      },
+      "title": "Defaults",
+      "type": "array"
+    },
+    "deliveries": {
+      "items": {
+        "$ref": "#/$defs/DeliveryKind"
+      },
+      "title": "Deliveries",
+      "type": "array"
+    },
+    "escalation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Escalation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "extraction": {
+      "$ref": "#/$defs/Extraction"
+    },
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/Fact"
+      },
+      "title": "Facts",
+      "type": "array"
+    },
+    "glossary": {
+      "items": {
+        "$ref": "#/$defs/GlossaryTerm"
+      },
+      "title": "Glossary",
+      "type": "array"
+    },
+    "guards": {
+      "$ref": "#/$defs/Guards"
+    },
+    "mold_schema": {
+      "const": "vdh.mold/1",
+      "default": "vdh.mold/1",
+      "title": "Mold Schema",
+      "type": "string"
+    },
+    "open_questions": {
+      "items": {
+        "$ref": "#/$defs/OpenQuestion"
+      },
+      "title": "Open Questions",
+      "type": "array"
+    },
+    "orders": {
+      "items": {
+        "$ref": "#/$defs/OrderRef"
+      },
+      "minItems": 1,
+      "title": "Orders",
+      "type": "array"
+    },
+    "personas": {
+      "items": {
+        "$ref": "#/$defs/Persona"
+      },
+      "title": "Personas",
+      "type": "array"
+    },
+    "product": {
+      "$ref": "#/$defs/ProductMeta"
+    },
+    "replies": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Replies"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "rule_sets": {
+      "items": {
+        "$ref": "#/$defs/RuleSet"
+      },
+      "minItems": 1,
+      "title": "Rule Sets",
+      "type": "array"
+    },
+    "schedules": {
+      "items": {
+        "$ref": "#/$defs/Schedule"
+      },
+      "title": "Schedules",
+      "type": "array"
+    },
+    "services": {
+      "items": {
+        "$ref": "#/$defs/ServiceTool"
+      },
+      "title": "Services",
+      "type": "array"
+    },
+    "success": {
+      "items": {
+        "$ref": "#/$defs/Metric"
+      },
+      "title": "Success",
+      "type": "array"
+    }
+  },
+  "required": [
+    "product",
+    "orders",
+    "rule_sets",
+    "guards"
+  ],
+  "title": "Mold",
+  "type": "object"
+}

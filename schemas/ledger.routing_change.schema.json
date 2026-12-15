@@ -1,0 +1,142 @@
+{
+  "$defs": {
+    "Metric": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "stage_run_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Stage Run Ids",
+          "type": "array"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "unit"
+      ],
+      "title": "Metric",
+      "type": "object"
+    }
+  },
+  "$id": "vdh:ledger.routing_change",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "after": {
+      "additionalProperties": true,
+      "title": "After",
+      "type": "object"
+    },
+    "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+    },
+    "before": {
+      "additionalProperties": true,
+      "title": "Before",
+      "type": "object"
+    },
+    "change_id": {
+      "title": "Change Id",
+      "type": "string"
+    },
+    "evidence_after": {
+      "items": {
+        "$ref": "#/$defs/Metric"
+      },
+      "title": "Evidence After",
+      "type": "array"
+    },
+    "evidence_before": {
+      "items": {
+        "$ref": "#/$defs/Metric"
+      },
+      "title": "Evidence Before",
+      "type": "array"
+    },
+    "from_version": {
+      "title": "From Version",
+      "type": "integer"
+    },
+    "measured_effect": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "filled once evidence_after exists; RESULTS.md shows 'pending' otherwise",
+      "title": "Measured Effect"
+    },
+    "reason": {
+      "minLength": 10,
+      "title": "Reason",
+      "type": "string"
+    },
+    "route": {
+      "description": "routing key, e.g. 'runtime.extract' or 'implement'",
+      "title": "Route",
+      "type": "string"
+    },
+    "to_version": {
+      "title": "To Version",
+      "type": "integer"
+    },
+    "trigger": {
+      "enum": [
+        "experiment",
+        "budget",
+        "failure",
+        "manual"
+      ],
+      "title": "Trigger",
+      "type": "string"
+    }
+  },
+  "required": [
+    "change_id",
+    "at",
+    "from_version",
+    "to_version",
+    "route",
+    "before",
+    "after",
+    "reason",
+    "trigger"
+  ],
+  "title": "RoutingChange",
+  "type": "object"
+}

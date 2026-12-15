@@ -1,0 +1,41 @@
+# Stage -> (coding harness, provider, model) routing (PLAN.md D5).
+# Every edit must go through `vdh routing set ... --reason`, which appends ledger/routing_changes.jsonl.
+# Model ids marked "" are pinned in P0.6 from each endpoint's /v1/models (see `vdh doctor models`).
+version: 1
+
+harnesses:
+  claude_code: {kind: cli, description: "Claude Code CLI headless (claude -p), run inside bwrap; local profile only (subscription login)"}
+  native:      {kind: inprocess, description: "VDH tool-use loop with path-jailed file tools (Anthropic SDK or OpenAI-compatible SDK)"}
+  direct:      {kind: inprocess, description: "single structured-output call, no tools"}
+  none:        {kind: inprocess, description: "deterministic stage, no model"}
+
+providers:
+  claude_code_cli:    {base_url_kind: claude_code_cli}
+  free_openai_compat: {base_url_kind: openai_compat, base_url_env: FREE_TIER_BASE_URL, key_env: FREE_TIER_API_KEY, family: non-claude}
+  simhours_anthropic: {base_url_kind: simhours_anthropic, base_url_env: SIMHOURS_MODEL_ANTHROPIC_BASE_URL, key_env: SIMHOURS_MODEL_API_KEY, family: claude}
+  simhours_openai:    {base_url_kind: simhours_openai, base_url_env: SIMHOURS_MODEL_OPENAI_BASE_URL, key_env: SIMHOURS_MODEL_API_KEY, family: non-claude}
+  order_gateway:      {base_url_kind: order_gateway, family: any}
+
+profiles:
+  local:
+    discover.plan:    {harness: claude_code, provider: claude_code_cli, model: sonnet}
+    discover.extract: {harness: direct, provider: free_openai_compat, model: ""}
+    mold:             {harness: claude_code, provider: claude_code_cli, model: opus}
+    implement:        {harness: claude_code, provider: claude_code_cli, model: sonnet, max_turns: 40}
+    implement.change: {harness: claude_code, provider: claude_code_cli, model: sonnet, max_turns: 20}
+    examine:          {harness: direct, provider: free_openai_compat, model: ""}      # MUST differ in family from implement
+    mutate.triage:    {harness: direct, provider: free_openai_compat, model: ""}
+    runtime.extract:  {harness: direct, provider: order_gateway, model: "", fallback: {provider: free_openai_compat, model: ""}}
+  sandbox:
+    discover.plan:    {harness: direct, provider: simhours_anthropic, model: claude-sonnet-5-5}
+    discover.extract: {harness: direct, provider: simhours_anthropic, model: claude-haiku-5-5}
+    mold:             {harness: direct, provider: simhours_anthropic, model: claude-sonnet-5-5}
+    implement:        {harness: native, provider: simhours_anthropic, model: claude-sonnet-5-5, max_turns: 40}
+    implement.change: {harness: native, provider: simhours_anthropic, model: claude-sonnet-5-5, max_turns: 20}
+    examine:          {harness: direct, provider: simhours_openai, model: ""}         # other family; pinned from gateway /v1/models
+    mutate.triage:    {harness: direct, provider: simhours_openai, model: ""}
+    runtime.extract:  {harness: direct, provider: simhours_anthropic, model: claude-haiku-5-5}
+
+# Routes whose model family must differ (holdout independence, PLAN.md D6).
+family_must_differ:
+  - [implement, examine]

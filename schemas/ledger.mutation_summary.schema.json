@@ -1,0 +1,66 @@
+{
+  "$id": "vdh:ledger.mutation_summary",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "equivalent": {
+      "title": "Equivalent",
+      "type": "integer"
+    },
+    "killed": {
+      "title": "Killed",
+      "type": "integer"
+    },
+    "mutation_run_id": {
+      "title": "Mutation Run Id",
+      "type": "string"
+    },
+    "product_id": {
+      "title": "Product Id",
+      "type": "string"
+    },
+    "report_path": {
+      "title": "Report Path",
+      "type": "string"
+    },
+    "semantic_killed": {
+      "title": "Semantic Killed",
+      "type": "integer"
+    },
+    "semantic_total": {
+      "title": "Semantic Total",
+      "type": "integer"
+    },
+    "stage_run_id": {
+      "title": "Stage Run Id",
+      "type": "string"
+    },
+    "survived": {
+      "title": "Survived",
+      "type": "integer"
+    },
+    "total": {
+      "title": "Total",
+      "type": "integer"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mutation_run_id",
+    "stage_run_id",
+    "product_id",
+    "version",
+    "total",
+    "killed",
+    "survived",
+    "equivalent",
+    "semantic_total",
+    "semantic_killed",
+    "report_path"
+  ],
+  "title": "MutationSummary",
+  "type": "object"
+}

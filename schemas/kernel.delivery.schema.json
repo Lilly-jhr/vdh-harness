@@ -1,0 +1,37 @@
+{
+  "$id": "vdh:kernel.delivery",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "title": "Kind",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    },
+    "product_id": {
+      "title": "Product Id",
+      "type": "string"
+    },
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "virtual_now": {
+      "format": "date-time",
+      "title": "Virtual Now",
+      "type": "string"
+    }
+  },
+  "required": [
+    "request_id",
+    "product_id",
+    "kind",
+    "virtual_now"
+  ],
+  "title": "Delivery",
+  "type": "object"
+}

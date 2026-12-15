@@ -1,0 +1,78 @@
+{
+  "$id": "vdh:ledger.budget_event",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+    },
+    "envelope": {
+      "enum": [
+        "build",
+        "change",
+        "runtime",
+        "reserve",
+        "total"
+      ],
+      "title": "Envelope",
+      "type": "string"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "snapshot",
+        "reroute",
+        "envelope_exhausted",
+        "kill",
+        "unkill"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "limit_usd": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Limit Usd"
+    },
+    "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+    },
+    "spent_usd": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Spent Usd"
+    }
+  },
+  "required": [
+    "event_id",
+    "at",
+    "kind",
+    "envelope",
+    "limit_usd",
+    "spent_usd"
+  ],
+  "title": "BudgetEvent",
+  "type": "object"
+}

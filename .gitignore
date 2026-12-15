@@ -1,0 +1,19 @@
+# secrets — never commit
+.env
+*.pem
+.vdh/
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+dist/
+build/
+# runtime state (exported evidence lives in ledger/, conversations/, deliveries/, runs/)
+*.jsonl.lock
+*.sqlite
+*.db
+*.db-wal
+*.db-shm

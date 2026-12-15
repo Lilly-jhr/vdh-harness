@@ -1,0 +1,69 @@
+mold_schema: vdh.mold/1
+product:
+  product_id: acme-desk-a1b2c3
+  name: Acme returns desk
+  client_name: Acme Outfitters
+  version: 1.0.0
+orders:
+- order_id: ord-1
+  kind: new_product
+  sim_run_id: run-1
+  received_at: '2026-12-16T10:00:00Z'
+  virtual_now: '2026-12-14T09:00:00Z'
+  request_text: Refund returns per policy.
+personas:
+- id: lee
+  name: Lee
+  role: support lead
+  ask_about: return rules
+services:
+- tool: pay_refund
+  purpose: refund money to the original payment method
+  mutating: true
+  money: true
+  idempotency_param: idempotency_key
+  source:
+  - kind: tool_schema
+    ref: pay_refund
+    quote: idempotency_key
+rule_sets:
+- id: policy-v1
+  source:
+  - kind: request
+    ref: ord-1
+    quote: Refund returns per policy.
+  rules:
+  - id: W1
+    title: Return window
+    text: Unused items returned within 30 days of delivery get a full refund.
+    kind: eligibility
+    params:
+      window_days:
+        value: 30
+        type: days
+        inclusive: true
+    source:
+    - kind: conversation
+      ref: ord-1.jsonl#t3
+      persona: lee
+      quote: day 30 is still inside
+  - id: W2
+    title: Rounding
+    text: Pro-rated amounts round half-up to the cent.
+    kind: amount
+guards:
+  money_tools:
+  - pay_refund
+  cap:
+    kind: remaining_paid
+    source_fact: line_remaining_cents
+  default:
+    reason: Guards are the harness's safety baseline, applied whether or not the client
+      asked.
+defaults:
+- id: D-001
+  topic: rounding
+  decision: half-up to the cent
+  reason: not stated by anyone
+  applies_to:
+  - W2

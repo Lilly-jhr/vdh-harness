@@ -1,0 +1,206 @@
+{
+  "$defs": {
+    "Action": {
+      "additionalProperties": false,
+      "properties": {
+        "args": {
+          "additionalProperties": true,
+          "description": "tool args WITHOUT the idempotency key (kernel adds it)",
+          "title": "Args",
+          "type": "object"
+        },
+        "effect_scope": {
+          "description": "business identity of the effect, e.g. 'order:O-1/line:L-2' or 'ticket:T-9'",
+          "title": "Effect Scope",
+          "type": "string"
+        },
+        "money_cents": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "amount moved by this action, if money",
+          "title": "Money Cents"
+        },
+        "purpose": {
+          "description": "stable verb for the effect, e.g. 'refund', 'reply', 'set_status'",
+          "title": "Purpose",
+          "type": "string"
+        },
+        "requires_approval": {
+          "default": false,
+          "title": "Requires Approval",
+          "type": "boolean"
+        },
+        "rule_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Rule Refs",
+          "type": "array"
+        },
+        "tool": {
+          "description": "a mutating world tool declared in the mold",
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "args",
+        "purpose",
+        "effect_scope"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "Decision": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "title": "Actions",
+          "type": "array"
+        },
+        "entity_key": {
+          "description": "what this decision is about, e.g. 'ticket:T-9'",
+          "title": "Entity Key",
+          "type": "string"
+        },
+        "handoff": {
+          "default": false,
+          "description": "hand to a person (no money actions allowed)",
+          "title": "Handoff",
+          "type": "boolean"
+        },
+        "outcome": {
+          "default": "handled",
+          "enum": [
+            "handled",
+            "deferred",
+            "rejected"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "replies": {
+          "items": {
+            "$ref": "#/$defs/Reply"
+          },
+          "title": "Replies",
+          "type": "array"
+        },
+        "rule_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Rule Refs",
+          "type": "array"
+        },
+        "status_after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "target entity status, e.g. 'solved'",
+          "title": "Status After"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity_key",
+        "summary"
+      ],
+      "title": "Decision",
+      "type": "object"
+    },
+    "Reply": {
+      "additionalProperties": false,
+      "properties": {
+        "internal": {
+          "default": false,
+          "description": "True → internal note, not customer-visible",
+          "title": "Internal",
+          "type": "boolean"
+        },
+        "rule_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Rule Refs",
+          "type": "array"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "Reply",
+      "type": "object"
+    }
+  },
+  "$id": "vdh:kernel.delivery_result",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Decision"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "handled",
+        "deferred",
+        "rejected"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "request_id",
+    "status",
+    "summary",
+    "version"
+  ],
+  "title": "DeliveryResult",
+  "type": "object"
+}

@@ -1,0 +1,91 @@
+{
+  "$id": "vdh:mutant_record",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "diff": {
+      "title": "Diff",
+      "type": "string"
+    },
+    "equivalence_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Equivalence Reason"
+    },
+    "file": {
+      "title": "File",
+      "type": "string"
+    },
+    "killed_by": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Killed By",
+      "type": "array"
+    },
+    "kind": {
+      "enum": [
+        "syntactic",
+        "param",
+        "semantic"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "line": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Line"
+    },
+    "mutant_id": {
+      "title": "Mutant Id",
+      "type": "string"
+    },
+    "operator": {
+      "title": "Operator",
+      "type": "string"
+    },
+    "rule_tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Rule Tags",
+      "type": "array"
+    },
+    "status": {
+      "enum": [
+        "killed",
+        "survived",
+        "equivalent",
+        "timeout_killed",
+        "invalid"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mutant_id",
+    "kind",
+    "operator",
+    "file",
+    "diff",
+    "status"
+  ],
+  "title": "MutantRecord",
+  "type": "object"
+}

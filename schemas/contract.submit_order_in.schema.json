@@ -1,0 +1,216 @@
+{
+  "$defs": {
+    "ModelGateway": {
+      "additionalProperties": true,
+      "description": "Optional metered model service offered in an order. Field names are provisional.",
+      "properties": {
+        "anthropic_base_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anthropic Base Url"
+        },
+        "api_key": {
+          "anyOf": [
+            {
+              "format": "password",
+              "type": "string",
+              "writeOnly": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Api Key"
+        },
+        "budget_usd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Budget Usd"
+        },
+        "openai_base_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Openai Base Url"
+        }
+      },
+      "title": "ModelGateway",
+      "type": "object"
+    },
+    "World": {
+      "additionalProperties": true,
+      "properties": {
+        "app_token": {
+          "format": "password",
+          "title": "App Token",
+          "type": "string",
+          "writeOnly": true
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expires At"
+        },
+        "factory_token": {
+          "format": "password",
+          "title": "Factory Token",
+          "type": "string",
+          "writeOnly": true
+        },
+        "inbound_secret": {
+          "anyOf": [
+            {
+              "format": "password",
+              "type": "string",
+              "writeOnly": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inbound Secret"
+        },
+        "inbound_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inbound Url"
+        },
+        "mcp_url": {
+          "title": "Mcp Url",
+          "type": "string"
+        },
+        "webhook_secret": {
+          "anyOf": [
+            {
+              "format": "password",
+              "type": "string",
+              "writeOnly": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Webhook Secret"
+        }
+      },
+      "required": [
+        "mcp_url",
+        "factory_token",
+        "app_token"
+      ],
+      "title": "World",
+      "type": "object"
+    }
+  },
+  "$id": "vdh:contract.submit_order_in",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "client_name": {
+      "title": "Client Name",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "new_product",
+        "change"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "model_gateway": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ModelGateway"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "order_id": {
+      "minLength": 1,
+      "title": "Order Id",
+      "type": "string"
+    },
+    "product_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Product Id"
+    },
+    "request_text": {
+      "title": "Request Text",
+      "type": "string"
+    },
+    "run_id": {
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "virtual_now": {
+      "format": "date-time",
+      "title": "Virtual Now",
+      "type": "string"
+    },
+    "world": {
+      "$ref": "#/$defs/World"
+    }
+  },
+  "required": [
+    "order_id",
+    "run_id",
+    "kind",
+    "client_name",
+    "request_text",
+    "world",
+    "virtual_now"
+  ],
+  "title": "SubmitOrderIn",
+  "type": "object"
+}

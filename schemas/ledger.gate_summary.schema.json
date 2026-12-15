@@ -1,0 +1,104 @@
+{
+  "$id": "vdh:ledger.gate_summary",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "checks_commit": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Checks Commit"
+    },
+    "checks_passed": {
+      "title": "Checks Passed",
+      "type": "integer"
+    },
+    "checks_total": {
+      "title": "Checks Total",
+      "type": "integer"
+    },
+    "commit_sha": {
+      "title": "Commit Sha",
+      "type": "string"
+    },
+    "gate_id": {
+      "title": "Gate Id",
+      "type": "string"
+    },
+    "money_checks_k": {
+      "title": "Money Checks K",
+      "type": "integer"
+    },
+    "mutation_score": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Mutation Score"
+    },
+    "product_id": {
+      "title": "Product Id",
+      "type": "string"
+    },
+    "record_path": {
+      "description": "path of the full gate record in the checks repo",
+      "title": "Record Path",
+      "type": "string"
+    },
+    "rules_covered": {
+      "title": "Rules Covered",
+      "type": "integer"
+    },
+    "rules_total": {
+      "title": "Rules Total",
+      "type": "integer"
+    },
+    "stage_run_id": {
+      "title": "Stage Run Id",
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "release",
+        "reject",
+        "release_degraded"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "gate_id",
+    "stage_run_id",
+    "product_id",
+    "version",
+    "commit_sha",
+    "verdict",
+    "rules_total",
+    "rules_covered",
+    "checks_total",
+    "checks_passed",
+    "money_checks_k",
+    "record_path"
+  ],
+  "title": "GateSummary",
+  "type": "object"
+}
