@@ -103,5 +103,5 @@ def test_cli_help_and_planned_commands(capsys):
     with pytest.raises(SystemExit) as e:
         main(["--help"])
     assert e.value.code == 0
-    assert main(["serve"]) == 2
-    assert "Phase 1" in capsys.readouterr().err
+    assert main(["sim"]) == 2
+    assert "Phase 2" in capsys.readouterr().err

@@ -9,7 +9,6 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 PLANNED = {
-    "serve": "Phase 1 (PLAN.md P1.1–P1.4): MCP front door",
     "sim": "Phase 2 (PLAN.md P2.1): local Sim Hours emulator",
     "verify": "Phase 5 (PLAN.md P5.4): full audit verifier (ledger chains are available now via `vdh ledger verify`)",
     "report": "Phase 5 (PLAN.md P5.4): RESULTS/RELEASES/CLAIMS generators",
@@ -35,6 +34,27 @@ def _cmd_doctor(a: argparse.Namespace) -> int:
     if a.what == "isolation":  # read-only GitHub probes; writes an evidence file
         ok &= doctor.check_isolation(s, post_submission=a.post_submission)
     return 0 if ok else 1
+
+
+def _cmd_serve(a: argparse.Namespace) -> int:
+    import logging
+
+    import uvicorn
+
+    from harness.config import get_settings
+    from harness.frontdoor.server import build_app
+
+    s = get_settings()
+    problems = s.problems_for("serve")
+    if problems:
+        for pr in problems:
+            print(f"cannot serve: {pr}", file=sys.stderr)
+        return 2
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per relay poll otherwise
+    uvicorn.run(build_app(s), host=a.host or s.host, port=a.port or s.port, log_level="info",
+                proxy_headers=True, forwarded_allow_ips="*")
+    return 0
 
 
 def _cmd_schemas(a: argparse.Namespace) -> int:
@@ -78,6 +98,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     d.add_argument("--ledger-dir", default=str(REPO_ROOT / "ledger"))
     d.set_defaults(fn=_cmd_doctor)
+
+    sv = sub.add_parser("serve", help="run the MCP front door (Factory contract v1)")
+    sv.add_argument("--host", default=None)
+    sv.add_argument("--port", type=int, default=None)
+    sv.set_defaults(fn=_cmd_serve)
 
     s = sub.add_parser("schemas", help="export/check JSON Schemas from the pydantic models")
     s.add_argument("action", choices=["export", "check"])

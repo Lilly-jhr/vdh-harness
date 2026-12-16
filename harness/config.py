@@ -53,9 +53,19 @@ class Settings(BaseSettings):
     host: str = "0.0.0.0"  # noqa: S104 - the front door must be reachable (tunnel / sandbox $PORT)
     harness_repo_url: str = ""
 
-    # --- front door auth: Standard Webhooks (tutor clarification; overrides the brief) ---------
-    simhours_webhook_secret: SecretStr | None = None  # "whsec_<base64>"
-    webhook_replay_mode: Literal["reject", "replay_cached"] = "reject"
+    # --- front door: relay (recommended) or HTTPS with Standard Webhooks ------------------------
+    simhours_relay_key: SecretStr | None = None  # "swrelay.v1.…", shown once at endpoint registration
+    simhours_relay_url: str = "https://simhours.10academy.org/api/mcp/relay"
+    # Relay polling. The relay does not return a long-poll early when an item arrives, and every call on
+    # one relay key slows down while other calls on that key are open (measured 2026-12-16: 0.6–1.2 s per
+    # call idle, 2.8–6.4 s with 4 open 2 s polls). A health check has 5 s from sent to reply, so: few
+    # workers, short polls (wait 0) with a small idle gap, ≈ 2 × 40 polls/min (limit 600).
+    simhours_relay_wait_s: float = 0.0
+    simhours_relay_workers: int = 2
+    simhours_relay_idle_gap_s: float = 0.5
+    simhours_signing_secret: SecretStr | None = None  # "whsec_<base64>" (HTTPS transport; contract name)
+    simhours_webhook_secret: SecretStr | None = None  # older name for the same secret
+    public_url: str | None = None  # HTTPS transport only: our public base URL, for release.webhook_url
     sig_tolerance_s: int = 300
 
     # --- Sim Hours sandbox contract (Final 2) ----------------------------------------------------
@@ -113,15 +123,13 @@ class Settings(BaseSettings):
     # ---------------------------------------------------------------- derived values / checks ---
     def webhook_key(self) -> bytes:
         """Raw HMAC key: base64-decode of the part after ``whsec_``."""
-        if self.simhours_webhook_secret is None:
-            raise ValueError("SIMHOURS_WEBHOOK_SECRET is not set")
-        raw = self.simhours_webhook_secret.get_secret_value().strip()
-        if not raw.startswith("whsec_"):
-            raise ValueError("SIMHOURS_WEBHOOK_SECRET must start with 'whsec_'")
-        try:
-            return base64.b64decode(raw.removeprefix("whsec_"), validate=True)
-        except binascii.Error as e:
-            raise ValueError(f"SIMHOURS_WEBHOOK_SECRET is not valid base64 after 'whsec_': {e}") from e
+        secret = self.simhours_signing_secret or self.simhours_webhook_secret
+        if secret is None:
+            raise ValueError("SIMHOURS_SIGNING_SECRET is not set")
+        return decode_whsec(secret.get_secret_value())
+
+    def transport(self) -> Literal["relay", "https"]:
+        return "relay" if self.simhours_relay_key else "https"
 
     def checks_repo_ref(self) -> tuple[str, str]:
         """``(owner, repo)`` of the holdout checks repo. A bare name is owned by ``GH_ORG``."""
@@ -139,11 +147,11 @@ class Settings(BaseSettings):
     def problems_for(self, purpose: Literal["serve", "github", "sandbox"]) -> list[str]:
         """Human-readable list of missing/invalid settings for a purpose (empty = OK)."""
         out: list[str] = []
-        if purpose == "serve":
+        if purpose == "serve" and self.transport() == "https":
             try:
                 self.webhook_key()
             except ValueError as e:
-                out.append(str(e))
+                out.append(f"{e} (or set SIMHOURS_RELAY_KEY to use the relay transport)")
         if purpose == "github":
             for name in ("gh_org", "gh_app_id", "gh_app_private_key_path"):
                 if not getattr(self, name):
@@ -179,6 +187,16 @@ class Settings(BaseSettings):
         if self.simhours_git_remote:
             d["simhours_git_remote"] = _redact_url(self.simhours_git_remote)
         return {k: (str(v) if isinstance(v, Path | Decimal | datetime) else v) for k, v in d.items()}
+
+
+def decode_whsec(raw: str) -> bytes:
+    raw = raw.strip()
+    if not raw.startswith("whsec_"):
+        raise ValueError("signing secret must start with 'whsec_'")
+    try:
+        return base64.b64decode(raw.removeprefix("whsec_"), validate=True)
+    except binascii.Error as e:
+        raise ValueError(f"signing secret is not valid base64 after 'whsec_': {e}") from e
 
 
 def _redact_url(url: str) -> str:

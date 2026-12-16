@@ -1,0 +1,22 @@
+{
+  "policy": "halden-trail-returns",
+  "money_units": "minor",
+  "rule_sets": [
+    {
+      "id": "policy-v1",
+      "effective_from": null,
+      "params": {
+        "window_days": 30,
+        "late_window_days": 60,
+        "defect_days": 365,
+        "label_fee_cents": 800,
+        "incomplete_deduction_pct": 15,
+        "approval_limit_cents": 25000,
+        "approval_channel": "refund-approvals",
+        "max_returns_90d": 3,
+        "holiday_window": null,
+        "late_credit_bonus_pct": 0
+      }
+    }
+  ]
+}
