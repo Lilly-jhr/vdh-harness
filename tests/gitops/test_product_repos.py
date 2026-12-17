@@ -107,32 +107,44 @@ class FakeApp:
         self.existing = existing
         self.created = []
         self.issues = []
+        self.patched = []
 
     def request(self, method, path, **kw):
+        if method == "PATCH":
+            self.patched.append(kw["json"])
+            return {}
         if self.existing is None:
             raise GitHubError("nf", status=404)
         return self.existing
 
     def create_repo(self, name, private=True, description=""):
-        assert private is True
-        self.created.append(name)
+        self.created.append((name, private))
 
     def create_issue(self, repo, title, body, labels):
         self.issues.append((repo, title))
         return {"number": 7, "html_url": f"https://github.com/acme/{repo}/issues/7"}
 
 
-def test_github_backend_creates_private_repo_and_issue(tmp_path):
+def test_github_backend_repo_visibility_and_issue(tmp_path, monkeypatch):
+    monkeypatch.delenv("VDH_PRODUCT_REPOS_PUBLIC", raising=False)
     app = FakeApp()
     b = GitHubBackend(app)  # type: ignore[arg-type]
     assert b.ensure_remote("rehearsal-x", "d") == "https://github.com/acme/rehearsal-x"
-    assert app.created == ["rehearsal-x"]
+    assert b.ensure_remote("shop", "d") == "https://github.com/acme/shop"
+    assert app.created == [("rehearsal-x", True), ("shop", False)]  # products public, rehearsals private
     issue = b.open_issue("rehearsal-x", tmp_path, "T", "B", [])
     assert issue.ref == "#7" and issue.url.endswith("/issues/7")
-    # an existing public repo is never used
-    with pytest.raises(GitHubError, match="public"):
-        GitHubBackend(FakeApp(existing={"private": False})).ensure_remote("x", "d")  # type: ignore[arg-type]
-    GitHubBackend(FakeApp(existing={"private": True})).ensure_remote("x", "d")  # type: ignore[arg-type]
+    # an existing repo is switched to the wanted visibility
+    priv = FakeApp(existing={"private": True})
+    GitHubBackend(priv).ensure_remote("x", "d")  # type: ignore[arg-type]
+    assert priv.patched == [{"private": False}]
+    pub = FakeApp(existing={"private": False})
+    GitHubBackend(pub).ensure_remote("rehearsal-y", "d")  # type: ignore[arg-type]
+    assert pub.patched == [{"private": True}]
+    monkeypatch.setenv("VDH_PRODUCT_REPOS_PUBLIC", "0")
+    app2 = FakeApp()
+    GitHubBackend(app2).ensure_remote("shop", "d")  # type: ignore[arg-type]
+    assert app2.created == [("shop", True)]
 
 
 def test_publish_checks_local_as_examiner(tmp_path, monkeypatch):

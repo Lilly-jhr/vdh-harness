@@ -26,6 +26,7 @@ and ``Stage-Run:``; ``commit`` refuses to run without them (PLAN.md D5 invariant
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 from dataclasses import dataclass, field
@@ -96,14 +97,17 @@ class GitHubBackend:
         return self._identity
 
     def ensure_remote(self, repo: str, description: str) -> str:
+        """Product repos are public from the start (graders read them; ``VDH_PRODUCT_REPOS_PUBLIC=0`` keeps
+        them private). Rehearsal repos stay private."""
+        private = repo.startswith("rehearsal-") or os.environ.get("VDH_PRODUCT_REPOS_PUBLIC", "1") != "1"
         try:
             info = self.app.request("GET", f"/repos/{self.app.org}/{repo}")
-            if not info.get("private", False):
-                raise GitHubError(f"{self.app.org}/{repo} exists but is public; refusing to use it")
+            if bool(info.get("private", False)) != private:
+                self.app.request("PATCH", f"/repos/{self.app.org}/{repo}", json={"private": private})
         except GitHubError as e:
             if e.status != 404:
                 raise
-            self.app.create_repo(repo, private=True, description=description)
+            self.app.create_repo(repo, private=private, description=description)
         return f"https://github.com/{self.app.org}/{repo}"
 
     def fetch_url(self, repo: str) -> str:
