@@ -263,7 +263,8 @@ NON_ANSWER = re.compile(
 FACT = re.compile(r"(\$\s?\d|\d+(\.\d+)?\s?%|\b\d+\s*(day|days|hour|hours|minutes?|weeks?|months?|years?)\b|"
                   r"\bday\s+\d+|\b\d{2,}\b)", re.I)
 MAX_STRIKES = 2  # general questions (opening, checklist, follow-ups) in a row
-MAX_TOPIC_STRIKES = 3  # rule and gap questions in a row
+MAX_TOPIC_STRIKES = 3  # rule and gap questions in a row that got a non-answer or an error
+MAX_TOPIC_REPEATS = 6  # rule and gap questions in a row answered with something this person already said
 MAX_FOLLOWUPS = 1  # per person: a second "you said ..." rarely adds a fact
 # sentences not worth a follow-up: error codes, clock-stamped notices, the "ask me about ..." line
 NO_FOLLOWUP = re.compile(r"(\berror\b|\b[45]\d\d\b|status code|outage|\bask me about\b|^at \d{1,2}:\d{2})", re.I)
@@ -381,8 +382,13 @@ async def interview(ask, queues: dict[str, list[str]], people: list[dict[str, An
     wake = asyncio.Event()
     active, idle = set(pending), set()
 
+    trepeats: dict[str, int] = {}
+
     def done(pid: str) -> bool:
-        return tstrikes.get(pid, 0) >= MAX_TOPIC_STRIKES
+        # A person repeating a stock answer to related rules (Halden run 01a27fa2: Ivy gave her R1 answer
+        # to the R1, R2 and R3 questions) still owns other rules: repeats move the question on but only end
+        # the person's turn after MAX_TOPIC_REPEATS in a row. Non-answers and errors end it sooner.
+        return tstrikes.get(pid, 0) >= MAX_TOPIC_STRIKES or trepeats.get(pid, 0) >= MAX_TOPIC_REPEATS
 
     def drop_general(pid: str) -> None:
         if strikes.get(pid, 0) >= MAX_STRIKES:
@@ -454,7 +460,11 @@ async def interview(ask, queues: dict[str, list[str]], people: list[dict[str, An
                 repeat = key in answers_seen.setdefault(pid, set())
                 answers_seen[pid].add(key)
                 known = said.setdefault(key, pid) != pid  # a colleague already told us this
-                if repeat or is_non_answer(text):
+                if repeat and q in specific and not is_non_answer(text):
+                    trepeats[pid] = trepeats.get(pid, 0) + 1
+                    note = f"same answer as before ({trepeats[pid]}/{MAX_TOPIC_REPEATS} repeats); moved"
+                    move(q, pid)
+                elif repeat or is_non_answer(text):
                     note = f"{'same answer as before' if repeat else 'non-answer'} " + strike(pid, q)
                     move(q, pid)
                 elif q in specific and (known or off_target(q, text)):
@@ -465,6 +475,7 @@ async def interview(ask, queues: dict[str, list[str]], people: list[dict[str, An
                     move(q, pid)
                 else:
                     (tstrikes if q in specific else strikes)[pid] = 0
+                    trepeats[pid] = 0
                     fus: list[str] = []
                     if q not in derived and n_follow.get(pid, 0) < MAX_FOLLOWUPS:
                         fus = followups(text, facts_seen, MAX_FOLLOWUPS - n_follow.get(pid, 0))

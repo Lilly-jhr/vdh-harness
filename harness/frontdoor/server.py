@@ -132,13 +132,24 @@ class Harness:
 
 
 def _llm_env(settings: Settings) -> dict[str, str]:
-    """Optional OpenAI-compatible model for reading customer text in apps (heuristics otherwise)."""
-    base = os.environ.get("VDH_LLM_BASE_URL") or settings.free_tier_base_url
-    key = os.environ.get("VDH_LLM_API_KEY") or (
-        settings.free_tier_api_key.get_secret_value() if settings.free_tier_api_key else None)
-    model = os.environ.get("VDH_LLM_MODEL")
+    """OpenAI-compatible model the apps use to read customer text, when an order offers no gateway.
+
+    Order of preference: explicit VDH_LLM_* env, then Qwen via DashScope (DASHSCOPE_*; the user's choice
+    for the finals, 2026-12-17), then the free tier. An order's own model_gateway overrides all of these
+    per product (harness.orders.service.gateway_llm_env)."""
+    base, key, model = (os.environ.get("VDH_LLM_BASE_URL"), os.environ.get("VDH_LLM_API_KEY"),
+                        os.environ.get("VDH_LLM_MODEL"))
     if base and key and model:
-        return {"VDH_LLM_BASE_URL": base, "VDH_LLM_API_KEY": key, "VDH_LLM_MODEL": model}
+        return {"VDH_LLM_BASE_URL": base, "VDH_LLM_API_KEY": key, "VDH_LLM_MODEL": model, "VDH_LLM_SOURCE": "env"}
+    if settings.dashscope_base_url and settings.dashscope_api_key and settings.dashscope_model:
+        return {"VDH_LLM_BASE_URL": settings.dashscope_base_url,
+                "VDH_LLM_API_KEY": settings.dashscope_api_key.get_secret_value(),
+                "VDH_LLM_MODEL": settings.dashscope_model, "VDH_LLM_SOURCE": "dashscope"}
+    base = settings.free_tier_base_url
+    key = settings.free_tier_api_key.get_secret_value() if settings.free_tier_api_key else None
+    model = os.environ.get("FREE_TIER_MODEL")
+    if base and key and model:
+        return {"VDH_LLM_BASE_URL": base, "VDH_LLM_API_KEY": key, "VDH_LLM_MODEL": model, "VDH_LLM_SOURCE": "free"}
     return {}
 
 

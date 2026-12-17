@@ -6,7 +6,9 @@ idempotent by its key. Tickets arrive at their original virtual time, the record
 are replayed, then every ticket is delivered a second time under a new request id (nothing may be
 paid twice). The result is compared ticket by ticket with the correct outcome.
 
-    uv run python scripts/replay_halden_run.py
+    uv run python scripts/replay_halden_run.py                      # the hand-written halden_desk
+    uv run python scripts/replay_halden_run.py --app <workspace> [--params <params.json>]
+                                                                     # an app built on templates/kernel_app
 """
 
 from __future__ import annotations
@@ -21,12 +23,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "templates" / "halden_desk"))
 sys.path.insert(0, str(ROOT))
-from app.desk import Desk  # noqa: E402
-from app.state import State  # noqa: E402
-from app.world_adapter import WorldAdapter  # noqa: E402
-
 from harness.world.client import WorldError  # noqa: E402
 
 WORK = Path(os.path.expanduser("~/.vdh/work"))
@@ -156,14 +153,40 @@ def outcome(world: ReplayWorld, tid: str) -> tuple[str, int, list[tuple[str, dic
     return "decline", 0, money
 
 
+def make_app(world, tmp: str, app_dir: str | None, params_path: str | None):
+    """The hand-written halden_desk (default) or a kernel_app workspace built by the harness."""
+    if app_dir is None:
+        sys.path.insert(0, str(ROOT / "templates" / "halden_desk"))
+        from app.desk import Desk
+        from app.state import State
+        from app.world_adapter import WorldAdapter
+
+        policy = json.loads((PRODUCT / "releases" / "1.1.0" / "policy.json").read_text())
+        return Desk(WorldAdapter(world), State(Path(tmp) / "state.db"), policy, version="replay",
+                    log_dir=Path(tmp) / "logs")
+    sys.path.insert(0, str(Path(app_dir).resolve()))
+    os.environ["VDH_STATE_DB"] = str(Path(tmp) / "state.db")
+    os.environ["VDH_LOG_DIR"] = str(Path(tmp) / "logs")
+    os.environ["VDH_VERSION"] = "replay"
+    os.environ["VDH_PRODUCT_ID"] = "replay"
+    os.environ["VDH_POLICY_PATH"] = str(Path(params_path or Path(app_dir) / "app" / "domain" / "params.json"))
+    from app.main import build_engine
+
+    return build_engine(client=world)
+
+
 async def main() -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--app", help="kernel_app workspace to replay (default: templates/halden_desk)")
+    ap.add_argument("--params", help="params.json to use with --app (e.g. with the change's rule set)")
+    a = ap.parse_args()
     reads, when = load_run()
     tools = json.loads((ORDER_DIR / "tools.json").read_text())
-    policy = json.loads((PRODUCT / "releases" / "1.1.0" / "policy.json").read_text())
     world = ReplayWorld(tools, reads)
     with tempfile.TemporaryDirectory() as tmp:
-        desk = Desk(WorldAdapter(world), State(Path(tmp) / "state.db"), policy, version="replay",
-                    log_dir=Path(tmp) / "logs")
+        desk = make_app(world, tmp, a.app, a.params)
         order = sorted(EXPECTED, key=lambda t: when.get(t, ""))
         for tid in order:
             await desk.handle({"product_id": "p", "request_id": f"p|{tid}", "kind": "ticket.created",

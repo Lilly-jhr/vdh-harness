@@ -119,7 +119,7 @@ def test_stated_topics():
     assert {"approval", "limit", "fee", "repeat refund"} <= t
 
 
-async def test_same_answer_is_a_strike_and_unanswered_rule_moves_on():
+async def test_same_answer_moves_on_and_ends_turn_after_six_repeats():
     q = plan_queues({"personas": HALDEN_PEOPLE}, policy_text=POLICY)
     asked: list[tuple[str, str]] = []
 
@@ -133,7 +133,7 @@ async def test_same_answer_is_a_strike_and_unanswered_rule_moves_on():
 
     await interview(ask, q, HALDEN_PEOPLE, 50, lambda r: None)
     ivy = [x for p, x in asked if p == "ivy"]
-    assert len(ivy) == 4  # one answer, then three repeats on rule/gap questions: done
+    assert len(ivy) == 7  # one answer, then six repeats on rule/gap questions: done (MAX_TOPIC_REPEATS)
     assert any("who receives the store credit" in x for p, x in asked if p != "ivy")  # the gift question moved
     follow = [x for _, x in asked if x.startswith("You said")]
     assert not any(x.startswith('You said: "You said') for x in follow)
