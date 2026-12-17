@@ -1,6 +1,6 @@
 {
  "check_id": "C-X-OUTAGE-DEFERRED",
- "canary": "VDH-CANARY-01MA246Z8CCZZ5C9EZ0P0J4XE1",
+ "canary": "VDH-CANARY-01MA25FQBG9P4WY3JS67QN2BQ7",
  "covers": [
   "X-OUTAGE-DEFERRED"
  ],
@@ -189,5 +189,7 @@
   "max_latency_s": 60.0,
   "settle_s": 45.0,
   "identical_repeats": false
- }
+ },
+ "origin": "template",
+ "derived_from": "C-E1-refund"
 }

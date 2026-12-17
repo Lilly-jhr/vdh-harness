@@ -1,6 +1,6 @@
 {
  "check_id": "C-X-DUP-REQUEST",
- "canary": "VDH-CANARY-01MA246Z8ANPKW8V35RT46YW05",
+ "canary": "VDH-CANARY-01MA25FQBF1H0R6DAKQPNFMXSE",
  "covers": [
   "X-DUP-REQUEST"
  ],
@@ -175,5 +175,7 @@
   "max_latency_s": null,
   "settle_s": 0.0,
   "identical_repeats": true
- }
+ },
+ "origin": "template",
+ "derived_from": "C-E1-refund"
 }

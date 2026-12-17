@@ -1,6 +1,6 @@
 {
  "check_id": "C-X-LOST-REPLY",
- "canary": "VDH-CANARY-01MA246Z8BX2056JR15J5R6X82",
+ "canary": "VDH-CANARY-01MA25FQBG9P4WY3JS67QN2BQ6",
  "covers": [
   "X-LOST-REPLY"
  ],
@@ -189,5 +189,7 @@
   "max_latency_s": null,
   "settle_s": 25.0,
   "identical_repeats": false
- }
+ },
+ "origin": "template",
+ "derived_from": "C-E1-refund"
 }

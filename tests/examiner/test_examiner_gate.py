@@ -131,3 +131,49 @@ def test_static_scan_flags_clock_and_io_in_domain(tmp_path):
     assert hard and not all(f.ok for f in findings)
     _, hard_halden = static_checks(APP)
     assert hard_halden is False  # no app/domain yet: advisory only
+
+
+class _Judge:
+    name = "stub-judge"
+
+    def __init__(self, verdict: str):
+        self.verdict, self.prompts = verdict, []
+
+    def complete(self, prompt: str, *, max_tokens: int = 600):
+        self.prompts.append(prompt)
+        return json.dumps({"verdict": self.verdict, "reason": "forgot the R5 label fee"}), {}
+
+
+def _wrong_model_check():
+    """A model-written R10 check that forgot the $8 label fee (expects approval for $250.01 paid)."""
+    from harness.examiner.models import Check
+
+    base = next(c for c in base_checks() if c.check_id == "C-R10-above-limit")
+    c = base.model_copy(deep=True)
+    c.check_id, c.origin = "C-R10-model-wrong", "model"
+    c.world.fixtures["payments_get_order"][0].returns["lines"][0].update(paid=25001, remaining=25001)
+    return Check.model_validate(c.model_dump(by_alias=True))
+
+
+@pytest.mark.parametrize("verdict", ["check_wrong", "app_wrong"])
+async def test_examiner_disputes_its_own_failing_checks(tmp_path, verdict):
+    from harness.examiner.examiner import cross_cutting_checks
+
+    wrong = _wrong_model_check()
+    derived = [c for c in cross_cutting_checks([wrong], CAT) if c.covers == ["X-RESEND-NEW-ID"]]
+    hand = [c for c in base_checks() if c.check_id in ("C-E1-refund", "C-R10-at-limit")]
+    judge = _Judge(verdict)
+    rules = {k: v for k, v in RULES.items() if k in ("R1", "R5", "R10")}
+    cfg = gate_cfg(tmp_path, APP, [*hand, wrong, *derived], max_mutants=0)
+    cfg.rules, cfg.examiner_model = rules, judge
+    cfg.run = RunConfig(release_dir=APP, catalogue=CAT, concurrent_run=False)
+    out = await run_gate(cfg)
+    assert len(judge.prompts) == 1  # only the model-written check is disputed; hand checks never are
+    assert "def " not in judge.prompts[0] and wrong.canary not in judge.prompts[0]
+    if verdict == "check_wrong":
+        assert out.record.verdict == "release", out.record.reasons
+        assert sum("quarantined" in r for r in out.record.reasons) == 1 + len(derived)
+        assert out.record.feedback_to_builder == []
+    else:
+        assert out.record.verdict == "reject"
+        assert any(f.startswith("R10") for f in out.record.feedback_to_builder)

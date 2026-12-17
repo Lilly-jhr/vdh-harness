@@ -1,6 +1,6 @@
 {
  "check_id": "C-X-CONCURRENT-DUP",
- "canary": "VDH-CANARY-01MA246Z8D404EC82HYYDSA0PG",
+ "canary": "VDH-CANARY-01MA25FQBJBNR8SXBTADRA0CQB",
  "covers": [
   "X-CONCURRENT-DUP"
  ],
@@ -207,5 +207,7 @@
   "max_latency_s": null,
   "settle_s": 0.0,
   "identical_repeats": false
- }
+ },
+ "origin": "template",
+ "derived_from": "C-E2-approval"
 }

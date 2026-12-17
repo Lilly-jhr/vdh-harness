@@ -116,6 +116,10 @@ class Check(_M):
     world: WorldSpec = Field(default_factory=WorldSpec)
     deliveries: list[DeliveryStep] = Field(min_length=1)
     expect: Expect
+    origin: Literal["hand", "model", "template"] = Field(
+        "hand", description="hand-written (trusted), examiner-model-written (disputable), or derived by template"
+    )
+    derived_from: str | None = Field(None, description="base check id of a template-derived check")
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -133,6 +137,9 @@ class TrialResult(_M):
     label: str = Field("", description="'' for a plain trial, 'concurrent' for the concurrent duplicate run")
     failures: list[str] = Field(default_factory=list)
     duration_ms: int
+    observed: list[dict[str, Any]] = Field(
+        default_factory=list, description="effects of a failed trial (tool + args), examiner-side only"
+    )
 
 
 class CheckResult(_M):

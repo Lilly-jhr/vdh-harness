@@ -355,6 +355,19 @@
       "title": "Deliveries",
       "type": "array"
     },
+    "derived_from": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "base check id of a template-derived check",
+      "title": "Derived From"
+    },
     "expect": {
       "$ref": "#/$defs/Expect"
     },
@@ -369,6 +382,17 @@
       "default": false,
       "title": "Money",
       "type": "boolean"
+    },
+    "origin": {
+      "default": "hand",
+      "description": "hand-written (trusted), examiner-model-written (disputable), or derived by template",
+      "enum": [
+        "hand",
+        "model",
+        "template"
+      ],
+      "title": "Origin",
+      "type": "string"
     },
     "rationale": {
       "description": "which rule text this check encodes (from the mold)",

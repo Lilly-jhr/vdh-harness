@@ -1,6 +1,6 @@
 {
  "check_id": "C-X-DUP-EVENT",
- "canary": "VDH-CANARY-01MA246Z8D404EC82HYYDSA0PF",
+ "canary": "VDH-CANARY-01MA25FQBJBNR8SXBTADRA0CQA",
  "covers": [
   "X-DUP-EVENT"
  ],
@@ -222,5 +222,7 @@
   "max_latency_s": null,
   "settle_s": 0.0,
   "identical_repeats": false
- }
+ },
+ "origin": "template",
+ "derived_from": "C-E2-approval"
 }

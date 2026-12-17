@@ -33,7 +33,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from harness.examiner.examiner import CROSS_CUTTING, assert_separate, examiner_dir
+from harness.examiner.examiner import CROSS_CUTTING, ExaminerModel, assert_separate, dispute, examiner_dir
 from harness.examiner.models import Check, CheckResult, GateRecord, StaticFinding
 from harness.examiner.mutate import PLUMBING, MutationReport, Plant, run_mutation, target_files
 from harness.examiner.runner import RunConfig, passed, run_checks
@@ -165,6 +165,8 @@ class GateConfig:
     plants: list[Plant] = field(default_factory=list)
     final_attempt: bool = False
     run: RunConfig | None = None
+    examiner_model: ExaminerModel | None = None  # disputes failing model-written checks (never sees code)
+    dispute_limit: int = 8
 
 
 @dataclass
@@ -220,8 +222,13 @@ async def run_gate(cfg: GateConfig) -> GateOutcome:
             reasons.append(f"advisory static {f.rule}: {f.detail[:200]}")
 
     # 2. hidden checks
-    results: list[CheckResult] = await run_checks(cfg.checks, run_cfg)
+    all_results: list[CheckResult] = await run_checks(cfg.checks, run_cfg)
     by_id = {c.check_id: c for c in cfg.checks}
+    quarantined = _disputes(cfg, [r for r in all_results if not passed(r)], by_id)
+    for cid, why in quarantined.items():
+        reasons.append(f"quarantined examiner check covering {by_id[cid].covers}: {why}")
+    results = [r for r in all_results if r.check_id not in quarantined]
+    gate_checks = [c for c in cfg.checks if c.check_id not in quarantined]
     failing = [r for r in results if not passed(r)]
     hard_fail = [r for r in failing if r.money or (by_id[r.check_id].cls in HARD_CLASSES)]
     soft = [r for r in results if not (r.money or by_id[r.check_id].cls in HARD_CLASSES)]
@@ -253,14 +260,17 @@ async def run_gate(cfg: GateConfig) -> GateOutcome:
     semantic_ok: bool | None = None
     mutation_hard = (rel / "app" / "domain").is_dir()
     if (cfg.max_mutants > 0 or cfg.plants) and not failing:
-        mutation = await run_mutation(rel, cfg.checks, run_cfg, max_mutants=cfg.max_mutants,
+        mutation = await run_mutation(rel, gate_checks, run_cfg, max_mutants=cfg.max_mutants,
                                       time_budget_s=cfg.mutation_time_s, plants=cfg.plants)
         score = mutation.score("syntactic")
-        sem = [m for m in mutation.mutants if m.kind == "semantic" and m.status != "invalid"]
+        sem = [m for m in mutation.mutants if m.kind == "semantic" and m.status in ("killed", "survived")]
         semantic_ok = all(m.status == "killed" for m in sem) if sem else None
         if semantic_ok is False:
             reasons.append("planted mutant(s) survived: "
                            + ", ".join(m.operator for m in sem if m.status != "killed"))
+        for m in mutation.mutants:
+            if m.status == "equivalent":
+                reasons.append(f"listed as equivalent (excluded from the score): {m.operator}: {m.equivalence_reason}")
         if score is not None and score < cfg.min_mutation_score:
             tag = "" if mutation_hard else "advisory (no app/domain package): "
             reasons.append(f"{tag}mutation score {score:.2f} < {cfg.min_mutation_score}")
@@ -282,7 +292,7 @@ async def run_gate(cfg: GateConfig) -> GateOutcome:
     record = GateRecord(
         gate_id=gate_id, product_id=cfg.product_id, version=cfg.version, commit_sha=release_fingerprint(rel),
         mold_version=cfg.mold_version, checks_commit=cfg.checks_commit, check_set_sha256=check_set_sha(cfg.checks),
-        started_at=started, ended_at=datetime.now(UTC), static=static, results=results, rule_coverage=coverage,
+        started_at=started, ended_at=datetime.now(UTC), static=static, results=all_results, rule_coverage=coverage,
         uncovered_rules=uncovered, money_checks_k=money_k,
         mutation_score=Decimal(f"{score:.4f}") if score is not None else None,
         semantic_mutants_killed=semantic_ok, verdict=verdict, reasons=reasons,
@@ -320,6 +330,27 @@ async def run_gate(cfg: GateConfig) -> GateOutcome:
         checks_passed=sum(1 for r in results if passed(r)), money_checks_k=money_k,
         mutation_score=record.mutation_score, record_path=str(record_path)))
     return GateOutcome(record, record_path, mutation, mutation_path)
+
+
+def _disputes(cfg: GateConfig, failing: list[CheckResult], by_id: dict[str, Check]) -> dict[str, str]:
+    """Failing model-written checks the examiner itself judges wrong (and checks derived from them)."""
+    out: dict[str, str] = {}
+    if cfg.examiner_model is None:
+        return out
+    calls = 0
+    for r in failing:
+        c = by_id[r.check_id]
+        if c.origin != "model" or calls >= cfg.dispute_limit:
+            continue
+        verdict, why = dispute(c, r, cfg.rules, cfg.examiner_model)
+        calls += 1
+        if verdict == "check_wrong":
+            out[c.check_id] = why
+    for r in failing:
+        c = by_id[r.check_id]
+        if c.origin == "template" and c.derived_from in out:
+            out[c.check_id] = f"derived from a quarantined check ({out[c.derived_from][:120]})"
+    return out
 
 
 def load_rules(path: Path | None = None, mold: Any = None) -> dict[str, dict[str, str]]:

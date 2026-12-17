@@ -40,6 +40,7 @@ import httpx
 
 from harness.examiner.matching import matches, mismatches
 from harness.examiner.models import Check, CheckResult, DeliveryStep, Expect, TrialResult
+from harness.examiner.world_double import IDEM_RE as IDEM
 from harness.examiner.world_double import DoubleServer, ToolSpec, WorldDouble
 
 log = logging.getLogger("vdh.examiner.runner")
@@ -252,19 +253,23 @@ async def run_trial(check: Check, cfg: RunConfig, server: DoubleServer, http: ht
     (state / "logs").mkdir()
     app = AppProc(cfg, server.url, dbl.token, state)
     failures: list[str] = []
+    observed: list[dict[str, Any]] = []
     try:
         await app.start(http)
         failures = await _drive(check, cfg, app, dbl, http, trial=trial, concurrent_dup=concurrent_dup)
     except Exception as e:
         failures.append(f"harness: {type(e).__name__}: {str(e)[:400]}")
     finally:
+        if failures:
+            observed = [{"tool": ef.tool, "args": {k: v for k, v in ef.args.items() if not IDEM.search(k)}}
+                        for ef in dbl.effects[:30]]
         await app.stop()
         server.unregister(dbl)
         if not cfg.keep_logs:
             shutil.rmtree(state, ignore_errors=True)
         elif failures:
             failures.append(f"logs kept in {state}")
-    return TrialResult(trial=trial, passed=not failures, failures=failures[:20],
+    return TrialResult(trial=trial, passed=not failures, failures=failures[:20], observed=observed,
                        duration_ms=int((time.monotonic() - t0) * 1000), label="concurrent" if concurrent_dup else "")
 
 
@@ -356,6 +361,9 @@ async def run_checks(checks: list[Check], cfg: RunConfig, *, k_override: int | N
                      on_result: Callable[[CheckResult], None] | None = None) -> list[CheckResult]:
     """Run every check (all trials) with ``cfg.workers`` apps at a time. ``fail_fast`` stops scheduling
     new trials after the first failure (mutation testing)."""
+    ids = [c.check_id for c in checks]
+    if len(ids) != len(set(ids)):
+        raise ValueError(f"duplicate check ids: {sorted({i for i in ids if ids.count(i) > 1})}")
     own = server is None
     srv = server or await DoubleServer().start()
     sem = asyncio.Semaphore(cfg.workers)

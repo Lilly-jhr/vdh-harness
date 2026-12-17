@@ -147,7 +147,7 @@ def _money_tools(catalogue: dict[str, ToolSpec], base: list[Check]) -> set[str]:
 def _derive(base: Check, cid: str, cls: str, rationale: str) -> Check:
     c = base.model_copy(deep=True)
     c.check_id, c.canary, c.cls, c.rationale = f"C-{cid}", new_canary(), cls, rationale
-    c.covers = [cid]
+    c.covers, c.origin, c.derived_from = [cid], "template", base.check_id
     return c
 
 
@@ -339,7 +339,7 @@ class OpenAICompatModel(ExaminerModel):
     """An OpenAI-compatible chat endpoint (DashScope Qwen locally, the order gateway in the sandbox).
     Credentials come from the environment; they are never logged."""
 
-    def __init__(self, base_url: str, api_key: str, model: str, *, timeout_s: float = 180.0):
+    def __init__(self, base_url: str, api_key: str, model: str, *, timeout_s: float = 300.0):
         self.base_url, self._key, self.name, self.timeout_s = base_url, api_key, model, timeout_s
 
     @classmethod
@@ -362,8 +362,11 @@ class OpenAICompatModel(ExaminerModel):
 
         client = openai.OpenAI(base_url=self.base_url, api_key=self._key, timeout=self.timeout_s, max_retries=1)
         t0 = time.monotonic()
+        # Qwen3 models think by default on DashScope: minutes for a long JSON answer. The checks need no
+        # hidden reasoning, so turn it off (ignored by endpoints that do not know the flag).
+        extra = {"enable_thinking": False} if self.name.lower().startswith("qwen3") else None
         r = client.chat.completions.create(
-            model=self.name, max_tokens=max_tokens, temperature=0.2,
+            model=self.name, max_tokens=max_tokens, temperature=0.2, extra_body=extra,
             messages=[{"role": "system", "content": "You write black-box acceptance checks as strict JSON."},
                       {"role": "user", "content": prompt}])
         u = r.usage
@@ -396,7 +399,9 @@ Return ONLY a JSON object {"checks": [ ... ]}. Each check:
 Operators allowed inside expected values: {"$in": [...]}, {"$lte": n}, {"$gte": n}, {"$contains": "s"}.
 A later delivery may reference a value returned by an earlier world call with "$captured.<field>"
 (e.g. "$captured.approval_id"). Read fixtures must use the exact response shapes of the sample responses.
-Money is in the units the tools use. Dates: the rule's own day-counting convention."""
+Money is in the units the tools use. Dates: the rule's own day-counting convention.
+Argument values in expected effects must be exactly what a correct app sends (e.g. a channel name as the
+tool expects it); when unsure, leave that argument out of "args" rather than guess."""
 
 
 def _rule_block(mold: Any, rule_ids: list[str]) -> str:
@@ -428,7 +433,9 @@ def build_prompt(mold: Any, rule_ids: list[str], catalogue: dict[str, ToolSpec],
         "numeric or date threshold, one precedence check against the neighbouring rule it can conflict with "
         f"(rule order: {neighbours}), and, if its rule set has effective_from, one check just before and one just "
         "after that instant. Keep every fixture self-consistent (ids, emails, dates, amounts).",
-        "RULES:\n" + _rule_block(mold, rule_ids),
+        "ALL RULES (context; every check's expected values must respect ALL of them, e.g. fees and caps):\n"
+        + _rule_block(mold, neighbours),
+        f"WRITE CHECKS NOW FOR THESE RULES ONLY: {rule_ids}",
         "DELIVERY KINDS:\n" + json.dumps(kinds, default=str),
         "WORLD TOOLS:\n" + json.dumps(tools, default=str)[:30000],
         ("CONVERSATIONS (excerpts):\n" + conversations[:12000]) if conversations else "",
@@ -459,6 +466,8 @@ def validate_items(items: list[Any], catalogue: dict[str, ToolSpec], rule_ids: s
             continue
         item = copy.deepcopy(raw)
         item["canary"] = new_canary()
+        item["origin"] = "model"
+        item.pop("derived_from", None)
         cid = re.sub(r"[^A-Za-z0-9_.-]", "-", str(item.get("check_id") or f"C-{n}"))
         cid = cid if cid.startswith("C-") else f"C-{cid}"
         while cid in taken:
@@ -500,12 +509,14 @@ class ExamineReport:
 
 
 def examine(mold: Any, catalogue: dict[str, ToolSpec], model: ExaminerModel, *, conversations: str = "",
-            rules_per_call: int = 3, max_calls: int | None = None) -> ExamineReport:
+            rules_per_call: int = 3, max_calls: int | None = None,
+            only_rules: list[str] | None = None) -> ExamineReport:
     """Ask the examine-routed model for rule checks, batch by batch; repair invalid output once."""
     rule_ids = list(dict.fromkeys(r.id for rs in mold.rule_sets for r in rs.rules if r.status == "active"))
+    todo = [r for r in rule_ids if not only_rules or r in only_rules]
     rep = ExamineReport()
     taken: set[str] = set()
-    batches = [rule_ids[i:i + rules_per_call] for i in range(0, len(rule_ids), rules_per_call)]
+    batches = [todo[i:i + rules_per_call] for i in range(0, len(todo), rules_per_call)]
     for batch in batches:
         if max_calls is not None and len(rep.calls) >= max_calls:
             rep.errors.append(f"call budget reached; rules not examined: {batch}")
@@ -526,3 +537,35 @@ def examine(mold: Any, catalogue: dict[str, ToolSpec], model: ExaminerModel, *, 
         rep.checks += good
         rep.errors += errs
     return rep
+
+
+# ---------------------------------------------------------------- disputes ----------------------
+def dispute(check: Check, result: Any, rules: dict[str, dict[str, str]], model: ExaminerModel) -> tuple[str, str]:
+    """Ask the examiner whether a failing MODEL-written check is itself wrong under the rules.
+
+    The examiner sees the rules, its own check and what the candidate did (effects, failure messages);
+    never the code. Returns ``("check_wrong" | "app_wrong", reason)``; anything unreadable keeps the check.
+    """
+    trial = next((t for t in result.trials if not t.passed), None)
+    payload = {
+        "rules": rules,
+        "check": check.model_dump(mode="json", by_alias=True, exclude={"canary"}),
+        "observed_effects": trial.observed if trial else [],
+        "failures": trial.failures[:10] if trial else [],
+    }
+    prompt = (
+        "You are the examiner. You wrote the hidden check below; a candidate app failed it. You cannot see the "
+        "app's code. Using ONLY the rules, decide whether the CHECK is wrong (an arithmetic slip, a rule it "
+        "ignored such as a fee or cap, an argument format it guessed, an inconsistent fixture) or whether the "
+        "APP is wrong. Be strict: if the app's observed behaviour also breaks a rule, the app is wrong.\n\n"
+        + json.dumps(payload, default=str)[:24000]
+        + '\n\nAnswer ONLY JSON: {"verdict": "check_wrong" | "app_wrong", "reason": "<one sentence>"}'
+    )
+    try:
+        text, _usage = model.complete(prompt, max_tokens=600)
+        data = _extract_json(text)
+        verdict = str(data.get("verdict", "")).strip()
+        reason = str(data.get("reason", ""))[:300]
+    except Exception as e:  # a failed dispute keeps the check (the safe side for money)
+        return "app_wrong", f"dispute failed ({type(e).__name__}); check kept"
+    return (verdict, reason) if verdict in ("check_wrong", "app_wrong") else ("app_wrong", "unreadable verdict")

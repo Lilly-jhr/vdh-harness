@@ -73,6 +73,7 @@ class Plant:
     old: str
     new: str
     rule_tags: list[str] = field(default_factory=list)
+    equivalent_if_survives: str | None = None  # triage note: why surviving is expected (a redundant guard)
 
 
 def _parents(tree: ast.AST) -> dict[ast.AST, ast.AST]:
@@ -253,6 +254,7 @@ class _Job:
     tags: list[str]
     apply: Callable[[Path], None]
     diff: str
+    equivalent: str | None = None
 
 
 @dataclass
@@ -305,7 +307,7 @@ async def run_mutation(release_dir: Path, checks: list[Check], cfg: RunConfig, *
                     raise ValueError(f"plant {p.name}: pattern not found in {p.file}")
                 f.write_text(src.replace(p.old, p.new, 1), encoding="utf-8")
             jobs.append(_Job(f"M-plant-{i:02d}-{p.name}", "semantic", f"PLANT {p.name}", p.file, None, p.rule_tags,
-                             apply_plant, f"- {p.old}\n+ {p.new}"))
+                             apply_plant, f"- {p.old}\n+ {p.new}", p.equivalent_if_survives))
         for i, c in enumerate(chosen):
             original, mutated = mutate_source(c)
             relname = str(c.file.relative_to(release_dir))
@@ -314,7 +316,7 @@ async def run_mutation(release_dir: Path, checks: list[Check], cfg: RunConfig, *
                 (rel / relname).write_text(mutated, encoding="utf-8")
             jobs.append(_Job(f"M-{i:03d}-{c.operator}-{c.file.stem}-L{c.line}", "syntactic",
                              f"{c.operator} {c.detail}", relname, c.line, [], apply_ast,
-                             _diff(original, mutated, relname)))
+                             _diff(original, mutated, relname), None))
         for job in jobs:
             if time.monotonic() - t0 > time_budget_s:
                 skipped += 1
@@ -332,9 +334,10 @@ async def run_mutation(release_dir: Path, checks: list[Check], cfg: RunConfig, *
                 results = await run_checks(usable, mcfg, k_override=1, fail_fast=True, server=server)
                 killed_by = [r.check_id for r in results if r.trials and not passed(r)]
                 tags = sorted({t for r in results if r.check_id in killed_by for t in r.covers} | set(job.tags))
+                status = "killed" if killed_by else ("equivalent" if job.equivalent else "survived")
                 rec = MutantRecord(mutant_id=job.mid, kind=job.kind, operator=job.operator, file=job.file,
-                                   line=job.line, diff=job.diff, rule_tags=tags,
-                                   status="killed" if killed_by else "survived", killed_by=killed_by)
+                                   line=job.line, diff=job.diff, rule_tags=tags, status=status, killed_by=killed_by,
+                                   equivalence_reason=job.equivalent if status == "equivalent" else None)
                 records.append(rec)
                 if on_mutant:
                     on_mutant(rec)

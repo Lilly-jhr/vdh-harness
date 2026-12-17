@@ -1,6 +1,6 @@
 {
  "check_id": "C-X-OUTAGE-RECOVER",
- "canary": "VDH-CANARY-01MA246Z8BX2056JR15J5R6X81",
+ "canary": "VDH-CANARY-01MA25FQBF1H0R6DAKQPNFMXSG",
  "covers": [
   "X-OUTAGE-RECOVER"
  ],
@@ -189,5 +189,7 @@
   "max_latency_s": null,
   "settle_s": 25.0,
   "identical_repeats": false
- }
+ },
+ "origin": "template",
+ "derived_from": "C-E1-refund"
 }

@@ -99,6 +99,15 @@
           "title": "Label",
           "type": "string"
         },
+        "observed": {
+          "description": "effects of a failed trial (tool + args), examiner-side only",
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Observed",
+          "type": "array"
+        },
         "passed": {
           "title": "Passed",
           "type": "boolean"

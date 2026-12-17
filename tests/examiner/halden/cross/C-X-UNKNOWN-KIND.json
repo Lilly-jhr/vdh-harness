@@ -1,6 +1,6 @@
 {
  "check_id": "C-X-UNKNOWN-KIND",
- "canary": "VDH-CANARY-01MA246Z8D404EC82HYYDSA0PE",
+ "canary": "VDH-CANARY-01MA25FQBHFZQPX7JMPE3TXRZK",
  "covers": [
   "X-UNKNOWN-KIND"
  ],
@@ -54,5 +54,7 @@
   "max_latency_s": null,
   "settle_s": 0.0,
   "identical_repeats": false
- }
+ },
+ "origin": "template",
+ "derived_from": "C-E1-refund"
 }

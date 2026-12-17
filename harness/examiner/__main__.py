@@ -46,6 +46,9 @@ def _checks(a: argparse.Namespace):
     checks = load_checks(base)
     for extra in a.extra_checks or []:
         checks += load_checks(Path(extra))
+    ids = [c.check_id for c in checks]
+    if len(ids) != len(set(ids)):
+        sys.exit(f"duplicate check ids across --checks/--extra-checks: {sorted({i for i in ids if ids.count(i) > 1})}")
     if getattr(a, "only", None):
         checks = [c for c in checks if c.check_id in a.only]
     tools = _find(base, "tools.json", a.tools)
@@ -87,6 +90,10 @@ def cmd_gate(a: argparse.Namespace) -> int:
         plants=plants, final_attempt=a.final_attempt,
         run=RunConfig(release_dir=Path(a.release), catalogue=cat, product_id=a.product_id, version=a.version,
                       workers=a.workers))
+    if a.dispute:
+        from harness.examiner.examiner import OpenAICompatModel
+
+        cfg.examiner_model = OpenAICompatModel.from_env(dotenv=Path(a.dotenv) if a.dotenv else None)
     out = asyncio.run(run_gate(cfg))
     print("\n".join(summary_lines(out)))
     return 0 if out.record.verdict in ("release", "release_degraded") else 2
@@ -113,10 +120,15 @@ def cmd_examine(a: argparse.Namespace) -> int:
     cat = catalogue_from(mold) if mold.services else catalogue_from(json.loads(Path(a.tools).read_text()))
     conv = "".join(Path(p).read_text(encoding="utf-8") for p in a.conversations or [])
     model = OpenAICompatModel.from_env(dotenv=Path(a.dotenv) if a.dotenv else None)
-    rep = examine(mold, cat, model, conversations=conv, max_calls=a.max_calls)
+    rep = examine(mold, cat, model, conversations=conv, max_calls=a.max_calls, only_rules=a.only_rules)
     checks = rep.checks + cross_cutting_checks(rep.checks, cat)
     paths = save_checks(a.product_id, checks, workdir=Path(a.workdir) if a.workdir else None, tools=cat,
                         rules=rules_from_mold(mold))
+    report = paths[0].parent.parent / "examine_report.json" if paths else None
+    if report is not None:  # usage per call (tokens, latency) for the ledger reconciliation; no prompts/keys
+        report.write_text(json.dumps({"model": model.name, "calls": rep.calls, "rule_checks": len(rep.checks),
+                                      "cross_cutting": len(checks) - len(rep.checks), "rejected": rep.errors},
+                                     indent=1, default=str) + "\n", encoding="utf-8")
     print(f"model {model.name}: {len(rep.calls)} call(s), {len(rep.checks)} rule checks, "
           f"{len(checks) - len(rep.checks)} cross-cutting; {len(rep.errors)} rejected")
     for e in rep.errors[:10]:
@@ -156,6 +168,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ledger", help="ledger dir (default: the repo's ledger/)")
     p.add_argument("--workdir", help="examiner workdir (default: $SIMHOURS_WORKDIR or ~/.vdh/work)")
     p.add_argument("--final-attempt", action="store_true")
+    p.add_argument("--dispute", action="store_true",
+                   help="let the examiner model quarantine its own failing checks it judges wrong (costs calls)")
+    p.add_argument("--dotenv")
     p.set_defaults(fn=cmd_gate)
 
     p = sub.add_parser("cross", help="write the deterministic cross-cutting checks derived from base checks")
@@ -169,6 +184,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--tools")
     p.add_argument("--conversations", action="append")
     p.add_argument("--max-calls", type=int, default=None)
+    p.add_argument("--only-rules", action="append", help="write checks for these rule ids only")
     p.add_argument("--dotenv")
     p.add_argument("--workdir")
     p.set_defaults(fn=cmd_examine)
