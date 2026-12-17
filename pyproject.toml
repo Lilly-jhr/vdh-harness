@@ -41,6 +41,7 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 addopts = "-q"
+markers = ["slow: starts many app processes (holdout gate, mutation); deselect with -m 'not slow'"]
 
 [tool.ruff]
 line-length = 120

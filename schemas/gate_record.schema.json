@@ -7,6 +7,18 @@
           "title": "Check Id",
           "type": "string"
         },
+        "cls": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cls"
+        },
         "covers": {
           "items": {
             "type": "string"
@@ -80,6 +92,12 @@
           },
           "title": "Failures",
           "type": "array"
+        },
+        "label": {
+          "default": "",
+          "description": "'' for a plain trial, 'concurrent' for the concurrent duplicate run",
+          "title": "Label",
+          "type": "string"
         },
         "passed": {
           "title": "Passed",

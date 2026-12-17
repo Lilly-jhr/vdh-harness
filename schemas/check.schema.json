@@ -1,5 +1,51 @@
 {
   "$defs": {
+    "CapPool": {
+      "additionalProperties": false,
+      "description": "A generic refusal rule: the sum of ``arg`` over accepted calls of ``tools`` whose args contain\n``match`` may not exceed ``max``. Above it the call is refused with ``error`` (nothing recorded).",
+      "properties": {
+        "arg": {
+          "default": "amount",
+          "title": "Arg",
+          "type": "string"
+        },
+        "error": {
+          "default": "exceeds_remaining",
+          "title": "Error",
+          "type": "string"
+        },
+        "match": {
+          "additionalProperties": true,
+          "title": "Match",
+          "type": "object"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Max"
+        },
+        "tools": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Tools",
+          "type": "array"
+        }
+      },
+      "required": [
+        "tools",
+        "max"
+      ],
+      "title": "CapPool",
+      "type": "object"
+    },
     "DeliveryStep": {
       "additionalProperties": false,
       "properties": {
@@ -41,6 +87,14 @@
           "format": "date-time",
           "title": "Virtual Now",
           "type": "string"
+        },
+        "wait_s": {
+          "default": 0,
+          "description": "real seconds to wait before sending this step",
+          "maximum": 120,
+          "minimum": 0,
+          "title": "Wait S",
+          "type": "number"
         }
       },
       "required": [
@@ -89,8 +143,15 @@
         },
         "final": {
           "additionalProperties": true,
+          "description": "assertions over the effect log: last_args {tool: subset}, text_contains {tool: [str]}, text_not_contains {tool: [str]}, sum_args {tool: {arg: total}}",
           "title": "Final",
           "type": "object"
+        },
+        "identical_repeats": {
+          "default": false,
+          "description": "every repeat of a step must get the identical response",
+          "title": "Identical Repeats",
+          "type": "boolean"
         },
         "max_latency_s": {
           "anyOf": [
@@ -120,6 +181,14 @@
           },
           "title": "Responses",
           "type": "array"
+        },
+        "settle_s": {
+          "default": 0,
+          "description": "poll effects up to N s after the last delivery",
+          "maximum": 120,
+          "minimum": 0,
+          "title": "Settle S",
+          "type": "number"
         }
       },
       "title": "Expect",
@@ -133,6 +202,26 @@
           "minimum": 0,
           "title": "After Calls",
           "type": "integer"
+        },
+        "for_s": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "outage window in seconds from the first faulted call; overrides ``times``",
+          "title": "For S"
+        },
+        "lost_reply": {
+          "default": false,
+          "description": "the call TAKES EFFECT, then the reply is lost (the client sees the error status)",
+          "title": "Lost Reply",
+          "type": "boolean"
         },
         "status": {
           "default": 503,
@@ -184,7 +273,9 @@
       "additionalProperties": false,
       "properties": {
         "caps": {
-          "additionalProperties": true,
+          "additionalProperties": {
+            "$ref": "#/$defs/CapPool"
+          },
           "description": "generic refusal rules for mutating tools",
           "title": "Caps",
           "type": "object"

@@ -42,7 +42,7 @@ from starlette.routing import Route
 from harness.examiner.matching import match_args
 from harness.examiner.models import WorldSpec
 
-IDEM_RE = re.compile(r"idempot", re.I)
+IDEM_RE = re.compile(r"idempot|^idem_?key$|dedupe_?key", re.I)
 TEMPLATE_RE = re.compile(r"\{\{\s*(id|args\.[A-Za-z0-9_]+)\s*\}\}")
 _JSON_TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "object": dict, "array": list}
 
