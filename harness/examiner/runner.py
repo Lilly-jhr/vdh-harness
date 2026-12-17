@@ -65,10 +65,21 @@ class RunConfig:
     keep_logs: bool = False
 
 
+_PORTS_IN_USE: set[int] = set()
+
+
 def _free_port() -> int:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    """A free loopback port not handed to another live app of this process. Without the reservation two
+    parallel trials can be given the same port: the loser's app fails to bind, and its readiness probe
+    (and deliveries) reach the winner's app, which talks to another trial's world."""
+    for _ in range(50):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        if port not in _PORTS_IN_USE:
+            _PORTS_IN_USE.add(port)
+            return port
+    raise RuntimeError("no free port")
 
 
 def app_env(cfg: RunConfig, world_url: str, token: str, state: Path) -> dict[str, str]:
@@ -125,7 +136,10 @@ class AppProc:
                 with contextlib.suppress(httpx.HTTPError):
                     r = await http.get(f"{self.base}/readyz", timeout=2.0)
                     if r.status_code == 200:
-                        return
+                        await asyncio.sleep(0.05)
+                        if self.proc.returncode is None:  # ready AND it is our process listening
+                            return
+                        break
                 await asyncio.sleep(0.05)
             last = f"exit={self.proc.returncode}"
             await self.stop()
@@ -137,8 +151,17 @@ class AppProc:
         except OSError:
             return ""
 
+    def alive(self) -> bool:
+        return self.proc is not None and self.proc.returncode is None
+
     async def stop(self) -> None:
         p = self.proc
+        try:
+            await self._stop(p)
+        finally:
+            _PORTS_IN_USE.discard(self.port)
+
+    async def _stop(self, p: asyncio.subprocess.Process | None) -> None:
         if p is None or p.returncode is not None:
             return
         with contextlib.suppress(ProcessLookupError):
@@ -239,6 +262,8 @@ async def run_trial(check: Check, cfg: RunConfig, server: DoubleServer, http: ht
         server.unregister(dbl)
         if not cfg.keep_logs:
             shutil.rmtree(state, ignore_errors=True)
+        elif failures:
+            failures.append(f"logs kept in {state}")
     return TrialResult(trial=trial, passed=not failures, failures=failures[:20],
                        duration_ms=int((time.monotonic() - t0) * 1000), label="concurrent" if concurrent_dup else "")
 
@@ -302,6 +327,8 @@ async def _drive(check: Check, cfg: RunConfig, app: AppProc, dbl: WorldDouble, h
                 strip = [{k: v for k, v in r.items() if k not in ("served_by_version", "version")} for r in resps]
                 if any(s != strip[0] for s in strip[1:]):
                     failures.append(f"step {i}: repeated request id got different responses")
+    if not app.alive():
+        failures.append(f"app exited during the check (code {app.proc.returncode if app.proc else None})")
     if exp.max_latency_s is not None and latencies and max(latencies) > exp.max_latency_s:
         failures.append(f"latency {max(latencies):.1f}s > {exp.max_latency_s}s")
     errs = evaluate_effects(exp, dbl)

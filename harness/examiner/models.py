@@ -33,6 +33,9 @@ class Fault(_M):
     for_s: float | None = Field(
         None, gt=0, description="outage window in seconds from the first faulted call; overrides ``times``"
     )
+    lost_reply: bool = Field(
+        False, description="the call TAKES EFFECT, then the reply is lost (the client sees the error status)"
+    )
 
 
 class CapPool(_M):

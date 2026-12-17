@@ -1,0 +1,12 @@
+[
+ {"name": "approval_at_limit", "file": "app/policy.py", "old": "needs = amount > limit", "new": "needs = amount >= limit", "rule_tags": ["R10"]},
+ {"name": "no_label_fee", "file": "app/policy.py", "old": "label = int(params.get(\"label_fee_cents\", 800))", "new": "label = 0", "rule_tags": ["R5"]},
+ {"name": "ignore_final_sale", "file": "app/policy.py", "old": "if not ex.halden_error and any(i.line.final_sale for i in items):", "new": "if False:", "rule_tags": ["R4"]},
+ {"name": "gift_gets_refund", "file": "app/policy.py", "old": "        if order.gift:\n            return _money(\"credit\"", "new": "        if False:\n            return _money(\"credit\"", "rule_tags": ["R8"]},
+ {"name": "window_off_by_one", "file": "app/policy.py", "old": "if days <= window:", "new": "if days < window:", "rule_tags": ["R1"]},
+ {"name": "returns_threshold", "file": "app/policy.py", "old": "returns_90d > int(params.get(\"max_returns_90d\", 3))", "new": "returns_90d >= int(params.get(\"max_returns_90d\", 3))", "rule_tags": ["R11"]},
+ {"name": "no_r7_deduction", "file": "app/policy.py", "old": "base -= pct_of(base, params.get(\"incomplete_deduction_pct\", 15))", "new": "base -= 0", "rule_tags": ["R7"]},
+ {"name": "skip_cap_guard", "file": "app/policy.py", "old": "per_line[lid] = min(v, lines[lid].remaining_cents)", "new": "per_line[lid] = v", "rule_tags": ["R6"]},
+ {"name": "random_idem_key", "file": "app/desk.py", "old": "return \"halden-\" + hashlib.sha256(raw.encode()).hexdigest()[:32]", "new": "return \"halden-\" + __import__(\"uuid\").uuid4().hex", "rule_tags": ["X-DUP-REQUEST"]},
+ {"name": "skip_request_dedupe", "file": "app/desk.py", "old": "            if prior is not None:\n                self.trace(\"duplicate_request\", response=prior)\n                return prior", "new": "            if False:\n                return prior", "rule_tags": ["X-DUP-REQUEST"]}
+]

@@ -148,8 +148,8 @@ class WorldDouble:
         stem = re.sub(r"[^a-z]", "", tool.split("_")[-1].lower())[:6] or "id"
         return f"{stem}-{self._ids:04d}-{uuid.uuid4().hex[:6]}"
 
-    def take_fault(self, tool: str) -> int | None:
-        """HTTP status to fail this call with, or None."""
+    def take_fault(self, tool: str) -> tuple[int, bool] | None:
+        """(HTTP status, reply-lost-after-effect) to fail this call with, or None."""
         self._seen[tool] = self._seen.get(tool, 0) + 1
         n = self._seen[tool]
         now = time.monotonic()
@@ -160,11 +160,11 @@ class WorldDouble:
                 if self._fault_started[i] is None:
                     self._fault_started[i] = now
                 if now - self._fault_started[i] < f.for_s:
-                    return f.status
+                    return f.status, f.lost_reply
                 continue
             if self._fault_left[i] > 0:
                 self._fault_left[i] -= 1
-                return f.status
+                return f.status, f.lost_reply
         return None
 
     def call(self, tool: str, args: dict[str, Any]) -> Any:
@@ -172,13 +172,20 @@ class WorldDouble:
         args = dict(args or {})
         rec: dict[str, Any] = {"tool": tool, "args": args, "at": time.monotonic()}
         self.calls.append(rec)
-        status = self.take_fault(tool)
-        if status is not None:
-            rec["fault"] = status
-            raise TransportFault(status)
+        fault = self.take_fault(tool)
+        if fault is not None and not fault[1]:
+            rec["fault"] = fault[0]
+            raise TransportFault(fault[0])
+        if fault is not None:  # lost reply: the call takes effect, the client sees an error
+            rec["fault"] = f"{fault[0]} after effect"
+            with contextlib.suppress(ToolRefusal):
+                self._run(tool, args)
+            raise TransportFault(fault[0])
+        return self._run(tool, args)
+
+    def _run(self, tool: str, args: dict[str, Any]) -> Any:
         spec = self.catalogue.get(tool)
         if spec is None:
-            rec["error"] = "tool_not_found"
             raise ToolRefusal(f"unknown tool {tool}")
         self._validate(spec, args)
         if spec.mutating:
