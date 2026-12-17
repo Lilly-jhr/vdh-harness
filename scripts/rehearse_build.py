@@ -24,6 +24,28 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
+def _traces_to_probes(traces: Path, out: Path) -> int:
+    per_tool: dict[str, int] = {}
+    n = 0
+    with open(out, "a", encoding="utf-8") as fh:
+        for f in sorted(traces.glob("*.jsonl")):
+            for line in f.read_text(encoding="utf-8").splitlines():
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                tool = r.get("tool")
+                if r.get("event") != "world_call" or not tool or not (r.get("result") or {}).get("ok"):
+                    continue
+                if per_tool.get(tool, 0) >= 3:
+                    continue
+                per_tool[tool] = per_tool.get(tool, 0) + 1
+                fh.write(json.dumps({"tool": tool, "args": r.get("args"), "result": r["result"], "error": None,
+                                     "source": f"trace {f.name}"}) + "\n")
+                n += 1
+    return n
+
+
 async def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--order-dir", required=True, type=Path)
@@ -33,6 +55,8 @@ async def main() -> int:
     ap.add_argument("--examine-model", default="qwen3.6-plus")
     ap.add_argument("--out", type=Path, default=ROOT / ".rehearsal")
     ap.add_argument("--version", default="1.0.0")
+    ap.add_argument("--samples-from-traces", type=Path,
+                    help="a product's logs/traces dir: its world calls stand in for practice probes")
     a = ap.parse_args()
 
     from harness.config import Settings
@@ -54,6 +78,9 @@ async def main() -> int:
     for name in ("tools.json", "probes.jsonl", "view.json", "policy_pages.json"):
         if (a.order_dir / name).is_file():
             shutil.copy2(a.order_dir / name, od / name)
+    if a.samples_from_traces:
+        n = _traces_to_probes(a.samples_from_traces, od / "probes.jsonl")
+        print(f"{n} world calls from traces added as practice samples")
     mold = json.loads(a.mold.read_text(encoding="utf-8"))
     mold["product"]["product_id"] = a.pid
     mold["product"]["version"] = a.version
