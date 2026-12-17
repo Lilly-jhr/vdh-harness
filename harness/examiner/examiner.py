@@ -119,8 +119,9 @@ def save_checks(product_id: str, checks: Iterable[Check], *, workdir: Path | Non
 def publish_checks(product_id: str, paths: list[Path]) -> None:
     """Hook: push check files to the private checks repo (``GH_CHECKS_REPO``) as ``vdh-examiner[bot]``.
 
-    Implemented by ``harness.gitops`` (being built in parallel); this stub deliberately does nothing so
-    the examiner works offline. Contract for the implementation: ``paths`` are absolute files under
+    Kept a no-op so the examiner works offline; the build pipeline publishes after saving
+    (``harness.stages.services._publish`` → ``harness.gitops.checks_repo.publish_checks``).
+    Contract: ``paths`` are absolute files under
     ``examiner_dir(product_id)``; commit them under ``<product_id>/`` in the checks repo, never into a
     product repo, and never log their content.
     """

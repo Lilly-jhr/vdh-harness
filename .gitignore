@@ -18,3 +18,4 @@ build/
 *.db-wal
 *.db-shm
 .claude/worktrees/
+.rehearsal/

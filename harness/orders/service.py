@@ -225,9 +225,12 @@ class OrderService:
                     analysis = await self._analyse(order_id, world)
                     await self._set(order_id, "discovering", "probe", "reading the practice services")
                     with contextlib.suppress(Exception):
-                        async with asyncio.timeout(90):
+                        async with asyncio.timeout(240):
+                            seed = "\n".join([row.get("request_text") or "",
+                                              json.dumps(analysis.get("view"), default=str)[:200000],
+                                              policy_text_of(analysis.get("policy_pages"))])
                             await run_probes(world, analysis.get("tools") or [],
-                                             self.workdir / "orders" / order_id / "probes.jsonl")
+                                             self.workdir / "orders" / order_id / "probes.jsonl", seed_text=seed)
                     await self._set(order_id, "discovering", "discover", "asking the client's people")
                     n = await run_discovery(world, analysis.get("view"), self._conv_path(pid, order_id),
                                             max_questions=DISCOVERY_BUDGET,

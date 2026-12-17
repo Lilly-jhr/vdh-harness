@@ -77,20 +77,28 @@ async def build_new(svc: Services, *, order_id: str, sim_run_id: str, product_id
     ctx = {"order_id": order_id, "sim_run_id": sim_run_id, "product_id": product_id, "product_version": version}
 
     # ---- mold ------------------------------------------------------------------------------------
-    await status("mold", "writing the mold from the conversation")
-    mws = order_dir / "moldws"
-    prepare_workspace(mws, order=order_meta, order_dir=order_dir, conversation=conversation,
-                      request_text=request_text)
-    model, turns = _route(svc, "mold", "opus", 60)
-    async with svc.stage("mold", **ctx, model=model) as st:
-        mres = await run_mold_stage(mws, svc.claude, model=model, max_turns=turns)
-        st.add_runs(mres.runs)
-        st.note(f"{mres.rounds} round(s); {len(mres.errors)} open issue(s)")
-        if mres.mold is None:
-            st.fail("; ".join(mres.errors)[:500])
-            return BuildResult(False, version, None, None, None, None, [f"mold failed: {mres.errors[:3]}"])
-    mold: Mold = mres.mold
-    (order_dir / "mold.json").write_text((mres.path or mws / "mold" / "mold.json").read_text(encoding="utf-8"))
+    reused = _reusable_mold(order_dir / "mold.json", product_id)
+    if reused is not None:  # a restart mid-build (or a rehearsal) keeps the mold it already paid for
+        await status("mold", "reusing the mold already written for this order")
+        mold: Mold = reused
+    else:
+        await status("mold", "writing the mold from the conversation")
+        mws = order_dir / "moldws"
+        prepare_workspace(mws, order=order_meta, order_dir=order_dir, conversation=conversation,
+                          request_text=request_text)
+        model, turns = _route(svc, "mold", "opus", 60)
+        async with svc.stage("mold", **ctx, model=model) as st:
+            mres = await run_mold_stage(mws, svc.claude, model=model, max_turns=turns)
+            st.add_runs(mres.runs)
+            st.note(f"{mres.rounds} round(s); {len(mres.errors)} open issue(s)")
+            if mres.mold is None:
+                st.fail("; ".join(mres.errors)[:500])
+                return BuildResult(False, version, None, None, None, None, [f"mold failed: {mres.errors[:3]}"])
+        mold = mres.mold
+        (order_dir / "mold.json").write_text((mres.path or mws / "mold" / "mold.json").read_text(encoding="utf-8"))
+
+    if _fill_samples(mold, samples):  # real response shapes for the builder and the examiner
+        (order_dir / "mold.json").write_text(mold.model_dump_json(indent=1, exclude_none=False), encoding="utf-8")
 
     # ---- repo + scaffold --------------------------------------------------------------------------
     await status("scaffold", "creating the product repo")
@@ -141,7 +149,8 @@ async def build_new(svc: Services, *, order_id: str, sim_run_id: str, product_id
             await exam_task
         await status("gate", f"running hidden checks (attempt {attempt})")
         async with svc.stage("gate", **ctx, model=None, attempt=attempt) as st:
-            gate_res = await svc.gate(release_dir=repo.workspace, checks_dir=checks_dir, mold=mold, stage=st)
+            gate_res = await svc.gate(release_dir=repo.workspace, checks_dir=checks_dir, mold=mold, stage=st,
+                                      version=version, final=attempt == MAX_BUILD_LOOPS)
             st.note(_gate_note(gate_res))
             if not gate_res.get("passed"):
                 st.fail(_gate_note(gate_res))
@@ -150,6 +159,36 @@ async def build_new(svc: Services, *, order_id: str, sim_run_id: str, product_id
         feedback = list(gate_res.get("feedback") or [])
     await repo.push()
     return BuildResult(bool(gate_res and gate_res.get("passed")), version, sha, repo.url, repo.workspace, gate_res)
+
+
+def _fill_samples(mold: Mold, samples: list[dict] | None) -> int:
+    """Give every service tool without a sample response the first real one a practice read returned.
+    The mold writer may leave them out; the examiner and the builder must not guess response shapes."""
+    first: dict[str, tuple[int, Any]] = {}
+    for smp in samples or []:
+        resp = smp.get("response")
+        name = smp.get("tool")
+        if not name or resp in (None, {}, []):
+            continue
+        size = len(json.dumps(resp, default=str))  # the richest answer shows the most fields
+        if name not in first or size > first[name][0]:
+            first[name] = (size, {"args": smp.get("args") or {}, "response": resp})
+    n = 0
+    for svc_tool in mold.services:
+        if svc_tool.sample_response in (None, {}, []) and svc_tool.tool in first:
+            svc_tool.sample_response = first[svc_tool.tool][1]
+            n += 1
+    return n
+
+
+def _reusable_mold(path: Path, product_id: str) -> Mold | None:
+    if not path.is_file():
+        return None
+    try:
+        m = Mold.model_validate_json(path.read_text(encoding="utf-8"))
+    except ValueError:
+        return None
+    return m if m.product.product_id == product_id else None
 
 
 def _gate_note(g: dict[str, Any] | None) -> str:
@@ -270,7 +309,8 @@ async def change_full(svc: Services, *, order_id: str, sim_run_id: str, product_
         if not exam_task.done():
             await exam_task
         async with svc.stage("gate.change", **ctx, model=None, attempt=attempt) as st:
-            gate_res = await svc.gate(release_dir=repo.workspace, checks_dir=checks_dir, mold=mold, stage=st)
+            gate_res = await svc.gate(release_dir=repo.workspace, checks_dir=checks_dir, mold=mold, stage=st,
+                                      version=version, final=attempt == MAX_CHANGE_LOOPS)
             st.note(_gate_note(gate_res))
             if not gate_res.get("passed"):
                 st.fail(_gate_note(gate_res))

@@ -135,6 +135,157 @@ def make_services(*, harness_run_id: str, rehearsal: bool, routing: dict[str, di
                     gate=gate or no_gate, routing=routing or {}, harness_run_id=harness_run_id)
 
 
+def _load_mold(mold_or_path: Any) -> Any:
+    from harness.mold.models import Mold
+
+    if isinstance(mold_or_path, Mold):
+        return mold_or_path
+    return Mold.model_validate_json(Path(mold_or_path).read_text(encoding="utf-8"))
+
+
+def _publish(product_id: str, paths: list[Path], base: Path, stage: Any) -> str | None:
+    """Push checks to the checks repo as the examiner App. Evidence, not a release blocker: a failure is
+    noted on the stage and the build goes on."""
+    if os.environ.get("VDH_PUBLISH_CHECKS", "1") != "1" or not paths:
+        return None
+    try:
+        from harness.gitops.checks_repo import publish_checks
+
+        res = publish_checks(product_id, paths, base=base, subdir="checks",
+                             message=f"examiner: {len(paths)} checks for {product_id}")
+        return res.commit_sha
+    except Exception as e:
+        if stage is not None:
+            stage.note(f"checks not published: {type(e).__name__}: {str(e)[:200]}")
+        return None
+
+
+def _conversation_text(conv: Any) -> str:
+    if not conv:
+        return ""
+    if isinstance(conv, Path):
+        return conv.read_text(encoding="utf-8", errors="replace") if conv.is_file() else ""
+    if isinstance(conv, str):
+        return conv
+    return "\n".join(str(t) for t in conv)
+
+
+def _retire_old_checks(out_dir: Path, new: list[Any], changed_rules: list[str] | None, stage: Any) -> None:
+    """Move checks that the new set replaces to ``superseded/<stamp>/`` (outside ``checks/``, so the gate
+    no longer loads them): all of them for a new build; for a change, those covering a changed rule and
+    the derived cross-cutting ones (they are derived again)."""
+    import json
+    import shutil
+
+    cdir = out_dir / "checks"
+    if not cdir.is_dir():
+        return
+    dest = out_dir / "superseded" / datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
+    new_ids = {c.check_id for c in new}
+    moved = 0
+    for f in sorted(cdir.glob("*.json")):
+        if changed_rules is not None:
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+            except ValueError:
+                d = {}
+            cid, covers = str(d.get("check_id") or f.stem), set(d.get("covers") or [])
+            if not (cid in new_ids or cid.startswith("X-") or covers & set(changed_rules)):
+                continue
+        dest.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(f), dest / f.name)
+        moved += 1
+    if moved and stage is not None:
+        stage.note(f"{moved} earlier checks moved to {dest.name}")
+
+
+def make_examiner(*, model: Any = None, max_calls: int | None = 12):
+    """examine(mold_path, product_id, out_dir, conversation, tools, samples, stage, change=False) -> {"checks"}.
+
+    A non-Claude model writes black-box checks per rule from the mold alone (never the code); cross-cutting
+    checks (duplicates, outages, injection, concurrency) are derived in code. Checks live in
+    ``out_dir`` = ``$SIMHOURS_WORKDIR/examiner/<product>``, outside every product workspace."""
+    from harness.examiner import examiner as ex
+    from harness.examiner.world_double import catalogue_from
+
+    async def examine(*, mold_path: Path, product_id: str, out_dir: Path, conversation: Any = None,
+                      tools: Any = None, samples: Any = None, stage: Any = None, change: bool = False
+                      ) -> dict[str, Any]:
+        mold = _load_mold(mold_path)
+        catalogue = catalogue_from(mold)
+        m = model or ex.OpenAICompatModel.from_env()
+        conv = _conversation_text(conversation)
+        only = None
+        if change:  # re-examine only the rules of the newest rule set; earlier checks stay
+            only = sorted({r.id for r in mold.rule_sets[-1].rules if r.status == "active"}) or None
+        rep = await asyncio.to_thread(ex.examine, mold, catalogue, m, conversations=conv[:60000],
+                                      max_calls=max_calls, only_rules=only)
+        for call in rep.calls:
+            if stage is not None:
+                stage.add_call({**call, "ok": True})
+        base = list(rep.checks)
+        _retire_old_checks(Path(out_dir), base, only if change else None, stage)
+        if change:  # keep the checks of rules this change did not touch
+            from harness.examiner.runner import load_checks
+
+            have = {c.check_id for c in base}
+            base += [c for c in load_checks(Path(out_dir) / "checks") if c.check_id not in have]
+        checks = base + ex.cross_cutting_checks(base, catalogue)
+        paths = await asyncio.to_thread(ex.save_checks, product_id, checks, workdir=Path(out_dir).parent.parent,
+                                        tools=catalogue, rules=ex.rules_from_mold(mold))
+        commit = await asyncio.to_thread(_publish, product_id, paths, Path(out_dir), stage)
+        if stage is not None and rep.errors:
+            stage.note("examiner: " + "; ".join(rep.errors)[:600])
+        return {"checks": [c.check_id for c in checks], "errors": rep.errors, "checks_commit": commit,
+                "model": getattr(m, "name", None)}
+
+    return examine
+
+
+def make_gate(*, model: Any = None):
+    """gate(release_dir, checks_dir, mold, stage, version, attempt, final) -> pipeline gate dict."""
+    from harness.examiner import examiner as ex
+    from harness.examiner.gate import GateConfig, run_gate
+    from harness.examiner.runner import load_checks
+    from harness.examiner.world_double import catalogue_from
+
+    async def gate(*, release_dir: Path, checks_dir: Path, mold: Any, stage: Any = None, version: str = "candidate",
+                   final: bool = False, **_: Any) -> dict[str, Any]:
+        mold = _load_mold(mold)
+        checks = load_checks(Path(checks_dir) / "checks")
+        if not checks:
+            return {"passed": False, "feedback": ["no hidden checks were written"], "passed_checks": 0,
+                    "total_checks": 0, "mutation_score": None}
+        try:
+            m = model or ex.OpenAICompatModel.from_env()
+        except RuntimeError:
+            m = None
+        cfg = GateConfig(release_dir=Path(release_dir), checks=checks, catalogue=catalogue_from(mold),
+                         rules=ex.rules_from_mold(mold), product_id=mold.product.product_id, version=version,
+                         mold_version=mold.product.version,
+                         checks_dir=Path(checks_dir), workdir=Path(checks_dir).parent.parent,
+                         stage_run_id=getattr(stage, "id", None),
+                         min_mutation_score=float(os.environ.get("VDH_MIN_MUTATION", "0.80")),
+                         mutation_time_s=float(os.environ.get("VDH_MUTATION_TIME_S", "300")),
+                         final_attempt=final, examiner_model=m)
+        out = await run_gate(cfg)
+        rec = out.record
+        passed_checks = sum(1 for r in rec.results if r.passed_all)
+        money = [r for r in rec.results if r.money]
+        if stage is not None:
+            stage.sr.artifacts.append(str(out.record_path))
+            for reason in rec.reasons[:6]:
+                stage.note(reason[:300])
+        return {"passed": rec.verdict in ("release", "release_degraded"), "verdict": rec.verdict,
+                "feedback": list(rec.feedback_to_builder), "passed_checks": passed_checks,
+                "total_checks": len(rec.results),
+                "mutation_score": float(rec.mutation_score) if rec.mutation_score is not None else None,
+                "money_passed": all(r.passed_all for r in money) if money else None,
+                "uncovered_rules": list(rec.uncovered_rules), "record_path": str(out.record_path)}
+
+    return gate
+
+
 def default_routing() -> dict[str, dict[str, Any]]:
     """Local profile (config/routing.yaml) as the pipeline needs it: stage → model, turns."""
     from harness.routing.config import load_routing  # type: ignore[attr-defined]

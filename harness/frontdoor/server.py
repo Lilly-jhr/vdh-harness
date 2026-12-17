@@ -77,6 +77,25 @@ def describe_payload(settings: Settings) -> dict[str, Any]:
     return out
 
 
+def _build_services() -> tuple[str, Any]:
+    """``VDH_BUILD_MODE=kernel``: new products go mold → builder ∥ examiner → gate (harness.stages).
+    Anything else keeps the interim template path. ``VDH_REHEARSAL=1`` names product repos rehearsal-*."""
+    mode = os.environ.get("VDH_BUILD_MODE", "template").lower()
+    if mode != "kernel":
+        return "template", None
+    import secrets
+    from datetime import UTC, datetime
+
+    from harness.stages.services import default_routing, make_examiner, make_gate, make_services
+
+    run_id = os.environ.get("VDH_HARNESS_RUN_ID") or (
+        "hr-" + datetime.now(UTC).strftime("%Y%m%dT%H%M%S") + "-" + secrets.token_hex(3))
+    svc = make_services(harness_run_id=run_id, rehearsal=os.environ.get("VDH_REHEARSAL", "0") == "1",
+                        routing=default_routing(), examine=make_examiner(), gate=make_gate())
+    log.info("build mode kernel, harness run %s", run_id)
+    return "kernel", svc
+
+
 class Harness:
     """Everything the front door needs, created once per process."""
 
@@ -91,10 +110,11 @@ class Harness:
         self.hold = ChangeHold()
         self.deliver = DeliverService(self.store, self.router, wd, hold=self.hold)
         webhook_base = settings.public_url if settings.transport() == "https" else None
+        build_mode, services = _build_services()
         self.orders = OrderService(self.store, self.box, self.router, self.supervisor, wd,
                                    repo_url=settings.harness_repo_url, hold=self.hold, llm_env=_llm_env(settings),
                                    template=os.environ.get("VDH_TEMPLATE", DEFAULT_TEMPLATE),
-                                   webhook_base=webhook_base)
+                                   webhook_base=webhook_base, services=services, build_mode=build_mode)
         self.dispatcher = Dispatcher(settings, self.store, self.orders, self.deliver, describe_payload(settings), wd)
         self.relay = None
         self._bg: list[asyncio.Task[None]] = []
