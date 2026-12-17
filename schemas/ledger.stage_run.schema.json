@@ -35,6 +35,7 @@
         "price_table",
         "subscription_notional",
         "free_tier",
+        "mixed",
         "none",
         "unknown"
       ],

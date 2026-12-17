@@ -21,6 +21,7 @@ CostBasis = Literal[
     "price_table",  # tokens × config/prices.yaml (price_ref names the row + file sha)
     "subscription_notional",  # Claude Code CLI total_cost_usd under a subscription (API-equivalent, not cash)
     "free_tier",  # $0 by construction, tokens real
+    "mixed",  # stage rows only: the sum over calls with different paid bases (see model_calls)
     "none",  # no model involved (deterministic stage)
     "unknown",  # usage/cost not available: cost_usd is null and the gap is disclosed in CLAIMS.md
 ]

@@ -10,9 +10,6 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 PLANNED = {
     "sim": "Phase 2 (PLAN.md P2.1): local Sim Hours emulator",
-    "verify": "Phase 5 (PLAN.md P5.4): full audit verifier (ledger chains are available now via `vdh ledger verify`)",
-    "report": "Phase 5 (PLAN.md P5.4): RESULTS/RELEASES/CLAIMS generators",
-    "export": "Phase 2 (PLAN.md P2.11): evidence export",
     "explain": "Phase 2 (PLAN.md P2.11): per-delivery trace",
     "routing": "Phase 5 (PLAN.md P5.1): routing changes CLI",
     "mold": "Phase 2 (PLAN.md P2.4): mold validate/diff",
@@ -83,6 +80,57 @@ def _cmd_ledger(a: argparse.Namespace) -> int:
     return 1 if bad else 0
 
 
+def _cmd_verify(a: argparse.Namespace) -> int:
+    from harness.ledger.stages import verify_ledger
+
+    chk = verify_ledger(Path(a.dir))
+    for line in chk.info:
+        print(f"     {line}")
+    for w in chk.warnings:
+        print(f"WARN {w}")
+    for pr in chk.problems:
+        print(f"FAIL {pr}")
+    print("OK   ledger invariants hold (hash chains; stage totals = sum of model calls)" if chk.ok else
+          f"FAIL {len(chk.problems)} problem(s)")
+    return 0 if chk.ok else 1
+
+
+def _cmd_export(a: argparse.Namespace) -> int:
+    from harness.reports.exports import export_deliveries
+
+    kw = {}
+    if a.db:
+        kw["db_path"] = Path(a.db)
+    if a.relay_log:
+        kw["relay_log"] = Path(a.relay_log)
+    for run in a.sim_run:
+        p = export_deliveries(run, out_dir=Path(a.out), **kw)
+        print(p.relative_to(REPO_ROOT) if p.is_relative_to(REPO_ROOT) else p)
+    return 0
+
+
+def _cmd_report(a: argparse.Namespace) -> int:
+    from harness.config import get_settings
+    from harness.reports.docs import releases_md, results_md
+
+    if a.what == "releases":
+        db = Path(a.db) if a.db else get_settings().workdir / "harness.db"
+        text = releases_md(ledger_root=Path(a.ledger_dir), db_path=db, harness_repo_url=get_settings().harness_repo_url
+                           or None, products=a.product or None, sim_runs=a.sim_run or None)
+        out = REPO_ROOT / "RELEASES.md"
+    else:
+        text = results_md(ledger_root=Path(a.ledger_dir), deliveries_dir=REPO_ROOT / "deliveries")
+        out = REPO_ROOT / "RESULTS.md"
+    out = Path(a.out) if a.out else out
+    if a.check:
+        same = out.exists() and out.read_text(encoding="utf-8") == text
+        print(f"{'OK  ' if same else 'FAIL'} {out.name} {'matches' if same else 'differs from'} a fresh render")
+        return 0 if same else 1
+    out.write_text(text, encoding="utf-8")
+    print(out)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="vdh", description="Verified Delivery Harness")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -113,6 +161,28 @@ def build_parser() -> argparse.ArgumentParser:
     lg.add_argument("action", choices=["verify"])
     lg.add_argument("--dir", default=str(REPO_ROOT / "ledger"))
     lg.set_defaults(fn=_cmd_ledger)
+
+    vf = sub.add_parser("verify", help="audit checks (now: ledger invariants)")
+    vf.add_argument("what", choices=["ledger"])
+    vf.add_argument("--dir", default=str(REPO_ROOT / "ledger"))
+    vf.set_defaults(fn=_cmd_verify)
+
+    ex = sub.add_parser("export", help="evidence export: deliveries/<sim_run_id>.jsonl (+ .md)")
+    ex.add_argument("--sim-run", action="append", required=True, help="Sim Hours run id (repeatable)")
+    ex.add_argument("--db", default=None, help="harness.db (default $SIMHOURS_WORKDIR/harness.db, opened read-only)")
+    ex.add_argument("--relay-log", default=None)
+    ex.add_argument("--out", default=str(REPO_ROOT / "deliveries"))
+    ex.set_defaults(fn=_cmd_export)
+
+    rp = sub.add_parser("report", help="generate RELEASES.md / RESULTS.md from the ledger")
+    rp.add_argument("what", choices=["releases", "results"])
+    rp.add_argument("--ledger-dir", default=str(REPO_ROOT / "ledger"))
+    rp.add_argument("--db", default=None)
+    rp.add_argument("--product", action="append", help="releases: product id prefix filter (repeatable)")
+    rp.add_argument("--sim-run", action="append", help="releases: Sim Hours run filter (repeatable)")
+    rp.add_argument("--out", default=None)
+    rp.add_argument("--check", action="store_true", help="exit 1 if the file differs from a fresh render")
+    rp.set_defaults(fn=_cmd_report)
 
     for name, where in PLANNED.items():
         sp = sub.add_parser(name, help=f"[planned] {where}")
