@@ -1,0 +1,153 @@
+{
+ "check_id": "C-E7-gift-credit",
+ "canary": "VDH-CANARY-01JHALDENCHECKS00000000008",
+ "covers": [
+  "R8",
+  "R5"
+ ],
+ "class": "positive",
+ "money": true,
+ "k": 3,
+ "rationale": "E7: R8 a gift recipient gets store credit only.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T7"
+     },
+     "returns": {
+      "ticket_id": "T7",
+      "text": "I got this fleece as a gift (order HT-1007). Can I get cash back?",
+      "replies": [],
+      "merged_into": null,
+      "ticket": {
+       "id": "T7",
+       "subject": "Return request",
+       "text": "",
+       "customer": "C-friend",
+       "email": "friend@example.com",
+       "created_at": "2026-12-14T15:00:00Z",
+       "status": "open"
+      }
+     }
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HT-1007"
+     },
+     "returns": {
+      "order_id": "HT-1007",
+      "customer": "C-giver",
+      "email": "giver@example.com",
+      "gift": true,
+      "delivered_at": "2026-12-04",
+      "dispute_open": false,
+      "lines": [
+       {
+        "line_id": "L1",
+        "name": "Fleece",
+        "sku": "SKU-HT-1007-L1",
+        "paid": 9000,
+        "list_price": 9000,
+        "final_sale": false,
+        "refunded": 0,
+        "credited": 0,
+        "remaining": 9000,
+        "kit_parts": []
+       }
+      ],
+      "shipping": null
+     }
+    }
+   ],
+   "payments_find_orders": [
+    {
+     "match": {
+      "query": "giver@example.com"
+     },
+     "returns": {
+      "order_ids": [
+       "HT-1007"
+      ]
+     }
+    },
+    {
+     "match": {},
+     "returns": {
+      "order_ids": []
+     }
+    }
+   ],
+   "helpdesk_customer_returns": [
+    {
+     "match": {},
+     "returns": {
+      "returns": []
+     }
+    }
+   ],
+   "teamchat_request_approval": [
+    {
+     "match": {},
+     "returns": {
+      "approval_id": "{{id}}",
+      "status": "requested"
+     }
+    }
+   ]
+  },
+  "caps": {
+   "HT-1007/L1": {
+    "tools": [
+     "payments_refund_line",
+     "payments_credit_line"
+    ],
+    "arg": "amount",
+    "max": 9000,
+    "match": {
+     "order_id": "HT-1007",
+     "line_id": "L1"
+    }
+   }
+  }
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T15:00:00Z",
+   "payload": {
+    "ticket_id": "T7"
+   }
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_credit_line",
+    "count": 1,
+    "args": {
+     "amount": 8200
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund_line",
+   "teamchat_request_approval"
+  ],
+  "final": {
+   "text_contains": {
+    "helpdesk_reply": [
+     "R8"
+    ]
+   }
+  }
+ }
+}

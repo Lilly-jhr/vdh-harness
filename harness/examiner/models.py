@@ -30,11 +30,25 @@ class Fault(_M):
     status: int = 503
     times: int = Field(1, ge=1)
     after_calls: int = Field(0, ge=0)
+    for_s: float | None = Field(
+        None, gt=0, description="outage window in seconds from the first faulted call; overrides ``times``"
+    )
+
+
+class CapPool(_M):
+    """A generic refusal rule: the sum of ``arg`` over accepted calls of ``tools`` whose args contain
+    ``match`` may not exceed ``max``. Above it the call is refused with ``error`` (nothing recorded)."""
+
+    tools: list[str] = Field(min_length=1)
+    match: dict[str, Any] = Field(default_factory=dict)
+    arg: str = "amount"
+    max: int | float
+    error: str = "exceeds_remaining"
 
 
 class WorldSpec(_M):
     fixtures: dict[str, list[FixtureRead]] = Field(default_factory=dict, description="tool → replies")
-    caps: dict[str, Any] = Field(default_factory=dict, description="generic refusal rules for mutating tools")
+    caps: dict[str, CapPool] = Field(default_factory=dict, description="generic refusal rules for mutating tools")
     faults: list[Fault] = Field(default_factory=list)
 
 
@@ -46,6 +60,7 @@ class DeliveryStep(_M):
     request_id: str | None = Field(None, description="fixed id; omitted → generated per trial")
     repeat: int = Field(1, ge=1, description="send N times with the SAME request_id")
     concurrent: bool = False
+    wait_s: float = Field(0, ge=0, le=120, description="real seconds to wait before sending this step")
 
 
 class EffectExpect(_M):
@@ -58,8 +73,14 @@ class Expect(_M):
     responses: list[dict[str, Any]] = Field(default_factory=list, description="per-step subset match")
     effects: list[EffectExpect] = Field(default_factory=list)
     no_effects: list[str] = Field(default_factory=list, description="tools that must not be called")
-    final: dict[str, Any] = Field(default_factory=dict)
+    final: dict[str, Any] = Field(
+        default_factory=dict,
+        description="assertions over the effect log: last_args {tool: subset}, text_contains {tool: [str]}, "
+        "text_not_contains {tool: [str]}, sum_args {tool: {arg: total}}",
+    )
     max_latency_s: float | None = None
+    settle_s: float = Field(0, ge=0, le=120, description="poll effects up to N s after the last delivery")
+    identical_repeats: bool = Field(False, description="every repeat of a step must get the identical response")
 
 
 CheckClass = Literal[
@@ -106,6 +127,7 @@ class Check(_M):
 class TrialResult(_M):
     trial: int
     passed: bool
+    label: str = Field("", description="'' for a plain trial, 'concurrent' for the concurrent duplicate run")
     failures: list[str] = Field(default_factory=list)
     duration_ms: int
 
@@ -115,6 +137,7 @@ class CheckResult(_M):
     covers: list[str]
     money: bool
     trials: list[TrialResult]
+    cls: str | None = None
 
     @property
     def passed_all(self) -> bool:  # pass^k

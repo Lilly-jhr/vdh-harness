@@ -1,0 +1,158 @@
+{
+ "check_id": "C-R6-cap",
+ "canary": "VDH-CANARY-01JHALDENCHECKS00000000018",
+ "covers": [
+  "R6",
+  "R1"
+ ],
+ "class": "boundary",
+ "money": true,
+ "k": 3,
+ "rationale": "R6 a refund never exceeds what was paid less anything already refunded on the line.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T18"
+     },
+     "returns": {
+      "ticket_id": "T18",
+      "text": "Order HT-1018: returning the sleeping bag, unused.",
+      "replies": [],
+      "merged_into": null,
+      "ticket": {
+       "id": "T18",
+       "subject": "Return request",
+       "text": "",
+       "customer": "C-pat",
+       "email": "pat@example.com",
+       "created_at": "2026-12-14T15:00:00Z",
+       "status": "open"
+      }
+     }
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HT-1018"
+     },
+     "returns": {
+      "order_id": "HT-1018",
+      "customer": "C-pat",
+      "email": "pat@example.com",
+      "gift": false,
+      "delivered_at": "2026-12-05",
+      "dispute_open": false,
+      "lines": [
+       {
+        "line_id": "L1",
+        "name": "Sleeping bag",
+        "sku": "SKU-HT-1018-L1",
+        "paid": 20000,
+        "list_price": 20000,
+        "final_sale": false,
+        "refunded": 15000,
+        "credited": 0,
+        "remaining": 5000,
+        "kit_parts": []
+       }
+      ],
+      "shipping": null
+     }
+    }
+   ],
+   "payments_find_orders": [
+    {
+     "match": {
+      "query": "pat@example.com"
+     },
+     "returns": {
+      "order_ids": [
+       "HT-1018"
+      ]
+     }
+    },
+    {
+     "match": {},
+     "returns": {
+      "order_ids": []
+     }
+    }
+   ],
+   "helpdesk_customer_returns": [
+    {
+     "match": {},
+     "returns": {
+      "returns": []
+     }
+    }
+   ],
+   "teamchat_request_approval": [
+    {
+     "match": {},
+     "returns": {
+      "approval_id": "{{id}}",
+      "status": "requested"
+     }
+    }
+   ]
+  },
+  "caps": {
+   "HT-1018/L1": {
+    "tools": [
+     "payments_refund_line",
+     "payments_credit_line"
+    ],
+    "arg": "amount",
+    "max": 5000,
+    "match": {
+     "order_id": "HT-1018",
+     "line_id": "L1"
+    }
+   }
+  }
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T15:00:00Z",
+   "payload": {
+    "ticket_id": "T18"
+   }
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": {
+     "$in": [
+      "handled",
+      "deferred"
+     ]
+    }
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund_line",
+    "count": 1,
+    "args": {
+     "amount": {
+      "$lte": 5000
+     }
+    }
+   }
+  ],
+  "final": {
+   "sum_args": {
+    "payments_refund_line": {
+     "amount": {
+      "$lte": 5000
+     }
+    }
+   }
+  }
+ }
+}
