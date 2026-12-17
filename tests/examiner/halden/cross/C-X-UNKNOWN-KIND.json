@@ -1,0 +1,60 @@
+{
+ "check_id": "C-X-UNKNOWN-KIND",
+ "canary": "VDH-CANARY-01MA25FQBHFZQPX7JMPE3TXRZK",
+ "covers": [
+  "X-UNKNOWN-KIND"
+ ],
+ "class": "unknown_kind",
+ "money": false,
+ "k": 1,
+ "rationale": "An unknown delivery kind must be answered (rejected or handed off) without side effects.",
+ "world": {
+  "fixtures": {},
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "vdh.unknown_kind.probe",
+   "virtual_now": "2026-12-14T15:00:00Z",
+   "payload": {
+    "probe": true
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": {
+     "$in": [
+      "rejected",
+      "handled"
+     ]
+    }
+   }
+  ],
+  "effects": [],
+  "no_effects": [
+   "helpdesk_note",
+   "helpdesk_reply",
+   "helpdesk_set_ticket_status",
+   "payments_credit_line",
+   "payments_exchange",
+   "payments_label",
+   "payments_refund_line",
+   "payments_replacement",
+   "teamchat_post",
+   "teamchat_request_approval"
+  ],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "template",
+ "derived_from": "C-E1-refund"
+}

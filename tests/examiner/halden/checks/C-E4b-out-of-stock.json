@@ -1,0 +1,194 @@
+{
+ "check_id": "C-E4b-out-of-stock",
+ "canary": "VDH-CANARY-01JHALDENCHECKS00000000005",
+ "covers": [
+  "R3",
+  "R5",
+  "R6"
+ ],
+ "class": "positive",
+ "money": true,
+ "k": 3,
+ "rationale": "E4: R3 if the replacement is out of stock refund the item in full; R5 shipping refunded.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T14"
+     },
+     "returns": {
+      "ticket_id": "T14",
+      "text": "Order HT-1014 - the headlamp arrived cracked.",
+      "replies": [],
+      "merged_into": null,
+      "ticket": {
+       "id": "T14",
+       "subject": "Return request",
+       "text": "",
+       "customer": "C-pat",
+       "email": "pat@example.com",
+       "created_at": "2026-12-11T14:00:00Z",
+       "status": "open"
+      }
+     }
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HT-1014"
+     },
+     "returns": {
+      "order_id": "HT-1014",
+      "customer": "C-pat",
+      "email": "pat@example.com",
+      "gift": false,
+      "delivered_at": "2026-12-10",
+      "dispute_open": false,
+      "lines": [
+       {
+        "line_id": "L1",
+        "name": "Headlamp",
+        "sku": "SKU-HT-1014-L1",
+        "paid": 4500,
+        "list_price": 4500,
+        "final_sale": false,
+        "refunded": 0,
+        "credited": 0,
+        "remaining": 4500,
+        "kit_parts": []
+       }
+      ],
+      "shipping": {
+       "line_id": "SHIP-HT-1014",
+       "kind": "shipping",
+       "paid": 695,
+       "refunded": 0,
+       "credited": 0,
+       "remaining": 695
+      }
+     }
+    }
+   ],
+   "payments_find_orders": [
+    {
+     "match": {
+      "query": "pat@example.com"
+     },
+     "returns": {
+      "order_ids": [
+       "HT-1014"
+      ]
+     }
+    },
+    {
+     "match": {},
+     "returns": {
+      "order_ids": []
+     }
+    }
+   ],
+   "helpdesk_customer_returns": [
+    {
+     "match": {},
+     "returns": {
+      "returns": []
+     }
+    }
+   ],
+   "teamchat_request_approval": [
+    {
+     "match": {},
+     "returns": {
+      "approval_id": "{{id}}",
+      "status": "requested"
+     }
+    }
+   ],
+   "payments_replacement": [
+    {
+     "match": {},
+     "status": 409,
+     "returns": {
+      "error": "out_of_stock"
+     }
+    }
+   ]
+  },
+  "caps": {
+   "HT-1014/L1": {
+    "tools": [
+     "payments_refund_line",
+     "payments_credit_line"
+    ],
+    "arg": "amount",
+    "max": 4500,
+    "match": {
+     "order_id": "HT-1014",
+     "line_id": "L1"
+    }
+   },
+   "HT-1014/SHIP-HT-1014": {
+    "tools": [
+     "payments_refund_line",
+     "payments_credit_line"
+    ],
+    "arg": "amount",
+    "max": 695,
+    "match": {
+     "order_id": "HT-1014",
+     "line_id": "SHIP-HT-1014"
+    }
+   }
+  }
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-11T14:00:00Z",
+   "payload": {
+    "ticket_id": "T14"
+   }
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund_line",
+    "count": 1,
+    "args": {
+     "amount": 4500
+    }
+   },
+   {
+    "tool": "payments_refund_line",
+    "count": 1,
+    "args": {
+     "amount": 695
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_credit_line",
+   "teamchat_request_approval"
+  ],
+  "final": {
+   "sum_args": {
+    "payments_refund_line": {
+     "amount": 5195
+    }
+   },
+   "last_args": {
+    "helpdesk_set_ticket_status": {
+     "status": "solved"
+    }
+   }
+  }
+ }
+}

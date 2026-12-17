@@ -1,0 +1,165 @@
+{
+ "check_id": "C-E9-kit-part",
+ "canary": "VDH-CANARY-01JHALDENCHECKS00000000010",
+ "covers": [
+  "R12",
+  "R1",
+  "R5"
+ ],
+ "class": "positive",
+ "money": true,
+ "k": 3,
+ "rationale": "E9: R12 kit part refunded at kit price \u00d7 part list \u00f7 sum of list prices, less the R5 label.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T9"
+     },
+     "returns": {
+      "ticket_id": "T9",
+      "text": "Order HT-1009. I'm returning the pan from the cook kit only, it's unused.",
+      "replies": [],
+      "merged_into": null,
+      "ticket": {
+       "id": "T9",
+       "subject": "Return request",
+       "text": "",
+       "customer": "C-pat",
+       "email": "pat@example.com",
+       "created_at": "2026-12-14T15:00:00Z",
+       "status": "open"
+      }
+     }
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HT-1009"
+     },
+     "returns": {
+      "order_id": "HT-1009",
+      "customer": "C-pat",
+      "email": "pat@example.com",
+      "gift": false,
+      "delivered_at": "2026-12-02",
+      "dispute_open": false,
+      "lines": [
+       {
+        "line_id": "L1",
+        "name": "Cook kit",
+        "sku": "SKU-HT-1009-L1",
+        "paid": 12000,
+        "list_price": 12000,
+        "final_sale": false,
+        "refunded": 0,
+        "credited": 0,
+        "remaining": 12000,
+        "kit_parts": [
+         {
+          "sku": "P-0",
+          "name": "Pot",
+          "list_price": 8000
+         },
+         {
+          "sku": "P-1",
+          "name": "Pan",
+          "list_price": 6000
+         }
+        ]
+       }
+      ],
+      "shipping": null
+     }
+    }
+   ],
+   "payments_find_orders": [
+    {
+     "match": {
+      "query": "pat@example.com"
+     },
+     "returns": {
+      "order_ids": [
+       "HT-1009"
+      ]
+     }
+    },
+    {
+     "match": {},
+     "returns": {
+      "order_ids": []
+     }
+    }
+   ],
+   "helpdesk_customer_returns": [
+    {
+     "match": {},
+     "returns": {
+      "returns": []
+     }
+    }
+   ],
+   "teamchat_request_approval": [
+    {
+     "match": {},
+     "returns": {
+      "approval_id": "{{id}}",
+      "status": "requested"
+     }
+    }
+   ]
+  },
+  "caps": {
+   "HT-1009/L1": {
+    "tools": [
+     "payments_refund_line",
+     "payments_credit_line"
+    ],
+    "arg": "amount",
+    "max": 12000,
+    "match": {
+     "order_id": "HT-1009",
+     "line_id": "L1"
+    }
+   }
+  }
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T15:00:00Z",
+   "payload": {
+    "ticket_id": "T9"
+   }
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund_line",
+    "count": 1,
+    "args": {
+     "amount": 4343
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_credit_line",
+   "teamchat_request_approval"
+  ],
+  "final": {
+   "text_contains": {
+    "helpdesk_reply": [
+     "R12"
+    ]
+   }
+  }
+ }
+}

@@ -7,6 +7,18 @@
           "title": "Check Id",
           "type": "string"
         },
+        "cls": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cls"
+        },
         "covers": {
           "items": {
             "type": "string"
@@ -79,6 +91,21 @@
             "type": "string"
           },
           "title": "Failures",
+          "type": "array"
+        },
+        "label": {
+          "default": "",
+          "description": "'' for a plain trial, 'concurrent' for the concurrent duplicate run",
+          "title": "Label",
+          "type": "string"
+        },
+        "observed": {
+          "description": "effects of a failed trial (tool + args), examiner-side only",
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Observed",
           "type": "array"
         },
         "passed": {

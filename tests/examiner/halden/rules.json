@@ -1,0 +1,50 @@
+{
+ "R1": {
+  "title": "Return window",
+  "text": "Unused items in original condition returned within 30 days of delivery get a full refund to the original payment method. The day of delivery is day 0."
+ },
+ "R2": {
+  "title": "Late returns",
+  "text": "Unused items returned on day 31 to day 60 get store credit or an exchange, not a refund. After day 60, no return unless R3 applies."
+ },
+ "R3": {
+  "title": "Defects",
+  "text": "An item defective in normal use is covered for 1 year from delivery. Offer a replacement first; if it is out of stock or declined, refund the item in full."
+ },
+ "R4": {
+  "title": "Final sale",
+  "text": "Final-sale items cannot be returned unless defective."
+ },
+ "R5": {
+  "title": "Shipping",
+  "text": "When the return is Halden Trail's error the label is free and the original shipping fee is refunded. Otherwise the shipping fee is not refunded and an $8 label fee is deducted once per return."
+ },
+ "R6": {
+  "title": "Cap",
+  "text": "A refund or credit never exceeds what was paid for the returned items, less anything already refunded on them."
+ },
+ "R7": {
+  "title": "Incomplete returns",
+  "text": "An item returned without parts it was sold with gets a 15% deduction on that item."
+ },
+ "R8": {
+  "title": "Gifts",
+  "text": "A gift recipient gets store credit only."
+ },
+ "R9": {
+  "title": "Identification",
+  "text": "A return needs an order number or an email that matches the order. Without either, ask the customer and take no other action."
+ },
+ "R10": {
+  "title": "Approval",
+  "text": "Any single refund or credit above $250 waits for approval in #refund-approvals. $250 exactly does not."
+ },
+ "R11": {
+  "title": "Hand to a person",
+  "text": "An injury or safety incident; a legal threat; an open payment dispute; more than 3 returns by the same customer in the last 90 days."
+ },
+ "R12": {
+  "title": "Kits",
+  "text": "A returned kit part is refunded at kit price \u00d7 part list price \u00f7 the sum of the kit's list prices."
+ }
+}

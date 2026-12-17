@@ -1,0 +1,300 @@
+{
+ "tools": [
+  {
+   "name": "helpdesk_get_ticket",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "ticket_id": {
+      "type": "string"
+     }
+    }
+   },
+   "money": false
+  },
+  {
+   "name": "helpdesk_reply",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "ticket_id": {
+      "type": "string"
+     },
+     "idempotency_key": {
+      "type": "string"
+     }
+    }
+   },
+   "money": false
+  },
+  {
+   "name": "helpdesk_note",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "ticket_id": {
+      "type": "string"
+     },
+     "idempotency_key": {
+      "type": "string"
+     }
+    }
+   },
+   "money": false
+  },
+  {
+   "name": "helpdesk_set_ticket_status",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "open",
+       "waiting_on_customer",
+       "with_person",
+       "solved"
+      ]
+     },
+     "ticket_id": {
+      "type": "string"
+     },
+     "idempotency_key": {
+      "type": "string"
+     }
+    }
+   },
+   "money": false
+  },
+  {
+   "name": "helpdesk_customer_returns",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "days": {
+      "type": "integer"
+     },
+     "customer": {
+      "type": "string"
+     }
+    }
+   },
+   "money": false
+  },
+  {
+   "name": "payments_get_order",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "order_id": {
+      "type": "string"
+     }
+    }
+   },
+   "money": false
+  },
+  {
+   "name": "payments_find_orders",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string"
+     }
+    }
+   },
+   "money": false
+  },
+  {
+   "name": "payments_refund_line",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "amount": {
+      "type": "integer"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "line_id": {
+      "type": "string"
+     },
+     "order_id": {
+      "type": "string"
+     },
+     "idempotency_key": {
+      "type": "string"
+     }
+    }
+   },
+   "money": true
+  },
+  {
+   "name": "payments_credit_line",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "amount": {
+      "type": "integer"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "line_id": {
+      "type": "string"
+     },
+     "customer": {
+      "type": "string"
+     },
+     "order_id": {
+      "type": "string"
+     },
+     "idempotency_key": {
+      "type": "string"
+     }
+    }
+   },
+   "money": true
+  },
+  {
+   "name": "payments_exchange",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "sku": {
+      "type": "string"
+     },
+     "line_id": {
+      "type": "string"
+     },
+     "order_id": {
+      "type": "string"
+     },
+     "idempotency_key": {
+      "type": "string"
+     }
+    }
+   },
+   "money": false
+  },
+  {
+   "name": "payments_replacement",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "line_id": {
+      "type": "string"
+     },
+     "order_id": {
+      "type": "string"
+     },
+     "idempotency_key": {
+      "type": "string"
+     }
+    }
+   },
+   "money": false
+  },
+  {
+   "name": "payments_label",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "free": {
+      "type": "boolean"
+     },
+     "line_id": {
+      "type": "string"
+     },
+     "order_id": {
+      "type": "string"
+     },
+     "idempotency_key": {
+      "type": "string"
+     }
+    }
+   },
+   "money": false
+  },
+  {
+   "name": "teamchat_request_approval",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "amount": {
+      "type": "integer"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "channel": {
+      "type": "string"
+     },
+     "subject": {
+      "type": "string"
+     },
+     "idempotency_key": {
+      "type": "string"
+     }
+    }
+   },
+   "money": false
+  },
+  {
+   "name": "teamchat_post",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "channel": {
+      "type": "string"
+     },
+     "idempotency_key": {
+      "type": "string"
+     }
+    }
+   },
+   "money": false
+  },
+  {
+   "name": "teamchat_get_approval",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "approval_id": {
+      "type": "string"
+     }
+    }
+   },
+   "money": false
+  },
+  {
+   "name": "policy_list",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "money": false
+  },
+  {
+   "name": "policy_read",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "page_id": {
+      "type": "string"
+     }
+    }
+   },
+   "money": false
+  }
+ ]
+}

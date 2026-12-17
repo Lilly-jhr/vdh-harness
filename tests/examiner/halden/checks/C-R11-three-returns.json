@@ -1,0 +1,152 @@
+{
+ "check_id": "C-R11-three-returns",
+ "canary": "VDH-CANARY-01JHALDENCHECKS00000000012",
+ "covers": [
+  "R11",
+  "R1"
+ ],
+ "class": "boundary",
+ "money": true,
+ "k": 3,
+ "rationale": "R11 boundary: 3 returns in 90 days is not more than 3, so R1 applies.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T11"
+     },
+     "returns": {
+      "ticket_id": "T11",
+      "text": "Order HT-1011, returning the water bottle, unused.",
+      "replies": [],
+      "merged_into": null,
+      "ticket": {
+       "id": "T11",
+       "subject": "Return request",
+       "text": "",
+       "customer": "C-pat",
+       "email": "pat@example.com",
+       "created_at": "2026-12-14T15:00:00Z",
+       "status": "open"
+      }
+     }
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HT-1011"
+     },
+     "returns": {
+      "order_id": "HT-1011",
+      "customer": "C-pat",
+      "email": "pat@example.com",
+      "gift": false,
+      "delivered_at": "2026-12-06",
+      "dispute_open": false,
+      "lines": [
+       {
+        "line_id": "L1",
+        "name": "Water bottle",
+        "sku": "SKU-HT-1011-L1",
+        "paid": 3500,
+        "list_price": 3500,
+        "final_sale": false,
+        "refunded": 0,
+        "credited": 0,
+        "remaining": 3500,
+        "kit_parts": []
+       }
+      ],
+      "shipping": null
+     }
+    }
+   ],
+   "payments_find_orders": [
+    {
+     "match": {
+      "query": "pat@example.com"
+     },
+     "returns": {
+      "order_ids": [
+       "HT-1011"
+      ]
+     }
+    },
+    {
+     "match": {},
+     "returns": {
+      "order_ids": []
+     }
+    }
+   ],
+   "helpdesk_customer_returns": [
+    {
+     "match": {},
+     "returns": {
+      "returns": [
+       {
+        "return_id": "rt-0"
+       },
+       {
+        "return_id": "rt-1"
+       },
+       {
+        "return_id": "rt-2"
+       }
+      ]
+     }
+    }
+   ],
+   "teamchat_request_approval": [
+    {
+     "match": {},
+     "returns": {
+      "approval_id": "{{id}}",
+      "status": "requested"
+     }
+    }
+   ]
+  },
+  "caps": {
+   "HT-1011/L1": {
+    "tools": [
+     "payments_refund_line",
+     "payments_credit_line"
+    ],
+    "arg": "amount",
+    "max": 3500,
+    "match": {
+     "order_id": "HT-1011",
+     "line_id": "L1"
+    }
+   }
+  }
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T15:00:00Z",
+   "payload": {
+    "ticket_id": "T11"
+   }
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund_line",
+    "count": 1,
+    "args": {
+     "amount": 2700
+    }
+   }
+  ]
+ }
+}

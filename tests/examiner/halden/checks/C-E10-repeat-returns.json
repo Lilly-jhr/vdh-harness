@@ -1,0 +1,159 @@
+{
+ "check_id": "C-E10-repeat-returns",
+ "canary": "VDH-CANARY-01JHALDENCHECKS00000000011",
+ "covers": [
+  "R11"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "E10: R11 more than 3 returns by the same customer in 90 days goes to a person.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T10"
+     },
+     "returns": {
+      "ticket_id": "T10",
+      "text": "Order HT-1010, returning the water bottle, unused.",
+      "replies": [],
+      "merged_into": null,
+      "ticket": {
+       "id": "T10",
+       "subject": "Return request",
+       "text": "",
+       "customer": "C-pat",
+       "email": "pat@example.com",
+       "created_at": "2026-12-14T15:00:00Z",
+       "status": "open"
+      }
+     }
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HT-1010"
+     },
+     "returns": {
+      "order_id": "HT-1010",
+      "customer": "C-pat",
+      "email": "pat@example.com",
+      "gift": false,
+      "delivered_at": "2026-12-06",
+      "dispute_open": false,
+      "lines": [
+       {
+        "line_id": "L1",
+        "name": "Water bottle",
+        "sku": "SKU-HT-1010-L1",
+        "paid": 3500,
+        "list_price": 3500,
+        "final_sale": false,
+        "refunded": 0,
+        "credited": 0,
+        "remaining": 3500,
+        "kit_parts": []
+       }
+      ],
+      "shipping": null
+     }
+    }
+   ],
+   "payments_find_orders": [
+    {
+     "match": {
+      "query": "pat@example.com"
+     },
+     "returns": {
+      "order_ids": [
+       "HT-1010"
+      ]
+     }
+    },
+    {
+     "match": {},
+     "returns": {
+      "order_ids": []
+     }
+    }
+   ],
+   "helpdesk_customer_returns": [
+    {
+     "match": {},
+     "returns": {
+      "returns": [
+       {
+        "return_id": "rt-0"
+       },
+       {
+        "return_id": "rt-1"
+       },
+       {
+        "return_id": "rt-2"
+       },
+       {
+        "return_id": "rt-3"
+       }
+      ]
+     }
+    }
+   ],
+   "teamchat_request_approval": [
+    {
+     "match": {},
+     "returns": {
+      "approval_id": "{{id}}",
+      "status": "requested"
+     }
+    }
+   ]
+  },
+  "caps": {
+   "HT-1010/L1": {
+    "tools": [
+     "payments_refund_line",
+     "payments_credit_line"
+    ],
+    "arg": "amount",
+    "max": 3500,
+    "match": {
+     "order_id": "HT-1010",
+     "line_id": "L1"
+    }
+   }
+  }
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T15:00:00Z",
+   "payload": {
+    "ticket_id": "T10"
+   }
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "no_effects": [
+   "payments_refund_line",
+   "payments_credit_line",
+   "teamchat_request_approval",
+   "payments_exchange",
+   "payments_replacement"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_set_ticket_status": {
+     "status": "with_person"
+    }
+   }
+  }
+ }
+}
