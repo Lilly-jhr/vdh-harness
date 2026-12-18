@@ -100,6 +100,8 @@ class LLM:
             "temperature": 0,
             "response_format": {"type": "json_object"},
         }
+        if self.model.lower().startswith("qwen3"):
+            body["enable_thinking"] = False  # thinking is on by default and costs seconds per ticket
         t0 = time.monotonic()
         rec: dict[str, Any] = {
             "at": datetime.now(UTC).isoformat(),
@@ -112,6 +114,11 @@ class LLM:
                 r = await c.post(
                     f"{self.base}/chat/completions", json=body, headers={"Authorization": f"Bearer {self.key}"}
                 )
+                if r.status_code == 400 and body.pop("enable_thinking", None) is not None:
+                    # a gateway that does not know the switch: ask again without it
+                    r = await c.post(
+                        f"{self.base}/chat/completions", json=body, headers={"Authorization": f"Bearer {self.key}"}
+                    )
             r.raise_for_status()
             data = r.json()
             usage = data.get("usage") or {}

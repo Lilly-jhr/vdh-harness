@@ -35,3 +35,32 @@ def test_add_rule_set_keeps_old_and_dates_new():
     assert params["rule_sets"][0]["params"]["approval_limit_cents"] == 25000
     assert out["rule_sets"][1]["params"]["approval_limit_cents"] == 15000
     assert out["rule_sets"][1]["params"]["window_days"] == 30 and out["rule_sets"][1]["effective_from"]
+
+
+async def test_classifier_turns_qwen3_thinking_off_and_retries_once(monkeypatch):
+    """Live rehearsal: with thinking on, classifying Halden's change took 58 s and timed out (25 s), so the
+    fast path shipped no numbers. Thinking is now off, the timeout is 60 s, and a failed try is retried."""
+    import json as _json
+
+    import httpx
+
+    from harness.stages import change as ch
+
+    bodies, n = [], {"calls": 0}
+
+    def handler(req):
+        n["calls"] += 1
+        bodies.append(_json.loads(req.content))
+        if n["calls"] == 1:
+            raise httpx.ReadTimeout("slow", request=req)
+        plan = {"changes": {"approval_limit": 15000}, "needs_code": False, "new_logic": [], "summary": "limit"}
+        return httpx.Response(200, json={"choices": [{"message": {"content": _json.dumps(plan)}}], "usage": {}})
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(ch.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    params = {"rule_sets": [{"id": "r1", "params": {"approval_limit": 25000}, "rules": []}]}
+    plan, usage = await ch.classify_change(
+        "limit to $150", params, base_url="https://x/v1", api_key="k", model="qwen3.8-flash"
+    )
+    assert plan.changes == {"approval_limit": 15000} and usage["ok"]
+    assert all(b["enable_thinking"] is False for b in bodies) and n["calls"] == 2
