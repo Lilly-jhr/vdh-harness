@@ -161,3 +161,25 @@ async def test_real_stage_adds_its_model_cost_to_the_order_spend(tmp_path, monke
             )
     assert svc.spent["o1"] == Decimal("1.00")  # 2 x 1M input tokens at $0.50
     assert not svc.over_budget("o1")
+
+
+@pytest.mark.parametrize(
+    ("step", "stage", "kind"),
+    [
+        ("implement.change", "implement", "change"),
+        ("examine.change", "examine", "change"),
+        ("gate.change", "gate", "change"),
+        ("change.classify", "change", "change"),
+        ("change.fast", "change", "change"),
+        ("discover", "discover", "new_product"),
+    ],
+)
+async def test_every_step_name_the_pipeline_uses_is_accepted_by_the_ledger(tmp_path, step, stage, kind):
+    """The check run's change order died here: "change.classify" is not a ledger stage."""
+    from harness.stages.services import make_services
+
+    svc = make_services(harness_run_id="hr_test", rehearsal=True, ledger=tmp_path / "ledger")
+    async with svc.stage(step, order_id="o1", sim_run_id="s1", product_id="p1", product_version="1.1.0", model=None):
+        pass
+    rows = [json.loads(x) for x in (tmp_path / "ledger" / "stage_runs.jsonl").read_text().splitlines()]
+    assert (rows[-1]["stage"], rows[-1]["order_kind"]) == (stage, kind)

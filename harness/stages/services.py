@@ -105,6 +105,11 @@ class RepoAdapter:
         await asyncio.to_thread(self.repo.push)
 
 
+def ledger_stage(name: str) -> str:
+    """The ledger's stage for a routing step name: "implement.change" -> "implement", "change.fast" -> "change"."""
+    return name.split(".", 1)[0]
+
+
 def make_services(
     *,
     harness_run_id: str,
@@ -152,8 +157,10 @@ def make_services(
         attempt: int = 1,
     ):
         route = (routing or {}).get(name) or {}
+        # Routing keys can be sub-steps ("implement.change", "change.classify"); the ledger records the base
+        # stage ("implement", "change") and order_kind says it served a change order.
         async with stage_run(
-            name,
+            ledger_stage(name),
             harness_run_id=harness_run_id,
             order_id=order_id,
             sim_run_id=sim_run_id,
@@ -168,6 +175,8 @@ def make_services(
             ledger=ledger,
         ) as sr:
             ad = StageAdapter(sr)
+            if "." in name:
+                ad.note(f"step {name}")
             token = current_stage.set(ad)
             try:
                 yield ad
