@@ -88,7 +88,7 @@ def test_cost_for_never_guesses():
 
 def test_routing_loads_and_enforces_family_split():
     r = load_routing()
-    assert r.route("local", "implement.change").model == "sonnet"
+    assert r.route("local", "implement.change").model == "opus"
     assert r.route("sandbox", "implement").harness == "native"
     # examine model ids are pinned in P0.6; until then the family check must flag them
     assert any("examine" in p for p in r.problems("sandbox"))

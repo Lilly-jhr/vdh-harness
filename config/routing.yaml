@@ -21,8 +21,11 @@ profiles:
     discover.plan:    {harness: claude_code, provider: claude_code_cli, model: sonnet}
     discover.extract: {harness: direct, provider: free_openai_compat, model: ""}
     mold:             {harness: claude_code, provider: claude_code_cli, model: opus}
-    implement:        {harness: claude_code, provider: claude_code_cli, model: sonnet, max_turns: 40}
-    implement.change: {harness: claude_code, provider: claude_code_cli, model: sonnet, max_turns: 20}
+    # 2026-12-18: implement and implement.change moved sonnet -> opus before the Friday run. Reason: rehearsals r1-r3
+    # with sonnet left rule logic wrong (fee before cap, kit part refunds) even with a correct mold; opus is the
+    # stronger coder. Cost: notional ~2x sonnet (~$4 per build vs ~$1.6-2.1), well under VDH_MAX_ORDER_USD.
+    implement:        {harness: claude_code, provider: claude_code_cli, model: opus, max_turns: 40}
+    implement.change: {harness: claude_code, provider: claude_code_cli, model: opus, max_turns: 20}
     examine:          {harness: direct, provider: free_openai_compat, model: ""}      # MUST differ in family from implement
     mutate.triage:    {harness: direct, provider: free_openai_compat, model: ""}
     runtime.extract:  {harness: direct, provider: order_gateway, model: "", fallback: {provider: free_openai_compat, model: ""}}
