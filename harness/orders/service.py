@@ -25,6 +25,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -430,12 +431,37 @@ class OrderService:
         return self.workdir / "conversations" / pid / f"{order_id}.jsonl"
 
     async def _world_call(self, world: dict[str, Any], tool: str, args: dict[str, Any], *, log_to: str) -> Any:
-        async with WorldClient(world["mcp_url"], world["factory_token"], timeout_s=30, max_attempts=6) as wc:
-            log.info("factory %s(%s)", tool, sorted(args))
-            res = await wc.call(tool, args)
+        """Report to the factory (mark_build_complete, report_change_live). The app is already serving when
+        this runs, so a slow or briefly failing Sim Hours must not fail the order: retryable errors (timeouts,
+        5xx, network) are retried on a fresh session for up to VDH_WORLD_REPORT_MAX_S (default 45 min). A
+        report re-sent after a lost answer may be refused as already done; that counts as done."""
+        budget = float(os.environ.get("VDH_WORLD_REPORT_MAX_S") or 2700)
+        start, attempt = time.monotonic(), 0
+        while True:
+            attempt += 1
+            try:
+                async with WorldClient(world["mcp_url"], world["factory_token"], timeout_s=150, max_attempts=2) as wc:
+                    log.info("factory %s(%s) attempt %d", tool, sorted(args), attempt)
+                    res = await wc.call(tool, args)
+            except WorldError as e:
+                if attempt > 1 and "already" in e.message.lower():
+                    log.info("factory %s: already done (%s)", tool, e.message[:200])
+                    self._event(log_to, {"world_call": tool, "args": args, "result": "already done"})
+                    return {"ok": True, "already": True}
+                waited = time.monotonic() - start
+                if not e.retryable or waited >= budget:
+                    raise
+                pause = min(120.0, 15.0 * 2 ** (attempt - 1))
+                log.warning("factory %s attempt %d failed (%s); retry in %.0fs", tool, attempt, e.message[:200], pause)
+                self._event(log_to, {"world_call": tool, "attempt": attempt, "error": e.message[:300]})
+                await asyncio.sleep(pause)
+                continue
             self._event(log_to, {"world_call": tool, "args": args, "result": res})
             if isinstance(res, dict) and res.get("ok") is False:  # the world's refusal envelope
-                raise WorldError(tool, json.dumps(res.get("error") or res, default=str)[:500])
+                err = json.dumps(res.get("error") or res, default=str)
+                if attempt > 1 and "already" in err.lower():
+                    return {"ok": True, "already": True}
+                raise WorldError(tool, err[:500])
             return res
 
     # ------------------------------------------------------------------ helpers ----------------
