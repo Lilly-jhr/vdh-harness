@@ -3,7 +3,9 @@
     uv run python scripts/rehearse_build.py --order-dir ~/.vdh/work/orders/<run>__halden-order-1 \\
         --mold <mold.json> --conversation <conversation.jsonl> --pid halden-trail-r1 --examine-model qwen3.6-plus
 
-Reuses a mold already written (skips the mold stage), then runs the real pipeline: product repo
+Reuses a mold already written (skips the mold stage) unless ``--fresh-mold``, which runs the real mold
+stage and takes only the order record (request text, ids, times) from ``--mold``.
+Then it runs the real pipeline: product repo
 ``rehearsal-<pid>`` (GitHub App, private) + issue → scaffold → jailed Claude Code builder ∥ non-Claude
 examiner → gate (≤3 loops). Stage runs go to the ledger under a ``rehearsal-`` harness run id.
 """
@@ -65,6 +67,7 @@ async def main() -> int:
     ap.add_argument("--examine-model", default="qwen3.6-plus")
     ap.add_argument("--out", type=Path, default=ROOT / ".rehearsal")
     ap.add_argument("--version", default="1.0.0")
+    ap.add_argument("--fresh-mold", action="store_true", help="write a new mold; --mold gives only the order record")
     ap.add_argument(
         "--samples-from-traces",
         type=Path,
@@ -98,7 +101,11 @@ async def main() -> int:
     mold["product"]["product_id"] = a.pid
     mold["product"]["version"] = a.version
     Mold.model_validate(mold)
-    (od / "mold.json").write_text(json.dumps(mold, indent=1), encoding="utf-8")
+    order = mold["orders"][0]
+    if a.fresh_mold:
+        (od / "mold.json").unlink(missing_ok=True)
+    else:
+        (od / "mold.json").write_text(json.dumps(mold, indent=1), encoding="utf-8")
 
     from harness.orders.service import _samples_from
 
@@ -119,6 +126,9 @@ async def main() -> int:
         "product_id": a.pid,
         "client_name": mold["product"].get("client_name", ""),
         "version": a.version,
+        "received_at": order.get("received_at"),
+        "virtual_now": order.get("virtual_now"),
+        "request_text": order.get("request_text", ""),
     }
     res = await build_new(
         svc,
@@ -127,7 +137,7 @@ async def main() -> int:
         product_id=a.pid,
         order_dir=od,
         conversation=a.conversation,
-        request_text="",
+        request_text=order.get("request_text", ""),
         order_meta=meta,
         version=a.version,
         samples=_samples_from(od / "probes.jsonl"),
