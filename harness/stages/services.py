@@ -170,6 +170,7 @@ def make_services(
                 yield ad
             finally:
                 current_stage.reset(token)
+                svc.spent[order_id] = svc.spent.get(order_id, Decimal(0)) + sr.cost_so_far()
 
     async def no_examiner(**_: Any) -> dict[str, Any]:
         raise RuntimeError("examiner not wired")
@@ -177,7 +178,8 @@ def make_services(
     async def no_gate(**_: Any) -> dict[str, Any]:
         raise RuntimeError("gate not wired")
 
-    return Services(
+    cap = os.environ.get("VDH_MAX_ORDER_USD", "30")
+    svc = Services(
         claude=claude,
         repo_for=repo_for,
         stage=stage,
@@ -185,7 +187,9 @@ def make_services(
         gate=gate or no_gate,
         routing=routing or {},
         harness_run_id=harness_run_id,
+        max_order_usd=None if cap in ("", "0", "none") else Decimal(cap),
     )
+    return svc
 
 
 def _load_mold(mold_or_path: Any) -> Any:

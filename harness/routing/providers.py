@@ -215,14 +215,25 @@ class Providers:
         }
 
 
+FREE_PROVIDERS = frozenset({"free_tier", "free_openai_compat"})
+
+
+def free_providers() -> frozenset[str]:
+    """Providers whose calls cost $0 by construction. Any other OpenAI-compatible endpoint (DashScope, an
+    order's gateway) is priced from the table, or recorded as unknown: never assumed free.
+    VDH_FREE_PROVIDERS adds names (comma-separated), e.g. while on a provider's free quota."""
+    extra = {x.strip() for x in os.environ.get("VDH_FREE_PROVIDERS", "").split(",") if x.strip()}
+    return FREE_PROVIDERS | extra
+
+
 def cost_basis_for(result: CallResult, prices: PriceTable) -> tuple[Decimal | None, CostBasis, str | None]:
     """Decide ``(cost_usd, cost_basis, price_ref)`` for one call. Order: reported > free > table > unknown."""
     if result.base_url_kind == "claude_code_cli":
         if result.reported_cost_usd is not None:
             return result.reported_cost_usd, "subscription_notional", None
         return None, "unknown", None
-    if result.base_url_kind == "openai_compat":  # free-tier endpoint by configuration
-        return Decimal(0), "free_tier", None
+    if result.base_url_kind == "openai_compat" and result.provider in free_providers():
+        return Decimal(0), "free_tier", None  # a free-tier endpoint by configuration
     if result.reported_cost_usd is not None:
         return result.reported_cost_usd, "gateway_reported", None
     provider_for_price = "anthropic" if result.model.startswith("claude") else result.provider

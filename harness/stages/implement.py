@@ -142,6 +142,39 @@ def _changelog_md(mold: Mold) -> str:
     return "\n".join(lines) + "\n"
 
 
+PROTECTED = ("app/domain/params.json", "mold")  # written by the harness from the mold; the builder reads them
+
+
+def snapshot_protected(ws: Path) -> dict[str, bytes]:
+    """The harness-written files the builder must not change (amounts, limits, fees, the mold itself)."""
+    return {rel: data for rel, data in _protected_files(ws).items()}
+
+
+def restore_protected(ws: Path, snap: dict[str, bytes]) -> list[str]:
+    """Put the protected files back exactly as the harness wrote them; returns what the builder changed."""
+    have = _protected_files(ws)
+    changed = sorted({k for k in snap if have.get(k) != snap[k]} | {k for k in have if k not in snap})
+    for rel in changed:
+        p = ws / rel
+        if rel in snap:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(snap[rel])
+        else:
+            p.unlink(missing_ok=True)
+    return changed
+
+
+def _protected_files(ws: Path) -> dict[str, bytes]:
+    out: dict[str, bytes] = {}
+    for rel in PROTECTED:
+        p = ws / rel
+        files = sorted(x for x in p.rglob("*") if x.is_file()) if p.is_dir() else [p] if p.is_file() else []
+        for f in files:
+            if "__pycache__" not in f.parts:
+                out[str(f.relative_to(ws))] = f.read_bytes()
+    return out
+
+
 def kernel_intact(ws: Path) -> list[str]:
     """Files under the kernel that differ from kernel.lock (the builder must not edit them)."""
     lock_p = ws / "kernel.lock"

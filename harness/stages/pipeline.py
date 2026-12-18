@@ -18,6 +18,7 @@ import os
 import shutil
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -48,6 +49,11 @@ class Services:
     gate: Callable[..., Awaitable[dict[str, Any]]]  # (release_dir, checks_dir, mold) -> {"passed", "feedback", ...}
     routing: dict[str, dict[str, Any]] = field(default_factory=dict)  # stage -> {"model":..., "max_turns":...}
     harness_run_id: str = ""
+    spent: dict[str, Decimal] = field(default_factory=dict)  # order id -> recorded model cost so far (USD)
+    max_order_usd: Decimal | None = None  # spend cap per order: past it, the current attempt is the last
+
+    def over_budget(self, order_id: str) -> bool:
+        return self.max_order_usd is not None and self.spent.get(order_id, Decimal(0)) >= self.max_order_usd
 
 
 @dataclass
@@ -154,6 +160,7 @@ async def build_new(
         await status("implement", f"builder attempt {attempt}")
         bmodel, bturns = _route(svc, "implement", "sonnet", 40)
         async with svc.stage("implement", **ctx, model=bmodel, attempt=attempt) as st:
+            guarded = impl.snapshot_protected(repo.workspace)
             run = await svc.claude(
                 repo.workspace,
                 impl.build_prompt(feedback),
@@ -163,10 +170,7 @@ async def build_new(
                 purpose=f"implement {version} a{attempt}",
             )
             st.add_runs([run])
-            tampered = impl.kernel_intact(repo.workspace)
-            if tampered:
-                _restore_kernel(repo.workspace)
-                st.note(f"builder edited kernel files {tampered[:5]}; restored")
+            _guard_builder(repo.workspace, guarded, st)
             vis = impl.run_visible_tests(repo.workspace)
             st.note(f"visible tests: {vis['summary']}")
             sha = await repo.commit(
@@ -176,6 +180,8 @@ async def build_new(
         if not exam_task.done():
             await exam_task
         await status("gate", f"running hidden checks (attempt {attempt})")
+        budget_stop = svc.over_budget(order_id)
+        last = attempt == MAX_BUILD_LOOPS or budget_stop
         async with svc.stage("gate", **ctx, model=None, attempt=attempt) as st:
             gate_res = await svc.gate(
                 release_dir=repo.workspace,
@@ -183,12 +189,14 @@ async def build_new(
                 mold=mold,
                 stage=st,
                 version=version,
-                final=attempt == MAX_BUILD_LOOPS,
+                final=last,
             )
             st.note(_gate_note(gate_res))
+            if budget_stop:
+                st.note(f"order spend ${svc.spent.get(order_id)} reached the cap ${svc.max_order_usd}: last attempt")
             if not gate_res.get("passed"):
                 st.fail(_gate_note(gate_res))
-        if gate_res.get("clean", gate_res.get("passed")):
+        if last or gate_res.get("clean", gate_res.get("passed")):
             break
         feedback = list(gate_res.get("feedback") or [])
     await repo.push()
@@ -232,6 +240,18 @@ def _gate_note(g: dict[str, Any] | None) -> str:
         f"gate {'PASSED' if g.get('passed') else 'FAILED'}: {g.get('passed_checks', '?')}/"
         f"{g.get('total_checks', '?')} checks, mutation score {g.get('mutation_score', '?')}"
     )
+
+
+def _guard_builder(ws: Path, guarded: dict[str, bytes], st: Any) -> None:
+    """After every builder run: the kernel (money guard, dedupe, approvals) back from the template if
+    touched, and params.json + mold/ back byte for byte, so a builder can never move a limit or a fee."""
+    tampered = impl.kernel_intact(ws)
+    if tampered:
+        _restore_kernel(ws)
+        st.note(f"builder edited kernel files {tampered[:5]}; restored")
+    moved = impl.restore_protected(ws, guarded)
+    if moved:
+        st.note(f"builder edited protected files {moved[:5]}; restored")
 
 
 def _restore_kernel(ws: Path) -> None:
@@ -379,6 +399,7 @@ async def change_full(
     for attempt in range(1, MAX_CHANGE_LOOPS + 1):
         bmodel, bturns = _route(svc, "implement.change", "sonnet", 20)
         async with svc.stage("implement.change", **ctx, model=bmodel, attempt=attempt) as st:
+            guarded = impl.snapshot_protected(repo.workspace)
             run = await svc.claude(
                 repo.workspace,
                 impl.build_prompt(feedback, change=True),
@@ -388,8 +409,7 @@ async def change_full(
                 purpose=f"change {version} a{attempt}",
             )
             st.add_runs([run])
-            if impl.kernel_intact(repo.workspace):
-                _restore_kernel(repo.workspace)
+            _guard_builder(repo.workspace, guarded, st)
             vis = impl.run_visible_tests(repo.workspace)
             sha = await repo.commit(
                 f"Change {version} (attempt {attempt}): {vis['summary']}"[:200], issue_ref=issue, stage_run_id=st.id
@@ -397,6 +417,8 @@ async def change_full(
             st.set_commit(sha, issue)
         if not exam_task.done():
             await exam_task
+        budget_stop = svc.over_budget(order_id)
+        last = attempt == MAX_CHANGE_LOOPS or budget_stop
         async with svc.stage("gate.change", **ctx, model=None, attempt=attempt) as st:
             gate_res = await svc.gate(
                 release_dir=repo.workspace,
@@ -404,12 +426,14 @@ async def change_full(
                 mold=mold,
                 stage=st,
                 version=version,
-                final=attempt == MAX_CHANGE_LOOPS,
+                final=last,
             )
             st.note(_gate_note(gate_res))
+            if budget_stop:
+                st.note(f"order spend ${svc.spent.get(order_id)} reached the cap ${svc.max_order_usd}: last attempt")
             if not gate_res.get("passed"):
                 st.fail(_gate_note(gate_res))
-        if gate_res.get("clean", gate_res.get("passed")):
+        if last or gate_res.get("clean", gate_res.get("passed")):
             break
         feedback = list(gate_res.get("feedback") or [])
     await repo.push()

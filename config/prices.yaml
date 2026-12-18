@@ -10,6 +10,14 @@ rows:
      source: "https://platform.claude.com/docs/en/about-claude/pricing.md", retrieved_at: "2026-11-03", note: "first-party list price; cache_write not yet verified"}
   - {provider: anthropic, model: claude-haiku-5-5,  input: "0.10", output: "0.50", cache_read: null, cache_write: null,
      source: "https://platform.claude.com/docs/en/about-claude/pricing.md", retrieved_at: "2026-11-03", note: "prompts <=100K tokens; cache prices not yet verified"}
+  # Qwen on Alibaba Cloud Model Studio (DashScope, Singapore), USD per million tokens, list prices for
+  # prompts <=256K tokens; thinking and non-thinking output priced the same. Page "Last Updated: Dec 17,
+  # 2026"; the fetched page was truncated, so re-verify in the Model Studio console before RESULTS.md.
+  # qwen3.8-flash has a 1M-token free quota (90 days, Singapore): its list price is then an upper bound.
+  - {provider: dashscope, model: qwen3.6-plus,  input: "0.50", output: "3.00", cache_read: null, cache_write: null,
+     source: "https://www.alibabacloud.com/help/en/model-studio/model-pricing", retrieved_at: "2026-12-18", note: "Qwen Plus, Singapore table, tier 0<Token<=256K"}
+  - {provider: dashscope, model: qwen3.8-flash, input: "0.15", output: "0.47", cache_read: null, cache_write: null,
+     source: "https://www.alibabacloud.com/help/en/model-studio/model-pricing", retrieved_at: "2026-12-18", note: "Qwen Flash, Singapore table; free quota 1M tokens/90 days"}
 # Sim Hours gateways (simhours_*, order_gateway): Sim Hours measures cost itself. Prefer a cost the
 # gateway returns (gateway_reported). Gateway price rows are added here only from its published prices.
 # Free tiers: cost_basis free_tier ($0, tokens real). Claude Code CLI: subscription_notional (CLI total_cost_usd).
