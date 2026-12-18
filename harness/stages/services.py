@@ -192,6 +192,29 @@ def make_services(
     return svc
 
 
+EXAMINER_MODEL = "qwen3.6-plus"  # the examiner the rehearsals ran with; VDH_EXAMINE_MODEL overrides
+
+
+def examiner_model() -> Any:
+    """The examiner's model: a full VDH_EXAMINE_* set in the environment, else DashScope from the
+    harness settings (.env is read by Settings, not exported to the environment) with VDH_EXAMINE_MODEL
+    or qwen3.6-plus. Never the app reader's cheap DASHSCOPE_MODEL."""
+    from harness.config import Settings
+    from harness.examiner import examiner as ex
+
+    e = os.environ
+    if e.get("VDH_EXAMINE_BASE_URL") and e.get("VDH_EXAMINE_API_KEY") and e.get("VDH_EXAMINE_MODEL"):
+        return ex.OpenAICompatModel(e["VDH_EXAMINE_BASE_URL"], e["VDH_EXAMINE_API_KEY"], e["VDH_EXAMINE_MODEL"])
+    s = Settings()
+    if s.dashscope_base_url and s.dashscope_api_key:
+        return ex.OpenAICompatModel(
+            s.dashscope_base_url,
+            s.dashscope_api_key.get_secret_value(),
+            e.get("VDH_EXAMINE_MODEL") or EXAMINER_MODEL,
+        )
+    return ex.OpenAICompatModel.from_env()  # FREE_TIER_* or a clear "no examiner model configured"
+
+
 def _load_mold(mold_or_path: Any) -> Any:
     from harness.mold.models import Mold
 
@@ -279,7 +302,7 @@ def make_examiner(*, model: Any = None, max_calls: int | None = 16):
     ) -> dict[str, Any]:
         mold = _load_mold(mold_path)
         catalogue = catalogue_from(mold)
-        m = model or ex.OpenAICompatModel.from_env()
+        m = model or examiner_model()
         conv = _conversation_text(conversation)
         only = None
         if change:  # re-examine only the rules of the newest rule set; earlier checks stay
@@ -355,7 +378,7 @@ def make_gate(*, model: Any = None):
                 "mutation_score": None,
             }
         try:
-            m = model or ex.OpenAICompatModel.from_env()
+            m = model or examiner_model()
         except RuntimeError:
             m = None
         cfg = GateConfig(

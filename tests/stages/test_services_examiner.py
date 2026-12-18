@@ -84,3 +84,24 @@ def test_examine_adapter_saves_retires_and_keeps(tmp_path, monkeypatch):
     names = {p.stem for p in (out_dir / "checks").glob("*.json")}
     assert "C-W1-a" not in names and {"C-W1-b", "C-W2-b"} <= names
     assert any((out_dir / "superseded").rglob("C-W1-a.json"))
+
+
+def test_examiner_model_found_from_settings_when_env_is_empty(monkeypatch):
+    """The server does not export .env: the examiner must still find DashScope through Settings."""
+    import types
+
+    import harness.config as config
+    from harness.stages import services
+
+    for k in ("VDH_EXAMINE_BASE_URL", "VDH_EXAMINE_API_KEY", "VDH_EXAMINE_MODEL", "DASHSCOPE_BASE_URL"):
+        monkeypatch.delenv(k, raising=False)
+    secret = types.SimpleNamespace(get_secret_value=lambda: "k")
+    monkeypatch.setattr(
+        config,
+        "Settings",
+        lambda: types.SimpleNamespace(dashscope_base_url="https://ds.example", dashscope_api_key=secret),
+    )
+    m = services.examiner_model()
+    assert m.name == "qwen3.6-plus" and m.base_url == "https://ds.example"
+    monkeypatch.setenv("VDH_EXAMINE_MODEL", "qwen-max")
+    assert services.examiner_model().name == "qwen-max"
