@@ -177,6 +177,19 @@ def _set_path(obj: Any, path: list[Any], fn: Callable[[Any], Any]) -> None:
     obj[path[-1]] = fn(obj[path[-1]])
 
 
+ID_FIELD = re.compile(r"(^|_)(id|email|number|ref)$", re.I)
+
+
+def _blank_optional_ids(payload: Any, schema: dict | None) -> Any:
+    """Empty every id-like payload field the schema does not require (without a schema: all but the
+    first id-like field, which names the subject of the delivery)."""
+    if not isinstance(payload, dict):
+        return payload
+    keys = [k for k, v in payload.items() if isinstance(v, str | int) and ID_FIELD.search(k)]
+    required = set((schema or {}).get("required") or []) if schema else set(keys[:1])
+    return {k: ("" if k in keys and k not in required else v) for k, v in payload.items()}
+
+
 def _scrub(v: Any, values: set[str]) -> Any:
     if isinstance(v, str):
         if v in values:
@@ -202,8 +215,12 @@ def _strings_in(v: Any) -> set[str]:
 
 
 def cross_cutting_checks(base_checks: list[Check], catalogue: dict[str, ToolSpec], *,
-                         deadline_s: float = 60.0) -> list[Check]:
-    """Deterministic cross-cutting checks derived from passing base checks (PLAN.md D6 list)."""
+                         deadline_s: float = 60.0, payload_schemas: dict[str, dict] | None = None) -> list[Check]:
+    """Deterministic cross-cutting checks derived from passing base checks (PLAN.md D6 list).
+
+    ``payload_schemas`` (delivery kind → JSON schema, from the mold) tells which payload fields are
+    optional: the missing-identification check blanks optional id fields such as an ``order_id`` the
+    customer did not give."""
     money = _money_tools(catalogue, base_checks)
     mutating = sorted(n for n, t in catalogue.items() if t.mutating)
     out: list[Check] = []
@@ -271,6 +288,8 @@ def cross_cutting_checks(base_checks: list[Check], catalogue: dict[str, ToolSpec
         out.append(c)
         # 6. missing identification: the world knows nothing that is not in the delivery itself
         c = _derive(b, "X-MISSING-ID", "missing_identification", CROSS_CUTTING["X-MISSING-ID"])
+        for s in c.deliveries:
+            s.payload = _blank_optional_ids(s.payload, (payload_schemas or {}).get(s.kind))
         delivered = _strings_in([s.payload for s in c.deliveries])
         removed: set[str] = set()
         for tool, fxs in list(c.world.fixtures.items()):

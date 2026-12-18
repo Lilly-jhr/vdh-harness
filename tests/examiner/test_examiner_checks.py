@@ -126,3 +126,12 @@ def test_storage_is_private_and_never_inside_a_product(tmp_path, base):
     with pytest.raises(ValueError, match="nest"):
         assert_separate(tmp_path, rel)
     assert_separate(d, rel)
+
+
+def test_missing_id_blanks_optional_payload_ids():
+    from harness.examiner.examiner import _blank_optional_ids
+
+    schema = {"required": ["ticket_id"]}
+    assert _blank_optional_ids({"ticket_id": "T-1", "order_id": "O-1", "note": "x"}, schema) == \
+        {"ticket_id": "T-1", "order_id": "", "note": "x"}
+    assert _blank_optional_ids({"ticket_id": "T-1", "order_id": "O-1"}, None) == {"ticket_id": "T-1", "order_id": ""}

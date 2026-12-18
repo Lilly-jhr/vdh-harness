@@ -230,7 +230,8 @@ def make_examiner(*, model: Any = None, max_calls: int | None = 16):
 
             have = {c.check_id for c in base}
             base += [c for c in load_checks(Path(out_dir) / "checks") if c.check_id not in have]
-        checks = base + ex.cross_cutting_checks(base, catalogue)
+        schemas = {d.kind: d.payload_schema for d in mold.deliveries if d.payload_schema}
+        checks = base + ex.cross_cutting_checks(base, catalogue, payload_schemas=schemas)
         paths = await asyncio.to_thread(ex.save_checks, product_id, checks, workdir=Path(out_dir).parent.parent,
                                         tools=catalogue, rules=ex.rules_from_mold(mold))
         commit = await asyncio.to_thread(_publish, product_id, paths, Path(out_dir), stage)
