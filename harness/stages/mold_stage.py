@@ -47,6 +47,11 @@ It is the single source the app is built from and the checks are written from, s
    rule `boundaries` (what happens exactly at and just past each threshold) and `examples` where the
    brief or people gave them. `precedence`: lower runs first (safety / hand-to-person and
    identification rules before money rules).
+   Each rule's `text` must also say what the APP does, as an action: which tool it calls, or that it
+   only offers/asks and waits. Where a rule allows alternatives ("credit or an exchange", "replacement
+   first, otherwise refund"), state who chooses and what the app does first: when the customer
+   chooses, the app OFFERS the options in a reply and moves no money until the customer answers;
+   when the business chooses, say which one the app picks. If the sources do not say, set a `default`.
 2. Provenance. Every rule, service, delivery kind, approval/escalation/reply section and decision
    has `source` entries: kind "conversation" with `ref` = the turn number (`turn` field) and
    `persona`; kind "request" for request.txt; kind "brief" for written policy pages and the brief;
