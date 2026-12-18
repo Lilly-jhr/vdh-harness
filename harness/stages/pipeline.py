@@ -66,10 +66,21 @@ def _route(svc: Services, stage: str, default_model: str, default_turns: int = 4
     return str(r.get("model") or default_model), int(r.get("max_turns") or default_turns)
 
 
-async def build_new(svc: Services, *, order_id: str, sim_run_id: str, product_id: str, order_dir: Path,
-                    conversation: Path, request_text: str, order_meta: dict[str, Any], version: str = "1.0.0",
-                    samples: list[dict] | None = None, timezone: str | None = None,
-                    on_status: Callable[[str, str], Awaitable[None]] | None = None) -> BuildResult:
+async def build_new(
+    svc: Services,
+    *,
+    order_id: str,
+    sim_run_id: str,
+    product_id: str,
+    order_dir: Path,
+    conversation: Path,
+    request_text: str,
+    order_meta: dict[str, Any],
+    version: str = "1.0.0",
+    samples: list[dict] | None = None,
+    timezone: str | None = None,
+    on_status: Callable[[str, str], Awaitable[None]] | None = None,
+) -> BuildResult:
     async def status(stage: str, note: str) -> None:
         if on_status:
             await on_status(stage, note)
@@ -84,8 +95,9 @@ async def build_new(svc: Services, *, order_id: str, sim_run_id: str, product_id
     else:
         await status("mold", "writing the mold from the conversation")
         mws = order_dir / "moldws"
-        prepare_workspace(mws, order=order_meta, order_dir=order_dir, conversation=conversation,
-                          request_text=request_text)
+        prepare_workspace(
+            mws, order=order_meta, order_dir=order_dir, conversation=conversation, request_text=request_text
+        )
         model, turns = _route(svc, "mold", "opus", 60)
         async with svc.stage("mold", **ctx, model=model) as st:
             mres = await run_mold_stage(mws, svc.claude, model=model, max_turns=turns)
@@ -105,11 +117,13 @@ async def build_new(svc: Services, *, order_id: str, sim_run_id: str, product_id
     repo = await svc.repo_for(product_id)
     tools = json.loads((order_dir / "tools.json").read_text()) if (order_dir / "tools.json").is_file() else []
     async with svc.stage("scaffold", **ctx, model=None) as st:
-        issue = await repo.issue(f"Build {version} from the mold ({len(mold.active_rule_ids())} rules)",
-                                 _issue_body(mold, order_id, sim_run_id), ["build"])
+        issue = await repo.issue(
+            f"Build {version} from the mold ({len(mold.active_rule_ids())} rules)",
+            _issue_body(mold, order_id, sim_run_id),
+            ["build"],
+        )
         impl.scaffold(repo.workspace, mold, tools=tools, samples=samples, timezone=timezone)
-        sha = await repo.commit(f"Scaffold {version}: kernel, mold and params", issue_ref=issue,
-                                stage_run_id=st.id)
+        sha = await repo.commit(f"Scaffold {version}: kernel, mold and params", issue_ref=issue, stage_run_id=st.id)
         st.set_commit(sha, issue)
 
     # ---- examine (in parallel with the first implement) --------------------------------------------
@@ -118,8 +132,15 @@ async def build_new(svc: Services, *, order_id: str, sim_run_id: str, product_id
     async def examine() -> dict[str, Any]:
         emodel, _ = _route(svc, "examine", "", 1)
         async with svc.stage("examine", **ctx, model=emodel) as est:
-            out = await svc.examine(mold_path=order_dir / "mold.json", product_id=product_id, out_dir=checks_dir,
-                                    conversation=conversation, tools=tools, samples=samples, stage=est)
+            out = await svc.examine(
+                mold_path=order_dir / "mold.json",
+                product_id=product_id,
+                out_dir=checks_dir,
+                conversation=conversation,
+                tools=tools,
+                samples=samples,
+                stage=est,
+            )
             est.note(f"{len(out.get('checks') or [])} checks")
             return out
 
@@ -133,8 +154,14 @@ async def build_new(svc: Services, *, order_id: str, sim_run_id: str, product_id
         await status("implement", f"builder attempt {attempt}")
         bmodel, bturns = _route(svc, "implement", "sonnet", 40)
         async with svc.stage("implement", **ctx, model=bmodel, attempt=attempt) as st:
-            run = await svc.claude(repo.workspace, impl.build_prompt(feedback), model=bmodel, max_turns=bturns,
-                                   timeout_s=2400, purpose=f"implement {version} a{attempt}")
+            run = await svc.claude(
+                repo.workspace,
+                impl.build_prompt(feedback),
+                model=bmodel,
+                max_turns=bturns,
+                timeout_s=2400,
+                purpose=f"implement {version} a{attempt}",
+            )
             st.add_runs([run])
             tampered = impl.kernel_intact(repo.workspace)
             if tampered:
@@ -142,15 +169,22 @@ async def build_new(svc: Services, *, order_id: str, sim_run_id: str, product_id
                 st.note(f"builder edited kernel files {tampered[:5]}; restored")
             vis = impl.run_visible_tests(repo.workspace)
             st.note(f"visible tests: {vis['summary']}")
-            sha = await repo.commit(f"Implement {version} (attempt {attempt}): {vis['summary']}"[:200],
-                                    issue_ref=issue, stage_run_id=st.id)
+            sha = await repo.commit(
+                f"Implement {version} (attempt {attempt}): {vis['summary']}"[:200], issue_ref=issue, stage_run_id=st.id
+            )
             st.set_commit(sha, issue)
         if not exam_task.done():
             await exam_task
         await status("gate", f"running hidden checks (attempt {attempt})")
         async with svc.stage("gate", **ctx, model=None, attempt=attempt) as st:
-            gate_res = await svc.gate(release_dir=repo.workspace, checks_dir=checks_dir, mold=mold, stage=st,
-                                      version=version, final=attempt == MAX_BUILD_LOOPS)
+            gate_res = await svc.gate(
+                release_dir=repo.workspace,
+                checks_dir=checks_dir,
+                mold=mold,
+                stage=st,
+                version=version,
+                final=attempt == MAX_BUILD_LOOPS,
+            )
             st.note(_gate_note(gate_res))
             if not gate_res.get("passed"):
                 st.fail(_gate_note(gate_res))
@@ -194,8 +228,10 @@ def _reusable_mold(path: Path, product_id: str) -> Mold | None:
 def _gate_note(g: dict[str, Any] | None) -> str:
     if not g:
         return "no gate result"
-    return (f"gate {'PASSED' if g.get('passed') else 'FAILED'}: {g.get('passed_checks', '?')}/"
-            f"{g.get('total_checks', '?')} checks, mutation score {g.get('mutation_score', '?')}")
+    return (
+        f"gate {'PASSED' if g.get('passed') else 'FAILED'}: {g.get('passed_checks', '?')}/"
+        f"{g.get('total_checks', '?')} checks, mutation score {g.get('mutation_score', '?')}"
+    )
 
 
 def _restore_kernel(ws: Path) -> None:
@@ -203,30 +239,45 @@ def _restore_kernel(ws: Path) -> None:
         src, dst = impl.KERNEL_TEMPLATE / rel, ws / rel
         if dst.exists():
             shutil.rmtree(dst) if dst.is_dir() else dst.unlink()
-        (shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__")) if src.is_dir()
-         else shutil.copy2(src, dst))
+        (
+            shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__"))
+            if src.is_dir()
+            else shutil.copy2(src, dst)
+        )
 
 
 def _issue_body(mold: Mold, order_id: str, sim_run_id: str) -> str:
     rules = "\n".join(f"- [ ] {r.id} {r.title}" for rs in mold.rule_sets for r in rs.rules if r.status == "active")
     defaults = "\n".join(f"- {d.id}: {d.decision} ({d.reason})" for d in mold.defaults) or "- none"
-    return (f"Order `{order_id}` (Sim Hours run `{sim_run_id}`).\n\nBuild the domain code for every active rule in "
-            f"`mold/mold.json`:\n\n{rules}\n\nDefaults decided by the factory (to confirm with the client):\n"
-            f"{defaults}\n")
+    return (
+        f"Order `{order_id}` (Sim Hours run `{sim_run_id}`).\n\nBuild the domain code for every active rule in "
+        f"`mold/mold.json`:\n\n{rules}\n\nDefaults decided by the factory (to confirm with the client):\n"
+        f"{defaults}\n"
+    )
 
 
 def release_copy(ws: Path, dest: Path) -> Path:
     """The deployable copy of a workspace (what the supervisor runs): app/, params, no tests or .git."""
     if dest.exists():
         shutil.rmtree(dest)
-    shutil.copytree(ws, dest, ignore=shutil.ignore_patterns(".git", "__pycache__", "tests", ".pytest_cache",
-                                                            "state.db*", "logs"))
+    shutil.copytree(
+        ws, dest, ignore=shutil.ignore_patterns(".git", "__pycache__", "tests", ".pytest_cache", "state.db*", "logs")
+    )
     return dest
 
 
 # ------------------------------------------------------------------ change orders ----------------------
-def update_mold_for_change(ws: Path, *, order_id: str, sim_run_id: str, text: str, effective_from: str,
-                           changes: dict[str, Any], version: str, new_logic: list[str]) -> Mold:
+def update_mold_for_change(
+    ws: Path,
+    *,
+    order_id: str,
+    sim_run_id: str,
+    text: str,
+    effective_from: str,
+    changes: dict[str, Any],
+    version: str,
+    new_logic: list[str],
+) -> Mold:
     """Append a dated rule set to the workspace mold: the latest rules with ``changes`` applied to their
     params, plus one rule per part of the change that needs code. Written back to mold/mold.json."""
     from datetime import datetime
@@ -252,32 +303,55 @@ def update_mold_for_change(ws: Path, *, order_id: str, sim_run_id: str, text: st
     for name, val in changes.items():
         if name in placed:
             continue
-        target = next((r for r in base["rules"] if r.get("kind") == "approval" and "limit" in name), None) \
+        target = (
+            next((r for r in base["rules"] if r.get("kind") == "approval" and "limit" in name), None)
             or base["rules"][0]
+        )
         target.setdefault("params", {})[name] = {"value": val, "type": "cents" if name.endswith("_cents") else "int"}
         changed.append({"id": f"{target['id']}.{name}", "before": None, "after": val})
     for i, part in enumerate(new_logic, 1):
-        base["rules"].append({"id": f"CHG{n}-{i}", "title": part[:80], "text": f"{part} (change order: {quote})",
-                              "kind": "other", "precedence": 40,
-                              "source": [{"kind": "request", "ref": order_id, "quote": quote}]})
+        base["rules"].append(
+            {
+                "id": f"CHG{n}-{i}",
+                "title": part[:80],
+                "text": f"{part} (change order: {quote})",
+                "kind": "other",
+                "precedence": 40,
+                "source": [{"kind": "request", "ref": order_id, "quote": quote}],
+            }
+        )
     sets.append(base)
     prev = data["product"]["version"]
     data["product"]["parent_version"] = prev
     data["product"]["version"] = version
-    data["orders"].append({"order_id": order_id, "kind": "change", "sim_run_id": sim_run_id,
-                           "received_at": datetime.now().astimezone().isoformat(), "virtual_now": effective_from,
-                           "request_text": text})
-    data.setdefault("changelog", []).append({"version": version, "order_id": order_id,
-                                             "summary": quote[:200], "rules_added": [f"CHG{n}-{i}" for i in
-                                                                                     range(1, len(new_logic) + 1)],
-                                             "rules_changed": changed, "effective_from": effective_from})
+    data["orders"].append(
+        {
+            "order_id": order_id,
+            "kind": "change",
+            "sim_run_id": sim_run_id,
+            "received_at": datetime.now().astimezone().isoformat(),
+            "virtual_now": effective_from,
+            "request_text": text,
+        }
+    )
+    data.setdefault("changelog", []).append(
+        {
+            "version": version,
+            "order_id": order_id,
+            "summary": quote[:200],
+            "rules_added": [f"CHG{n}-{i}" for i in range(1, len(new_logic) + 1)],
+            "rules_changed": changed,
+            "effective_from": effective_from,
+        }
+    )
     mold = Mold.model_validate(data)
     path.write_text(mold.model_dump_json(indent=1, by_alias=True, exclude_none=True) + "\n", encoding="utf-8")
     return mold
 
 
-async def change_full(svc: Services, *, order_id: str, sim_run_id: str, product_id: str, mold: Mold, repo: Repo,
-                      issue: str, version: str) -> BuildResult:
+async def change_full(
+    svc: Services, *, order_id: str, sim_run_id: str, product_id: str, mold: Mold, repo: Repo, issue: str, version: str
+) -> BuildResult:
     ctx = {"order_id": order_id, "sim_run_id": sim_run_id, "product_id": product_id, "product_version": version}
     checks_dir = Path(os.environ.get("SIMHOURS_WORKDIR", str(Path.home() / ".vdh" / "work"))) / "examiner" / product_id
     mold_path = repo.workspace / "mold" / "mold.json"
@@ -285,8 +359,16 @@ async def change_full(svc: Services, *, order_id: str, sim_run_id: str, product_
     async def examine() -> dict[str, Any]:
         emodel, _ = _route(svc, "examine", "", 1)
         async with svc.stage("examine.change", **ctx, model=emodel) as est:
-            out = await svc.examine(mold_path=mold_path, product_id=product_id, out_dir=checks_dir,
-                                    conversation=None, tools=None, samples=None, stage=est, change=True)
+            out = await svc.examine(
+                mold_path=mold_path,
+                product_id=product_id,
+                out_dir=checks_dir,
+                conversation=None,
+                tools=None,
+                samples=None,
+                stage=est,
+                change=True,
+            )
             est.note(f"{len(out.get('checks') or [])} checks")
             return out
 
@@ -297,20 +379,33 @@ async def change_full(svc: Services, *, order_id: str, sim_run_id: str, product_
     for attempt in range(1, MAX_CHANGE_LOOPS + 1):
         bmodel, bturns = _route(svc, "implement.change", "sonnet", 20)
         async with svc.stage("implement.change", **ctx, model=bmodel, attempt=attempt) as st:
-            run = await svc.claude(repo.workspace, impl.build_prompt(feedback, change=True), model=bmodel,
-                                   max_turns=bturns, timeout_s=1200, purpose=f"change {version} a{attempt}")
+            run = await svc.claude(
+                repo.workspace,
+                impl.build_prompt(feedback, change=True),
+                model=bmodel,
+                max_turns=bturns,
+                timeout_s=1200,
+                purpose=f"change {version} a{attempt}",
+            )
             st.add_runs([run])
             if impl.kernel_intact(repo.workspace):
                 _restore_kernel(repo.workspace)
             vis = impl.run_visible_tests(repo.workspace)
-            sha = await repo.commit(f"Change {version} (attempt {attempt}): {vis['summary']}"[:200],
-                                    issue_ref=issue, stage_run_id=st.id)
+            sha = await repo.commit(
+                f"Change {version} (attempt {attempt}): {vis['summary']}"[:200], issue_ref=issue, stage_run_id=st.id
+            )
             st.set_commit(sha, issue)
         if not exam_task.done():
             await exam_task
         async with svc.stage("gate.change", **ctx, model=None, attempt=attempt) as st:
-            gate_res = await svc.gate(release_dir=repo.workspace, checks_dir=checks_dir, mold=mold, stage=st,
-                                      version=version, final=attempt == MAX_CHANGE_LOOPS)
+            gate_res = await svc.gate(
+                release_dir=repo.workspace,
+                checks_dir=checks_dir,
+                mold=mold,
+                stage=st,
+                version=version,
+                final=attempt == MAX_CHANGE_LOOPS,
+            )
             st.note(_gate_note(gate_res))
             if not gate_res.get("passed"):
                 st.fail(_gate_note(gate_res))

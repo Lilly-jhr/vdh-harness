@@ -10,19 +10,32 @@ from harness.examiner.world_double import DoubleServer, ToolRefusal, TransportFa
 from harness.world.client import WorldClient, WorldError
 
 S, INT = {"type": "string"}, {"type": "integer"}
-TOOLS = {"tools": [
-    {"name": "orders_get", "inputSchema": {"type": "object", "properties": {"order_id": S}}},
-    {"name": "orders_refund", "inputSchema": {"type": "object", "properties": {
-        "order_id": S, "amount": INT, "idempotency_key": S}, "required": ["order_id", "amount"]}},
-    {"name": "chat_approve", "inputSchema": {"type": "object", "properties": {"amount": INT, "idem_key": S}},
-     "sample_response": {"approval_id": "x", "status": "requested"}},
-]}
+TOOLS = {
+    "tools": [
+        {"name": "orders_get", "inputSchema": {"type": "object", "properties": {"order_id": S}}},
+        {
+            "name": "orders_refund",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"order_id": S, "amount": INT, "idempotency_key": S},
+                "required": ["order_id", "amount"],
+            },
+        },
+        {
+            "name": "chat_approve",
+            "inputSchema": {"type": "object", "properties": {"amount": INT, "idem_key": S}},
+            "sample_response": {"approval_id": "x", "status": "requested"},
+        },
+    ]
+}
 CAT = catalogue_from(TOOLS)
 
 
 def spec(**kw) -> WorldSpec:
-    base = {"fixtures": {"orders_get": [{"match": {"order_id": "O-1"}, "returns": {"order_id": "O-1", "paid": 500}}]},
-            "caps": {"O-1": {"tools": ["orders_refund"], "match": {"order_id": "O-1"}, "max": 500}}}
+    base = {
+        "fixtures": {"orders_get": [{"match": {"order_id": "O-1"}, "returns": {"order_id": "O-1", "paid": 500}}]},
+        "caps": {"O-1": {"tools": ["orders_refund"], "match": {"order_id": "O-1"}, "max": 500}},
+    }
     base.update(kw)
     return WorldSpec.model_validate(base)
 
@@ -68,9 +81,14 @@ def test_sample_response_ids_are_fresh_and_captured():
 
 
 def test_templates_and_refusal_fixtures_on_mutating_tools():
-    s = spec(fixtures={"orders_refund": [
-        {"match": {"order_id": "O-9"}, "status": 409, "returns": {"error": "frozen"}},
-        {"match": {}, "returns": {"refund_id": "{{id}}", "amount": "{{args.amount}}"}}]})
+    s = spec(
+        fixtures={
+            "orders_refund": [
+                {"match": {"order_id": "O-9"}, "status": 409, "returns": {"error": "frozen"}},
+                {"match": {}, "returns": {"refund_id": "{{id}}", "amount": "{{args.amount}}"}},
+            ]
+        }
+    )
     w = WorldDouble(s, CAT)
     r = w.call("orders_refund", {"order_id": "O-1", "amount": 7, "idempotency_key": "k"})
     assert r["amount"] == 7 and r["refund_id"].startswith("refund-")
@@ -80,8 +98,12 @@ def test_templates_and_refusal_fixtures_on_mutating_tools():
 
 
 def test_faults_times_after_calls_and_lost_reply():
-    s = spec(faults=[{"tool": "orders_get", "times": 2, "after_calls": 1},
-                     {"tool": "orders_refund", "times": 1, "lost_reply": True}])
+    s = spec(
+        faults=[
+            {"tool": "orders_get", "times": 2, "after_calls": 1},
+            {"tool": "orders_refund", "times": 1, "lost_reply": True},
+        ]
+    )
     w = WorldDouble(s, CAT)
     w.call("orders_get", {"order_id": "O-1"})
     for _ in range(2):

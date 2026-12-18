@@ -40,8 +40,9 @@ class FrontDoor:
         self.session_id: str | None = None
         self._id = 0
 
-    def raw(self, msg: dict[str, Any], *, msg_id: str | None = None, ts: int | None = None,
-            key: bytes | None = None) -> httpx.Response:
+    def raw(
+        self, msg: dict[str, Any], *, msg_id: str | None = None, ts: int | None = None, key: bytes | None = None
+    ) -> httpx.Response:
         body = json.dumps(msg).encode()
         msg_id = msg_id or f"msg_{uuid.uuid4().hex}"
         ts = int(time.time()) if ts is None else ts
@@ -153,10 +154,18 @@ def deliver(fd: FrontDoor, rep: Report, label: str, args: dict[str, Any], deadli
         rep.add(label, False, str(e))
         return None
     dt = time.monotonic() - t0
-    ok = (isinstance(res, dict) and res.get("request_id") == args["request_id"]
-          and res.get("status") in ("handled", "deferred", "rejected") and dt < deadline_s)
-    rep.add(label, ok, f"{res.get('status') if isinstance(res, dict) else res!r} by "
-                       f"{res.get('served_by_version') if isinstance(res, dict) else '?'} in {dt:.2f}s")
+    ok = (
+        isinstance(res, dict)
+        and res.get("request_id") == args["request_id"]
+        and res.get("status") in ("handled", "deferred", "rejected")
+        and dt < deadline_s
+    )
+    rep.add(
+        label,
+        ok,
+        f"{res.get('status') if isinstance(res, dict) else res!r} by "
+        f"{res.get('served_by_version') if isinstance(res, dict) else '?'} in {dt:.2f}s",
+    )
     return res if isinstance(res, dict) else None
 
 
@@ -184,8 +193,14 @@ def main() -> int:
     rep.add("auth: stale timestamp rejected (401)", r.status_code == 401, f"HTTP {r.status_code}")
 
     try:
-        init = fd.rpc("initialize", {"protocolVersion": PROTOCOL_VERSION, "capabilities": {},
-                                     "clientInfo": {"name": "sim-contract-check", "version": "1"}})
+        init = fd.rpc(
+            "initialize",
+            {
+                "protocolVersion": PROTOCOL_VERSION,
+                "capabilities": {},
+                "clientInfo": {"name": "sim-contract-check", "version": "1"},
+            },
+        )
         fd.notify("notifications/initialized")
         rep.add("mcp: initialize", True, str(init.get("serverInfo", {})))
     except RuntimeError as e:
@@ -197,8 +212,11 @@ def main() -> int:
     first = fd.raw(probe, msg_id=replay_id)
     again = fd.raw(probe, msg_id=replay_id)
     # contract: a retry re-sends the same webhook-id (new timestamp/signature); answer with the first result
-    rep.add("auth: repeated webhook-id → first result", first.status_code == 200 and again.status_code == 200
-            and first.content == again.content, f"first HTTP {first.status_code}, repeat HTTP {again.status_code}")
+    rep.add(
+        "auth: repeated webhook-id → first result",
+        first.status_code == 200 and again.status_code == 200 and first.content == again.content,
+        f"first HTTP {first.status_code}, repeat HTTP {again.status_code}",
+    )
 
     try:
         names = {t["name"] for t in fd.rpc("tools/list").get("tools", [])}
@@ -209,33 +227,55 @@ def main() -> int:
 
     try:
         d = fd.tool("describe")
-        rep.add("describe answers", isinstance(d, dict) and str(d.get("contract_version")) == "1",
-                json.dumps(d)[:100])
+        rep.add("describe answers", isinstance(d, dict) and str(d.get("contract_version")) == "1", json.dumps(d)[:100])
     except RuntimeError as e:
         rep.add("describe answers", False, str(e))
 
     # ---- new product ------------------------------------------------------------------------
-    world = {"mcp_url": a.world_url, "factory_token": a.factory_token, "app_token": a.app_token,
-             "expires_at": (datetime.now(UTC) + timedelta(hours=6)).isoformat()}
+    world = {
+        "mcp_url": a.world_url,
+        "factory_token": a.factory_token,
+        "app_token": a.app_token,
+        "expires_at": (datetime.now(UTC) + timedelta(hours=6)).isoformat(),
+    }
     order_id = f"ord_{uuid.uuid4().hex[:8]}"
     try:
-        sub = fd.tool("submit_order", {
-            "order_id": order_id, "run_id": run_id, "kind": "new_product", "client_name": "Test shop",
-            "request_text": "Answer the contract check shop's helpdesk tickets.", "world": world,
-            "virtual_now": vnow.isoformat()})
+        sub = fd.tool(
+            "submit_order",
+            {
+                "order_id": order_id,
+                "run_id": run_id,
+                "kind": "new_product",
+                "client_name": "Test shop",
+                "request_text": "Answer the contract check shop's helpdesk tickets.",
+                "world": world,
+                "virtual_now": vnow.isoformat(),
+            },
+        )
     except RuntimeError as e:
         rep.add("submit_order new_product accepted", False, str(e))
         return rep.print_table()
     product_id = sub.get("product_id") if isinstance(sub, dict) else None
-    rep.add("submit_order new_product accepted", bool(isinstance(sub, dict) and sub.get("accepted") and product_id),
-            json.dumps(sub)[:100])
+    rep.add(
+        "submit_order new_product accepted",
+        bool(isinstance(sub, dict) and sub.get("accepted") and product_id),
+        json.dumps(sub)[:100],
+    )
     if not product_id:
         return rep.print_table()
 
-    dup = fd.tool("submit_order", {
-        "order_id": order_id, "run_id": run_id, "kind": "new_product", "client_name": "Test shop",
-        "request_text": "Answer the contract check shop's helpdesk tickets.", "world": world,
-        "virtual_now": vnow.isoformat()})
+    dup = fd.tool(
+        "submit_order",
+        {
+            "order_id": order_id,
+            "run_id": run_id,
+            "kind": "new_product",
+            "client_name": "Test shop",
+            "request_text": "Answer the contract check shop's helpdesk tickets.",
+            "world": world,
+            "virtual_now": vnow.isoformat(),
+        },
+    )
     rep.add("submit_order repeat returns same product", isinstance(dup, dict) and dup.get("product_id") == product_id)
 
     st, seen = wait_live(fd, order_id, a.live_timeout)
@@ -249,33 +289,58 @@ def main() -> int:
 
     # ---- traffic ----------------------------------------------------------------------------
     rid = f"req_{uuid.uuid4().hex[:10]}"
-    dl = {"product_id": product_id, "request_id": rid, "kind": "ticket.created",
-          "virtual_now": (vnow + timedelta(minutes=1)).isoformat(),
-          "payload": {"ticket_id": "T-1", "order_id": "O-1", "subject": "Return request",
-                      "body": "I want to return my tent."}}
+    dl = {
+        "product_id": product_id,
+        "request_id": rid,
+        "kind": "ticket.created",
+        "virtual_now": (vnow + timedelta(minutes=1)).isoformat(),
+        "payload": {
+            "ticket_id": "T-1",
+            "order_id": "O-1",
+            "subject": "Return request",
+            "body": "I want to return my tent.",
+        },
+    }
     r1 = deliver(fd, rep, "deliver ticket.created answered in time", dl, a.deadline)
     r2 = deliver(fd, rep, "deliver same request_id answered", dl, a.deadline)
-    rep.add("same request_id → identical result", r1 is not None and r1 == r2,
-            "" if r1 == r2 else f"{r1} vs {r2}")
+    rep.add("same request_id → identical result", r1 is not None and r1 == r2, "" if r1 == r2 else f"{r1} vs {r2}")
     v1 = r1.get("served_by_version") if r1 else None
     rep.add("served_by_version recorded", bool(v1), str(v1))
 
     # ---- change order -----------------------------------------------------------------------
     chg_id = f"ord_{uuid.uuid4().hex[:8]}"
     try:
-        chg = fd.tool("submit_order", {
-            "order_id": chg_id, "run_id": run_id, "kind": "change", "product_id": product_id,
-            "client_name": "Test shop", "request_text": "From now on, sign every reply 'The Test shop team'.",
-            "world": world, "virtual_now": (vnow + timedelta(minutes=2)).isoformat()})
-        rep.add("submit_order change accepted", isinstance(chg, dict) and bool(chg.get("accepted")),
-                json.dumps(chg)[:100])
+        chg = fd.tool(
+            "submit_order",
+            {
+                "order_id": chg_id,
+                "run_id": run_id,
+                "kind": "change",
+                "product_id": product_id,
+                "client_name": "Test shop",
+                "request_text": "From now on, sign every reply 'The Test shop team'.",
+                "world": world,
+                "virtual_now": (vnow + timedelta(minutes=2)).isoformat(),
+            },
+        )
+        rep.add(
+            "submit_order change accepted", isinstance(chg, dict) and bool(chg.get("accepted")), json.dumps(chg)[:100]
+        )
     except RuntimeError as e:
         rep.add("submit_order change accepted", False, str(e))
 
     # traffic keeps flowing during the change-over
-    deliver(fd, rep, "deliver during change-over answered", {
-        **dl, "request_id": f"req_{uuid.uuid4().hex[:10]}",
-        "virtual_now": (vnow + timedelta(minutes=2, seconds=10)).isoformat()}, a.deadline)
+    deliver(
+        fd,
+        rep,
+        "deliver during change-over answered",
+        {
+            **dl,
+            "request_id": f"req_{uuid.uuid4().hex[:10]}",
+            "virtual_now": (vnow + timedelta(minutes=2, seconds=10)).isoformat(),
+        },
+        a.deadline,
+    )
 
     st, seen = wait_live(fd, chg_id, a.live_timeout)
     rep.add("change order reaches live", bool(st and st.get("state") == "live"), " → ".join(seen))
@@ -286,23 +351,48 @@ def main() -> int:
         rcl = [c for c in calls if c["tool"] == "report_change_live" and not c["error"]]
         rep.add("world got report_change_live", len(rcl) >= 1, f"{len(rcl)} call(s)")
 
-    r3 = deliver(fd, rep, "deliver after change answered", {
-        **dl, "request_id": f"req_{uuid.uuid4().hex[:10]}",
-        "virtual_now": (vnow + timedelta(minutes=3)).isoformat()}, a.deadline)
+    r3 = deliver(
+        fd,
+        rep,
+        "deliver after change answered",
+        {**dl, "request_id": f"req_{uuid.uuid4().hex[:10]}", "virtual_now": (vnow + timedelta(minutes=3)).isoformat()},
+        a.deadline,
+    )
     v2 = r3.get("served_by_version") if r3 else None
     rep.add("after change served by new version", bool(v2) and v2 != v1, f"{v1} → {v2}")
 
     r4 = deliver(fd, rep, "duplicate of pre-change request → first result", dl, a.deadline)
     rep.add("pre-change duplicate keeps v1 answer", r4 == r1)
 
-    deliver(fd, rep, "deliver schedule.<name> answered", {
-        "product_id": product_id, "request_id": f"req_{uuid.uuid4().hex[:10]}", "kind": "schedule.daily_sweep",
-        "virtual_now": (vnow + timedelta(minutes=4)).isoformat(), "payload": {}}, a.deadline)
+    deliver(
+        fd,
+        rep,
+        "deliver schedule.<name> answered",
+        {
+            "product_id": product_id,
+            "request_id": f"req_{uuid.uuid4().hex[:10]}",
+            "kind": "schedule.daily_sweep",
+            "virtual_now": (vnow + timedelta(minutes=4)).isoformat(),
+            "payload": {},
+        },
+        a.deadline,
+    )
 
-    bad = fd.tool("deliver", {"product_id": "no-such-product", "request_id": f"req_{uuid.uuid4().hex[:10]}",
-                              "kind": "ticket.created", "virtual_now": vnow.isoformat(), "payload": {}})
-    rep.add("unknown product_id → rejected", isinstance(bad, dict) and bad.get("status") == "rejected",
-            json.dumps(bad)[:100])
+    bad = fd.tool(
+        "deliver",
+        {
+            "product_id": "no-such-product",
+            "request_id": f"req_{uuid.uuid4().hex[:10]}",
+            "kind": "ticket.created",
+            "virtual_now": vnow.isoformat(),
+            "payload": {},
+        },
+    )
+    rep.add(
+        "unknown product_id → rejected",
+        isinstance(bad, dict) and bad.get("status") == "rejected",
+        json.dumps(bad)[:100],
+    )
 
     return rep.print_table()
 

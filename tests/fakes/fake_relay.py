@@ -82,8 +82,9 @@ class FakeRelay:
                 status = "duplicate"
             else:
                 status = "accepted"
-            self.replies.append({"message_id": mid, "output": a.get("output"), "error": a.get("error"),
-                                 "status": status})
+            self.replies.append(
+                {"message_id": mid, "output": a.get("output"), "error": a.get("error"), "status": status}
+            )
             return {"status": status}
         if tool == "run_webhook_send":
             dup = any(w["webhook_id"] == a["webhook_id"] for w in self.webhooks_sent)
@@ -104,15 +105,21 @@ def create_app(relay: FakeRelay | None = None) -> Starlette:
         if mid is None:
             return Response(status_code=202)
         if method == "initialize":
-            result: Any = {"protocolVersion": params.get("protocolVersion", "2025-06-18"),
-                           "capabilities": {"tools": {}}, "serverInfo": {"name": "fake-relay", "version": "1"}}
+            result: Any = {
+                "protocolVersion": params.get("protocolVersion", "2025-06-18"),
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "fake-relay", "version": "1"},
+            }
         elif method == "tools/list":
             result = {"tools": [{"name": n, "inputSchema": {"type": "object"}} for n in RELAY_TOOLS]}
         elif method == "tools/call":
             try:
                 out = await relay.run(params.get("name", ""), params.get("arguments") or {})
-                result = {"content": [{"type": "text", "text": json.dumps(out)}], "structuredContent": out,
-                          "isError": False}
+                result = {
+                    "content": [{"type": "text", "text": json.dumps(out)}],
+                    "structuredContent": out,
+                    "isError": False,
+                }
             except (KeyError, ValueError, TypeError) as e:
                 result = {"content": [{"type": "text", "text": f"invalid: {e}"}], "isError": True}
         else:

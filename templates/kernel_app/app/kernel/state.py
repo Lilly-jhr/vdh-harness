@@ -65,8 +65,10 @@ class State:
 
     def save_delivery(self, request_id: str, kind: str, resp: dict, version: str) -> dict:
         """First answer wins; returns the stored answer."""
-        self._exec("INSERT OR IGNORE INTO deliveries(request_id, kind, response_json, version, at) VALUES(?,?,?,?,?)",
-                   (request_id, kind, json.dumps(resp), version, time.time()))
+        self._exec(
+            "INSERT OR IGNORE INTO deliveries(request_id, kind, response_json, version, at) VALUES(?,?,?,?,?)",
+            (request_id, kind, json.dumps(resp), version, time.time()),
+        )
         return self.delivery(request_id) or resp
 
     # ------------------------------------------------------------------ entities ----------------
@@ -78,14 +80,18 @@ class State:
             try:
                 r = self.db.execute("SELECT * FROM entities WHERE entity=?", (entity,)).fetchone()
                 if r is None:
-                    self.db.execute("INSERT INTO entities(entity, state, lease_until, version, updated_at) "
-                                    "VALUES(?,?,?,?,?)", (entity, "processing", now + LEASE_S, version, now))
+                    self.db.execute(
+                        "INSERT INTO entities(entity, state, lease_until, version, updated_at) VALUES(?,?,?,?,?)",
+                        (entity, "processing", now + LEASE_S, version, now),
+                    )
                     self.db.execute("COMMIT")
                     return True, None
                 row = dict(r)
                 if row["state"] == "processing" and (row["lease_until"] or 0) < now:
-                    self.db.execute("UPDATE entities SET lease_until=?, version=?, updated_at=? WHERE entity=?",
-                                    (now + LEASE_S, version, now, entity))
+                    self.db.execute(
+                        "UPDATE entities SET lease_until=?, version=?, updated_at=? WHERE entity=?",
+                        (now + LEASE_S, version, now, entity),
+                    )
                     self.db.execute("COMMIT")
                     return True, row
                 self.db.execute("COMMIT")
@@ -100,18 +106,24 @@ class State:
     def release_entity(self, entity: str) -> None:
         self._exec("UPDATE entities SET lease_until=0 WHERE entity=? AND state='processing'", (entity,))
 
-    def finish_entity(self, entity: str, state: str, outcome: dict, content_hash: str | None,
-                      rule_set: str | None) -> None:
-        self._exec("UPDATE entities SET state=?, outcome_json=?, content_hash=COALESCE(?, content_hash), "
-                   "rule_set=COALESCE(?, rule_set), lease_until=0, updated_at=? WHERE entity=?",
-                   (state, json.dumps(outcome), content_hash, rule_set, time.time(), entity))
+    def finish_entity(
+        self, entity: str, state: str, outcome: dict, content_hash: str | None, rule_set: str | None
+    ) -> None:
+        self._exec(
+            "UPDATE entities SET state=?, outcome_json=?, content_hash=COALESCE(?, content_hash), "
+            "rule_set=COALESCE(?, rule_set), lease_until=0, updated_at=? WHERE entity=?",
+            (state, json.dumps(outcome), content_hash, rule_set, time.time(), entity),
+        )
 
     def entity_row(self, entity: str) -> dict | None:
         return self._one("SELECT * FROM entities WHERE entity=?", (entity,))
 
     def entity_by_hash(self, content_hash: str, exclude: str) -> dict | None:
-        return self._one("SELECT * FROM entities WHERE content_hash=? AND entity<>? AND state<>'processing' "
-                         "ORDER BY updated_at LIMIT 1", (content_hash, exclude))
+        return self._one(
+            "SELECT * FROM entities WHERE content_hash=? AND entity<>? AND state<>'processing' "
+            "ORDER BY updated_at LIMIT 1",
+            (content_hash, exclude),
+        )
 
     # ------------------------------------------------------------------ plans ------------------
     def plan(self, entity: str) -> dict | None:
@@ -127,18 +139,26 @@ class State:
         return r
 
     def save_plan(self, entity: str, scope: str | None, plan: dict, phase: str, version: str) -> None:
-        self._exec("INSERT INTO plans(entity, scope, plan_json, phase, decided_by, updated_at) "
-                   "VALUES(?,?,?,?,?,?) ON CONFLICT(entity) DO NOTHING",
-                   (entity, scope, json.dumps(plan), phase, version, time.time()))
+        self._exec(
+            "INSERT INTO plans(entity, scope, plan_json, phase, decided_by, updated_at) "
+            "VALUES(?,?,?,?,?,?) ON CONFLICT(entity) DO NOTHING",
+            (entity, scope, json.dumps(plan), phase, version, time.time()),
+        )
 
     def set_phase(self, entity: str, phase: str, *, approval_id: str | None = None) -> None:
-        self._exec("UPDATE plans SET phase=?, approval_id=COALESCE(?, approval_id), updated_at=? WHERE entity=?",
-                   (phase, approval_id, time.time(), entity))
+        self._exec(
+            "UPDATE plans SET phase=?, approval_id=COALESCE(?, approval_id), updated_at=? WHERE entity=?",
+            (phase, approval_id, time.time(), entity),
+        )
 
     def transition(self, entity: str, frm: str, to: str) -> bool:
         """Atomic phase change; exactly one concurrent caller wins."""
-        return self._exec("UPDATE plans SET phase=?, updated_at=? WHERE entity=? AND phase=?",
-                          (to, time.time(), entity, frm)) == 1
+        return (
+            self._exec(
+                "UPDATE plans SET phase=?, updated_at=? WHERE entity=? AND phase=?", (to, time.time(), entity, frm)
+            )
+            == 1
+        )
 
     def plans_in_phase(self, phase: str) -> list[dict]:
         with self.lock:
@@ -153,8 +173,10 @@ class State:
         return self._one("SELECT 1 AS x FROM steps_done WHERE entity=? AND step=?", (entity, step)) is not None
 
     def mark_step(self, entity: str, step: str, result: Any) -> None:
-        self._exec("INSERT OR IGNORE INTO steps_done(entity, step, result_json, at) VALUES(?,?,?,?)",
-                   (entity, step, json.dumps(result, default=str), time.time()))
+        self._exec(
+            "INSERT OR IGNORE INTO steps_done(entity, step, result_json, at) VALUES(?,?,?,?)",
+            (entity, step, json.dumps(result, default=str), time.time()),
+        )
 
     # ------------------------------------------------------------------ events -----------------
     def event(self, event_id: str) -> dict | None:
@@ -172,21 +194,26 @@ class State:
 
     # ------------------------------------------------------------------ jobs -------------------
     def add_job(self, request: dict, error: str, delay_s: float = 2.0) -> None:
-        self._exec("INSERT INTO jobs(request_id, request_json, next_at, last_error) VALUES(?,?,?,?) "
-                   "ON CONFLICT(request_id) DO UPDATE SET done=0, last_error=excluded.last_error",
-                   (request["request_id"], json.dumps(request), time.time() + delay_s, error[:300]))
+        self._exec(
+            "INSERT INTO jobs(request_id, request_json, next_at, last_error) VALUES(?,?,?,?) "
+            "ON CONFLICT(request_id) DO UPDATE SET done=0, last_error=excluded.last_error",
+            (request["request_id"], json.dumps(request), time.time() + delay_s, error[:300]),
+        )
 
     def due_jobs(self, limit: int = 10) -> list[dict]:
         with self.lock:
-            rows = self.db.execute("SELECT * FROM jobs WHERE done=0 AND next_at<=? ORDER BY next_at LIMIT ?",
-                                   (time.time(), limit)).fetchall()
+            rows = self.db.execute(
+                "SELECT * FROM jobs WHERE done=0 AND next_at<=? ORDER BY next_at LIMIT ?", (time.time(), limit)
+            ).fetchall()
         return [dict(r) for r in rows]
 
     def job_failed(self, request_id: str, attempts: int, error: str) -> None:
         backoff = min(60.0, 2.0 * 2 ** min(attempts, 5))
         done = 1 if attempts >= 30 else 0
-        self._exec("UPDATE jobs SET attempts=?, next_at=?, last_error=?, done=? WHERE request_id=?",
-                   (attempts, time.time() + backoff, error[:300], done, request_id))
+        self._exec(
+            "UPDATE jobs SET attempts=?, next_at=?, last_error=?, done=? WHERE request_id=?",
+            (attempts, time.time() + backoff, error[:300], done, request_id),
+        )
 
     def job_done(self, request_id: str) -> None:
         self._exec("UPDATE jobs SET done=1 WHERE request_id=?", (request_id,))
@@ -197,8 +224,10 @@ class State:
         return json.loads(r["extracted_json"]) if r else None
 
     def cache_extraction(self, text_hash: str, data: dict) -> None:
-        self._exec("INSERT OR IGNORE INTO extraction_cache(text_hash, extracted_json, at) VALUES(?,?,?)",
-                   (text_hash, json.dumps(data), time.time()))
+        self._exec(
+            "INSERT OR IGNORE INTO extraction_cache(text_hash, extracted_json, at) VALUES(?,?,?)",
+            (text_hash, json.dumps(data), time.time()),
+        )
 
     # ------------------------------------------------------------------ domain memory ----------
     def kv_get(self, key: str) -> Any:
@@ -206,11 +235,15 @@ class State:
         return None if r is None else json.loads(r["value_json"])
 
     def kv_put(self, key: str, value: Any) -> None:
-        self._exec("INSERT INTO kv(k, value_json, at) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET "
-                   "value_json=excluded.value_json, at=excluded.at", (key, json.dumps(value, default=str), time.time()))
+        self._exec(
+            "INSERT INTO kv(k, value_json, at) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET "
+            "value_json=excluded.value_json, at=excluded.at",
+            (key, json.dumps(value, default=str), time.time()),
+        )
 
     def kv_list(self, prefix: str) -> list[tuple[str, Any]]:
         with self.lock:
-            rows = self.db.execute("SELECT k, value_json FROM kv WHERE k LIKE ? ORDER BY k",
-                                   (prefix.replace("%", "") + "%",)).fetchall()
+            rows = self.db.execute(
+                "SELECT k, value_json FROM kv WHERE k LIKE ? ORDER BY k", (prefix.replace("%", "") + "%",)
+            ).fetchall()
         return [(r["k"], json.loads(r["value_json"])) for r in rows]

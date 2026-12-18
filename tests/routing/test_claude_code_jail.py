@@ -51,8 +51,14 @@ def test_real_vdh_dirs_and_repo_not_mounted(layout):
     jail = Jail(ws=ws, venv=cc.default_venv())
     home = Path.home()
     repo = Path(__file__).resolve().parents[2]
-    for p in (home / ".vdh" / "work" / "examiner", home / ".vdh" / "work" / "harness.db", home / ".claude",
-              repo / ".env", repo / "harness", repo / "ledger"):
+    for p in (
+        home / ".vdh" / "work" / "examiner",
+        home / ".vdh" / "work" / "harness.db",
+        home / ".claude",
+        repo / ".env",
+        repo / "harness",
+        repo / "ledger",
+    ):
         _rc, out, _ = sh(jail, f"test -e {p} && echo VISIBLE || echo hidden")
         assert out.strip() == "hidden", p
 
@@ -83,8 +89,16 @@ def test_venv_python_and_pytest_available(layout):
 def test_argv_flags():
     a = cc.claude_argv(Path("/x/claude"), "do it", model="sonnet", max_turns=7)
     s = " ".join(a)
-    for f in ("-p", "--output-format stream-json", "--verbose", "--model sonnet", "--max-turns 7",
-              "--permission-mode acceptEdits", "--disallowedTools WebFetch,WebSearch", "--tools Read,Edit"):
+    for f in (
+        "-p",
+        "--output-format stream-json",
+        "--verbose",
+        "--model sonnet",
+        "--max-turns 7",
+        "--permission-mode acceptEdits",
+        "--disallowedTools WebFetch,WebSearch",
+        "--tools Read,Edit",
+    ):
         assert f in s
 
 
@@ -146,8 +160,9 @@ async def test_run_claude_records_on_stage_and_secret_hidden(fake_claude, tmp_pa
     monkeypatch.setenv("VDH_TEST_SECRET", str(wd / "examiner" / "p1" / "C-R1-001.json"))
     led = tmp_path / "ledger"
     async with stage_run("implement", harness_run_id="hr", product_id="p1", ledger=led) as sr:
-        out = await cc.run_claude(ws, "build", model="sonnet", max_turns=5, timeout_s=30, purpose="implement",
-                                  stage_ctx=sr)
+        out = await cc.run_claude(
+            ws, "build", model="sonnet", max_turns=5, timeout_s=30, purpose="implement", stage_ctx=sr
+        )
     assert out["ok"] and out["cost_usd"] == Decimal("0.012346") and out["cost_basis"] == "subscription_notional"
     assert out["tokens_in"] == 10 and out["num_turns"] == 2 and out["call_id"]
     assert sr.row["cost_usd"] == "0.012346" and sr.row["model_calls"] == 1

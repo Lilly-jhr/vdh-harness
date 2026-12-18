@@ -13,10 +13,22 @@ from harness.routing.providers import CallResult
 
 def call(sr="x", basis="price_table", cost="0.010000", tin=100, tout=20, **kw) -> ModelCall:
     base = dict(
-        call_id=new_id("mc"), scope="build", stage_run_id=sr, harness="native", provider="anthropic",
-        model="claude-x", base_url_kind="anthropic", started_at=utcnow(), latency_ms=5, ok=True,
-        tokens_in=tin, tokens_out=tout, tokens_cache_read=0, tokens_cache_write=0,
-        cost_usd=None if cost is None else Decimal(cost), cost_basis=basis,
+        call_id=new_id("mc"),
+        scope="build",
+        stage_run_id=sr,
+        harness="native",
+        provider="anthropic",
+        model="claude-x",
+        base_url_kind="anthropic",
+        started_at=utcnow(),
+        latency_ms=5,
+        ok=True,
+        tokens_in=tin,
+        tokens_out=tout,
+        tokens_cache_read=0,
+        tokens_cache_write=0,
+        cost_usd=None if cost is None else Decimal(cost),
+        cost_basis=basis,
         price_ref="prices.yaml@abc#anthropic/claude-x" if basis == "price_table" else None,
     )
     base.update(kw)
@@ -25,9 +37,19 @@ def call(sr="x", basis="price_table", cost="0.010000", tin=100, tout=20, **kw) -
 
 async def test_stage_row_equals_sum_of_calls(tmp_path):
     led = Ledger(tmp_path)
-    async with stage_run("implement", harness_run_id="hr_1", order_id="o1", sim_run_id="run1", order_kind="new_product",
-                         product_id="p", product_version="1.0.0", harness="claude_code", provider="claude_code_cli",
-                         model="sonnet", ledger=led) as sr:
+    async with stage_run(
+        "implement",
+        harness_run_id="hr_1",
+        order_id="o1",
+        sim_run_id="run1",
+        order_kind="new_product",
+        product_id="p",
+        product_version="1.0.0",
+        harness="claude_code",
+        provider="claude_code_cli",
+        model="sonnet",
+        ledger=led,
+    ) as sr:
         sr.record(call(cost="0.010000"))
         sr.record(call(cost="0.002500", tin=7, tout=3))
         sr.commit_sha = "a" * 40
@@ -82,9 +104,21 @@ def test_aggregate_bases():
 
 async def test_record_callresult_from_claude_code(tmp_path):
     async with stage_run("mold", harness_run_id="hr", ledger=tmp_path) as sr:
-        mc = sr.record(CallResult(provider="claude_code_cli", model="opus", base_url_kind="claude_code_cli",
-                                  started_at=utcnow(), latency_ms=10, ok=True, tokens_in=5, tokens_out=6,
-                                  cache_read=7, cache_write=8, reported_cost_usd=Decimal("0.0123")))
+        mc = sr.record(
+            CallResult(
+                provider="claude_code_cli",
+                model="opus",
+                base_url_kind="claude_code_cli",
+                started_at=utcnow(),
+                latency_ms=10,
+                ok=True,
+                tokens_in=5,
+                tokens_out=6,
+                cache_read=7,
+                cache_write=8,
+                reported_cost_usd=Decimal("0.0123"),
+            )
+        )
     assert mc.cost_basis == "subscription_notional" and mc.stage_run_id == sr.stage_run_id
     assert sr.row["cost_basis"] == "subscription_notional" and sr.row["tokens_cache_write"] == 8
 

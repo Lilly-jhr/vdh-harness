@@ -30,10 +30,16 @@ class StubModel(ExaminerModel):
 
 
 def _check(cid: str, rule: str) -> dict:
-    return {"check_id": cid, "covers": [rule], "class": "positive", "money": True, "k": 1,
-            "rationale": f"{rule} rule", "deliveries": [{"kind": "ticket.created",
-                                                         "virtual_now": "2026-12-14T09:00:00Z", "payload": {"t": 1}}],
-            "expect": {"effects": [{"tool": "pay_refund", "count": 1, "args": {"amount": 100}}]}}
+    return {
+        "check_id": cid,
+        "covers": [rule],
+        "class": "positive",
+        "money": True,
+        "k": 1,
+        "rationale": f"{rule} rule",
+        "deliveries": [{"kind": "ticket.created", "virtual_now": "2026-12-14T09:00:00Z", "payload": {"t": 1}}],
+        "expect": {"effects": [{"tool": "pay_refund", "count": 1, "args": {"amount": 100}}]},
+    }
 
 
 class Notes:
@@ -60,15 +66,21 @@ def test_examine_adapter_saves_retires_and_keeps(tmp_path, monkeypatch):
 
     first = json.dumps({"checks": [_check("C-W1-a", "W1"), _check("C-W2-a", "W2")]})
     st = Notes()
-    out = asyncio.run(make_examiner(model=StubModel([first]))(
-        mold_path=mold_path, product_id=mold.product.product_id, out_dir=out_dir, conversation=conv, stage=st))
+    out = asyncio.run(
+        make_examiner(model=StubModel([first]))(
+            mold_path=mold_path, product_id=mold.product.product_id, out_dir=out_dir, conversation=conv, stage=st
+        )
+    )
     assert {"C-W1-a", "C-W2-a"} <= set(out["checks"])
     assert (out_dir / "checks" / "C-W1-a.json").is_file() and st.calls
 
     # a new build retires every earlier check
     second = json.dumps({"checks": [_check("C-W1-b", "W1"), _check("C-W2-b", "W2")]})
-    asyncio.run(make_examiner(model=StubModel([second]))(
-        mold_path=mold_path, product_id=mold.product.product_id, out_dir=out_dir, conversation=None, stage=st))
+    asyncio.run(
+        make_examiner(model=StubModel([second]))(
+            mold_path=mold_path, product_id=mold.product.product_id, out_dir=out_dir, conversation=None, stage=st
+        )
+    )
     names = {p.stem for p in (out_dir / "checks").glob("*.json")}
     assert "C-W1-a" not in names and {"C-W1-b", "C-W2-b"} <= names
     assert any((out_dir / "superseded").rglob("C-W1-a.json"))

@@ -36,15 +36,26 @@ def build_params(mold: Mold, *, timezone: str | None = None) -> dict[str, Any]:
                 continue
             for name, p in rule.params.items():
                 if name in flat and flat[name] != p.value:
-                    raise ParamsError(f"rule set {rs.id}: param {name!r} has two values ({flat[name]!r} in an earlier "
-                                      f"rule, {p.value!r} in {rule.id})")
+                    raise ParamsError(
+                        f"rule set {rs.id}: param {name!r} has two values ({flat[name]!r} in an earlier "
+                        f"rule, {p.value!r} in {rule.id})"
+                    )
                 flat[name] = p.value
         if mold.approvals and mold.approvals.limit_cents is not None:
             flat.setdefault("approval_limit_cents", mold.approvals.limit_cents)
-        sets.append({"id": rs.id, "effective_from": rs.effective_from.isoformat() if rs.effective_from else None,
-                     "applies_by": rs.applies_by.model_dump(), "params": flat,
-                     "rules": [{"id": r.id, "title": r.title, "kind": r.kind, "precedence": r.precedence}
-                               for r in rs.rules if r.status == "active"]})
+        sets.append(
+            {
+                "id": rs.id,
+                "effective_from": rs.effective_from.isoformat() if rs.effective_from else None,
+                "applies_by": rs.applies_by.model_dump(),
+                "params": flat,
+                "rules": [
+                    {"id": r.id, "title": r.title, "kind": r.kind, "precedence": r.precedence}
+                    for r in rs.rules
+                    if r.status == "active"
+                ],
+            }
+        )
     approval_kinds = [mold.approvals.decision_kind] if mold.approvals and mold.approvals.decision_kind else []
     mutating = sorted(s.tool for s in mold.services if s.mutating and not s.idempotency_param)
     out: dict[str, Any] = {
@@ -74,7 +85,12 @@ def add_rule_set(params: dict[str, Any], set_id: str, effective_from: str, chang
     ``changes`` and append it as a new rule set effective from ``effective_from``."""
     out = json.loads(json.dumps(params))
     latest = out["rule_sets"][-1]
-    new = {"id": set_id, "effective_from": effective_from, "applies_by": latest.get("applies_by"),
-           "params": {**latest["params"], **changes}, "rules": latest.get("rules", [])}
+    new = {
+        "id": set_id,
+        "effective_from": effective_from,
+        "applies_by": latest.get("applies_by"),
+        "params": {**latest["params"], **changes},
+        "rules": latest.get("rules", []),
+    }
     out["rule_sets"].append(new)
     return out

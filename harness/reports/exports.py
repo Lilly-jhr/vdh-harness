@@ -20,10 +20,28 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 FIELDS = (
-    "request_id", "sim_request_id", "product_id", "kind", "virtual_now", "received_at", "answered_at",
-    "latency_ms", "status", "served_by_version", "completed_by_version", "duplicate", "duplicates", "attempts",
-    "state", "summary", "relay_sent_at", "relay_deadline", "relay_replied_at", "relay_total_s",
-    "relay_reply_status", "relay_items",
+    "request_id",
+    "sim_request_id",
+    "product_id",
+    "kind",
+    "virtual_now",
+    "received_at",
+    "answered_at",
+    "latency_ms",
+    "status",
+    "served_by_version",
+    "completed_by_version",
+    "duplicate",
+    "duplicates",
+    "attempts",
+    "state",
+    "summary",
+    "relay_sent_at",
+    "relay_deadline",
+    "relay_replied_at",
+    "relay_total_s",
+    "relay_reply_status",
+    "relay_items",
 )
 
 
@@ -113,8 +131,14 @@ def delivery_rows(sim_run_id: str, *, db_path: Path, relay_log: Path | None = No
                 relay_items=len(items),
             )
         else:
-            rec.update(relay_sent_at=None, relay_deadline=None, relay_replied_at=None, relay_total_s=None,
-                       relay_reply_status=None, relay_items=0)
+            rec.update(
+                relay_sent_at=None,
+                relay_deadline=None,
+                relay_replied_at=None,
+                relay_total_s=None,
+                relay_reply_status=None,
+                relay_items=0,
+            )
         out.append({k: rec[k] for k in FIELDS})
     return out
 
@@ -217,7 +241,11 @@ def _fmt_counts(d: dict[str, int]) -> str:
 def sim_runs(db_path: Path) -> list[str]:
     db = open_ro(db_path)
     try:
-        return [r[0] for r in db.execute(
-            "SELECT DISTINCT sim_run_id FROM deliveries WHERE sim_run_id IS NOT NULL ORDER BY sim_run_id")]
+        return [
+            r[0]
+            for r in db.execute(
+                "SELECT DISTINCT sim_run_id FROM deliveries WHERE sim_run_id IS NOT NULL ORDER BY sim_run_id"
+            )
+        ]
     finally:
         db.close()

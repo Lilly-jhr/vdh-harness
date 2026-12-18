@@ -68,8 +68,10 @@ def cmd_run(a: argparse.Namespace) -> int:
     res = asyncio.run(run_checks(checks, cfg, k_override=a.k))
     for r in res:
         fails = [f for t in r.trials if not t.passed for f in t.failures]
-        print(f"{'PASS' if passed(r) else 'FAIL'} {r.check_id} {r.covers} trials={len(r.trials)}"
-              + (f"  {fails[:3]}" if fails else ""))
+        print(
+            f"{'PASS' if passed(r) else 'FAIL'} {r.check_id} {r.covers} trials={len(r.trials)}"
+            + (f"  {fails[:3]}" if fails else "")
+        )
     ok = sum(1 for r in res if passed(r))
     print(f"{ok}/{len(res)} passed")
     return 0 if ok == len(res) else 1
@@ -83,13 +85,25 @@ def cmd_gate(a: argparse.Namespace) -> int:
     rules = load_rules(_find(base, "rules.json", a.rules), mold)
     plants = [Plant(**p) for p in json.loads(Path(a.plants).read_text())] if a.plants else []
     cfg = GateConfig(
-        release_dir=Path(a.release), checks=checks, catalogue=cat, rules=rules, product_id=a.product_id,
-        version=a.version, mold_version=(mold.product.version if mold else "unknown"), checks_dir=base,
-        workdir=Path(a.workdir) if a.workdir else None, ledger_root=Path(a.ledger) if a.ledger else None,
-        max_mutants=a.mutants, mutation_time_s=a.mutation_time, min_mutation_score=a.min_mutation_score,
-        plants=plants, final_attempt=a.final_attempt,
-        run=RunConfig(release_dir=Path(a.release), catalogue=cat, product_id=a.product_id, version=a.version,
-                      workers=a.workers))
+        release_dir=Path(a.release),
+        checks=checks,
+        catalogue=cat,
+        rules=rules,
+        product_id=a.product_id,
+        version=a.version,
+        mold_version=(mold.product.version if mold else "unknown"),
+        checks_dir=base,
+        workdir=Path(a.workdir) if a.workdir else None,
+        ledger_root=Path(a.ledger) if a.ledger else None,
+        max_mutants=a.mutants,
+        mutation_time_s=a.mutation_time,
+        min_mutation_score=a.min_mutation_score,
+        plants=plants,
+        final_attempt=a.final_attempt,
+        run=RunConfig(
+            release_dir=Path(a.release), catalogue=cat, product_id=a.product_id, version=a.version, workers=a.workers
+        ),
+    )
     if a.dispute:
         from harness.examiner.examiner import OpenAICompatModel
 
@@ -122,15 +136,30 @@ def cmd_examine(a: argparse.Namespace) -> int:
     model = OpenAICompatModel.from_env(dotenv=Path(a.dotenv) if a.dotenv else None)
     rep = examine(mold, cat, model, conversations=conv, max_calls=a.max_calls, only_rules=a.only_rules)
     checks = rep.checks + cross_cutting_checks(rep.checks, cat)
-    paths = save_checks(a.product_id, checks, workdir=Path(a.workdir) if a.workdir else None, tools=cat,
-                        rules=rules_from_mold(mold))
+    paths = save_checks(
+        a.product_id, checks, workdir=Path(a.workdir) if a.workdir else None, tools=cat, rules=rules_from_mold(mold)
+    )
     report = paths[0].parent.parent / "examine_report.json" if paths else None
     if report is not None:  # usage per call (tokens, latency) for the ledger reconciliation; no prompts/keys
-        report.write_text(json.dumps({"model": model.name, "calls": rep.calls, "rule_checks": len(rep.checks),
-                                      "cross_cutting": len(checks) - len(rep.checks), "rejected": rep.errors},
-                                     indent=1, default=str) + "\n", encoding="utf-8")
-    print(f"model {model.name}: {len(rep.calls)} call(s), {len(rep.checks)} rule checks, "
-          f"{len(checks) - len(rep.checks)} cross-cutting; {len(rep.errors)} rejected")
+        report.write_text(
+            json.dumps(
+                {
+                    "model": model.name,
+                    "calls": rep.calls,
+                    "rule_checks": len(rep.checks),
+                    "cross_cutting": len(checks) - len(rep.checks),
+                    "rejected": rep.errors,
+                },
+                indent=1,
+                default=str,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    print(
+        f"model {model.name}: {len(rep.calls)} call(s), {len(rep.checks)} rule checks, "
+        f"{len(checks) - len(rep.checks)} cross-cutting; {len(rep.errors)} rejected"
+    )
     for e in rep.errors[:10]:
         print("rejected:", str(e)[:200])
     print(f"stored {len(paths)} files under {paths[0].parent.parent if paths else '-'}")
@@ -168,8 +197,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ledger", help="ledger dir (default: the repo's ledger/)")
     p.add_argument("--workdir", help="examiner workdir (default: $SIMHOURS_WORKDIR or ~/.vdh/work)")
     p.add_argument("--final-attempt", action="store_true")
-    p.add_argument("--dispute", action="store_true",
-                   help="let the examiner model quarantine its own failing checks it judges wrong (costs calls)")
+    p.add_argument(
+        "--dispute",
+        action="store_true",
+        help="let the examiner model quarantine its own failing checks it judges wrong (costs calls)",
+    )
     p.add_argument("--dotenv")
     p.set_defaults(fn=cmd_gate)
 

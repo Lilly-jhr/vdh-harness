@@ -29,8 +29,28 @@ log = logging.getLogger("halden.desk")
 
 current_request: contextvars.ContextVar[str | None] = contextvars.ContextVar("halden_request", default=None)
 
-STOP = {"the", "and", "for", "with", "set", "kit", "pack", "pair", "mens", "womens", "men's", "women's", "size",
-        "person", "two", "one", "new", "of", "a", "in"}
+STOP = {
+    "the",
+    "and",
+    "for",
+    "with",
+    "set",
+    "kit",
+    "pack",
+    "pair",
+    "mens",
+    "womens",
+    "men's",
+    "women's",
+    "size",
+    "person",
+    "two",
+    "one",
+    "new",
+    "of",
+    "a",
+    "in",
+}
 
 
 def _load_salts() -> dict[str, str]:
@@ -63,8 +83,16 @@ class Retry(Exception):
 
 
 class Desk:
-    def __init__(self, adapter: WorldAdapter, state: State, policy: dict, *, version: str = "0.0.0",
-                 log_dir: str | Path | None = None, response_budget_s: float = 75.0):
+    def __init__(
+        self,
+        adapter: WorldAdapter,
+        state: State,
+        policy: dict,
+        *,
+        version: str = "0.0.0",
+        log_dir: str | Path | None = None,
+        response_budget_s: float = 75.0,
+    ):
         self.w, self.s, self.policy, self.version = adapter, state, policy, version
         self.log_dir = Path(log_dir) if log_dir else None
         self.budget = response_budget_s
@@ -134,8 +162,11 @@ class Desk:
         tid = _ticket_id(d.get("payload") or {})
         if tid and d.get("kind") == "ticket.created":
             try:
-                await self.w.note(tid, f"Automated desk could not process this ticket ({type(err).__name__}); "
-                                       "handing to a person.", key(tid, "fallback-note"))
+                await self.w.note(
+                    tid,
+                    f"Automated desk could not process this ticket ({type(err).__name__}); handing to a person.",
+                    key(tid, "fallback-note"),
+                )
                 await self.w.set_status(tid, "with_person", key(tid, "status", "with_person"))
             except Exception as e2:
                 self.trace("fallback_failed", error=str(e2))
@@ -193,8 +224,9 @@ class Desk:
     # ------------------------------------------------------------------ tickets ---------------
     async def _load_ticket(self, payload: dict) -> Ticket:
         tid = _ticket_id(payload)
-        embedded = self.w.parse_ticket(payload.get("ticket") if isinstance(payload.get("ticket"), dict)
-                                       else payload, tid)
+        embedded = self.w.parse_ticket(
+            payload.get("ticket") if isinstance(payload.get("ticket"), dict) else payload, tid
+        )
         if not tid:
             return embedded
         try:
@@ -225,8 +257,10 @@ class Desk:
                     return {"status": "deferred", "summary": f"ticket {tid} is already being processed"}
                 out = json.loads(row["outcome_json"] or "{}") if row else {}
                 self.trace("duplicate_ticket", outcome=out)
-                return {"status": out.get("status", "handled"),
-                        "summary": f"already handled ticket {tid}: {out.get('summary', '')}"[:500]}
+                return {
+                    "status": out.get("status", "handled"),
+                    "summary": f"already handled ticket {tid}: {out.get('summary', '')}"[:500],
+                }
             try:
                 resp = await self._decide_and_run(d, tid, payload)
             except BaseException:
@@ -254,9 +288,17 @@ class Desk:
 
         dup = self.s.ticket_by_hash(chash, tid) if text.strip() else None
         if dup is not None:
-            plan = self._plan_simple(tid, None, rs["id"], "duplicate", ["R6"], "solved",
-                                     note=f"Same request as ticket {dup['ticket_id']}, which is already handled; "
-                                          "no new action.", reply=None, extra_notes=notes)
+            plan = self._plan_simple(
+                tid,
+                None,
+                rs["id"],
+                "duplicate",
+                ["R6"],
+                "solved",
+                note=f"Same request as ticket {dup['ticket_id']}, which is already handled; no new action.",
+                reply=None,
+                extra_notes=notes,
+            )
             return await self._start(tid, plan, chash)
 
         # R11 from the text first: safety and legal go to a person before anything else
@@ -266,19 +308,39 @@ class Desk:
             return await self._start(tid, plan, chash)
 
         if ex.unclear:  # the two readers disagree on whose fault it is: a person decides, no money moves
-            plan = self._plan_simple(tid, None, rs["id"], "hand_to_person", [], "with_person", reply=None,
-                                     note=f"Handed to a person: {ex.unclear}.", extra_notes=notes)
+            plan = self._plan_simple(
+                tid,
+                None,
+                rs["id"],
+                "hand_to_person",
+                [],
+                "with_person",
+                reply=None,
+                note=f"Handed to a person: {ex.unclear}.",
+                extra_notes=notes,
+            )
             return await self._start(tid, plan, chash)
 
         order, why = await self._identify(ticket, ex)
         if order is None:
             if why == "ambiguous_order":
-                reply = pol._reply("Thanks for your message. We found more than one order for your email. Which "
-                                   "order is this about? Please reply with the order number (R9).")
+                reply = pol._reply(
+                    "Thanks for your message. We found more than one order for your email. Which "
+                    "order is this about? Please reply with the order number (R9)."
+                )
             else:
                 reply = pol.ask_identification_reply()
-            plan = self._plan_simple(tid, None, rs["id"], "ask_identification", ["R9"], "waiting_on_customer",
-                                     reply=reply, note=f"Identification needed ({why}).", extra_notes=notes)
+            plan = self._plan_simple(
+                tid,
+                None,
+                rs["id"],
+                "ask_identification",
+                ["R9"],
+                "waiting_on_customer",
+                reply=reply,
+                note=f"Identification needed ({why}).",
+                extra_notes=notes,
+            )
             return await self._start(tid, plan, chash)
 
         returns = None
@@ -297,21 +359,40 @@ class Desk:
 
         items = match_items(order, text)
         if not items:
-            plan = self._plan_simple(tid, order.id, rs["id"], "which_item", ["R9"], "waiting_on_customer",
-                                     reply=pol.which_item_reply([ln.name for ln in order.lines]),
-                                     note="Could not tell which item is being returned.", extra_notes=notes)
+            plan = self._plan_simple(
+                tid,
+                order.id,
+                rs["id"],
+                "which_item",
+                ["R9"],
+                "waiting_on_customer",
+                reply=pol.which_item_reply([ln.name for ln in order.lines]),
+                note="Could not tell which item is being returned.",
+                extra_notes=notes,
+            )
             return await self._start(tid, plan, chash)
 
         dec = pol.decide(order, items, ex, params, ticket_day)
         if dec.action == "replacement":
-            ok = await self._once(tid, "replacement",
-                                  lambda: self.w.replacement(order.id, items[0].line.id,
-                                                             key(tid, order.id, items[0].line.id, "replacement")))
+            ok = await self._once(
+                tid,
+                "replacement",
+                lambda: self.w.replacement(
+                    order.id, items[0].line.id, key(tid, order.id, items[0].line.id, "replacement")
+                ),
+            )
             if not ok:
                 notes.append("Replacement out of stock; refunding in full under R3.")
                 dec = pol.decide(order, items, ex, params, ticket_day, replacement_unavailable=True)
-        self.trace("decision", rule_set=rs["id"], action=dec.action, rules=dec.rules, amount_cents=dec.amount_cents,
-                   needs_approval=dec.needs_approval, detail=dec.detail)
+        self.trace(
+            "decision",
+            rule_set=rs["id"],
+            action=dec.action,
+            rules=dec.rules,
+            amount_cents=dec.amount_cents,
+            needs_approval=dec.needs_approval,
+            detail=dec.detail,
+        )
         plan = self._plan_from_decision(tid, order, items, dec, rs["id"], params, notes, ticket)
         return await self._start(tid, plan, chash)
 
@@ -365,8 +446,19 @@ class Desk:
             return None
 
     # ------------------------------------------------------------------ plan building ---------
-    def _plan_simple(self, tid: str, order_id: str | None, rs: str, action: str, rules: list[str], status: str, *,
-                     reply: str | None, note: str | None, extra_notes: list[str]) -> dict:
+    def _plan_simple(
+        self,
+        tid: str,
+        order_id: str | None,
+        rs: str,
+        action: str,
+        rules: list[str],
+        status: str,
+        *,
+        reply: str | None,
+        note: str | None,
+        extra_notes: list[str],
+    ) -> dict:
         steps: list[dict] = []
         for i, n in enumerate([*extra_notes, *([note] if note else [])]):
             steps.append({"id": f"note{i}", "op": "note", "text": n})
@@ -374,30 +466,52 @@ class Desk:
             steps.append({"id": "reply", "op": "reply", "text": reply})
         steps.append({"id": f"status-{status}", "op": "set_status", "status": status})
         summary = (f"{','.join(rules)}: " if rules else "") + f"{action.replace('_', ' ')}; ticket {tid} {status}"
-        return {"ticket_id": tid, "order_id": order_id, "rule_set": rs, "action": action, "rules": rules,
-                "pre": steps, "post": [], "final_status": status, "summary": summary}
+        return {
+            "ticket_id": tid,
+            "order_id": order_id,
+            "rule_set": rs,
+            "action": action,
+            "rules": rules,
+            "pre": steps,
+            "post": [],
+            "final_status": status,
+            "summary": summary,
+        }
 
-    def _plan_person(self, tid: str, order_id: str | None, rs: str, reasons: list[str], ex: Extracted,
-                     notes: list[str]) -> dict:
+    def _plan_person(
+        self, tid: str, order_id: str | None, rs: str, reasons: list[str], ex: Extracted, notes: list[str]
+    ) -> dict:
         quotes = "; ".join(f'"{q}"' for q in ex.quotes.values())
         note = "Handed to a person (R11): " + ", ".join(reasons) + (f". Evidence: {quotes}" if quotes else "") + "."
-        p = self._plan_simple(tid, order_id, rs, "hand_to_person", ["R11"], "with_person", reply=None, note=note,
-                              extra_notes=notes)
+        p = self._plan_simple(
+            tid, order_id, rs, "hand_to_person", ["R11"], "with_person", reply=None, note=note, extra_notes=notes
+        )
         p["summary"] = f"R11: handed to a person ({', '.join(reasons)}); ticket {tid} with_person"
         return p
 
-    def _plan_from_decision(self, tid: str, order: Order, items: list[ReturnItem], dec: Decision, rs: str,
-                            params: dict, notes: list[str], ticket: Ticket) -> dict:
+    def _plan_from_decision(
+        self,
+        tid: str,
+        order: Order,
+        items: list[ReturnItem],
+        dec: Decision,
+        rs: str,
+        params: dict,
+        notes: list[str],
+        ticket: Ticket,
+    ) -> dict:
         rules = ",".join(dec.rules)
         if dec.action in ("decline", "offer", "hand_to_person", "exchange") or (
-                dec.action == "replacement" and not dec.splits):
+            dec.action == "replacement" and not dec.splits
+        ):
             pre: list[dict] = [{"id": f"note{i}", "op": "note", "text": n} for i, n in enumerate(notes)]
             if dec.note:
                 pre.append({"id": "note-dec", "op": "note", "text": dec.note})
             first = items[0].line
             if dec.action == "exchange":
-                pre.append({"id": "exchange", "op": "exchange", "order_id": order.id, "line_id": first.id,
-                            "sku": first.sku})
+                pre.append(
+                    {"id": "exchange", "op": "exchange", "order_id": order.id, "line_id": first.id, "sku": first.sku}
+                )
                 pre.append({"id": "label", "op": "label", "order_id": order.id, "line_id": first.id, "free": False})
             if dec.action == "replacement":
                 pre.append({"id": "label", "op": "label", "order_id": order.id, "line_id": first.id, "free": True})
@@ -407,45 +521,93 @@ class Desk:
             summary = f"{rules}: {dec.action}"
             if dec.action == "offer":
                 summary += f" store credit {pol.dollars(dec.amount_cents)} or exchange"
-            return {"ticket_id": tid, "order_id": order.id, "rule_set": rs, "action": dec.action, "rules": dec.rules,
-                    "pre": pre, "post": [], "final_status": dec.status, "summary": f"{summary}; ticket {tid} "
-                                                                                  f"{dec.status}"}
+            return {
+                "ticket_id": tid,
+                "order_id": order.id,
+                "rule_set": rs,
+                "action": dec.action,
+                "rules": dec.rules,
+                "pre": pre,
+                "post": [],
+                "final_status": dec.status,
+                "summary": f"{summary}; ticket {tid} {dec.status}",
+            }
 
         money_steps = []
         reason = f"{rules} ticket {tid}"
         customer = _returning_customer(order, ticket)
         for sp in dec.splits:
             line = order.shipping_line_id if sp.line_id == "__shipping__" else sp.line_id
-            money_steps.append({"id": f"{dec.action}-{sp.line_id}", "op": dec.action, "order_id": order.id,
-                                "line_id": line, "amount": sp.amount_cents, "reason": reason,
-                                "customer": customer if dec.action == "credit" else None})
+            money_steps.append(
+                {
+                    "id": f"{dec.action}-{sp.line_id}",
+                    "op": dec.action,
+                    "order_id": order.id,
+                    "line_id": line,
+                    "amount": sp.amount_cents,
+                    "reason": reason,
+                    "customer": customer if dec.action == "credit" else None,
+                }
+            )
         paid = sum(sp.amount_cents for sp in dec.splits)
         if paid != dec.amount_cents:  # splits (shipping included) must add up to exactly what was decided
-            return self._plan_simple(tid, order.id, rs, "hand_to_person", dec.rules, "with_person", reply=None,
-                                     note=(f"Payments ({pol.dollars(paid)}) do not add up to the decided amount "
-                                           f"({pol.dollars(dec.amount_cents)}); handing to a person, no money moved."),
-                                     extra_notes=notes)
+            return self._plan_simple(
+                tid,
+                order.id,
+                rs,
+                "hand_to_person",
+                dec.rules,
+                "with_person",
+                reply=None,
+                note=(
+                    f"Payments ({pol.dollars(paid)}) do not add up to the decided amount "
+                    f"({pol.dollars(dec.amount_cents)}); handing to a person, no money moved."
+                ),
+                extra_notes=notes,
+            )
         halden_err = "R3" in dec.rules
-        post = [{"id": "label", "op": "label", "order_id": order.id, "line_id": items[0].line.id,
-                 "free": halden_err}, *money_steps,
-                {"id": "reply", "op": "reply",
-                 "text": pol.approval_reply(dec.reply, dec.rules) if dec.needs_approval else dec.reply},
-                {"id": f"status-{dec.status}", "op": "set_status", "status": dec.status}]
+        post = [
+            {"id": "label", "op": "label", "order_id": order.id, "line_id": items[0].line.id, "free": halden_err},
+            *money_steps,
+            {
+                "id": "reply",
+                "op": "reply",
+                "text": pol.approval_reply(dec.reply, dec.rules) if dec.needs_approval else dec.reply,
+            },
+            {"id": f"status-{dec.status}", "op": "set_status", "status": dec.status},
+        ]
         pre = [{"id": f"note{i}", "op": "note", "text": n} for i, n in enumerate(notes)]
         verb = "refund" if dec.action == "refund" else "store credit"
         summary = f"{rules}: {verb} {pol.dollars(dec.amount_cents)}"
-        plan = {"ticket_id": tid, "order_id": order.id, "rule_set": rs, "action": dec.action, "rules": dec.rules,
-                "amount_cents": dec.amount_cents, "final_status": dec.status}
+        plan = {
+            "ticket_id": tid,
+            "order_id": order.id,
+            "rule_set": rs,
+            "action": dec.action,
+            "rules": dec.rules,
+            "amount_cents": dec.amount_cents,
+            "final_status": dec.status,
+        }
         if dec.needs_approval:
             items_txt = ", ".join(i.label for i in items)
-            pre += [{"id": "approval", "op": "request_approval", "amount": dec.amount_cents,
-                     "channel": params.get("approval_channel", "refund-approvals"), "subject": tid,
-                     "reason": f"Ticket {tid}, order {order.id}: {verb} of {pol.dollars(dec.amount_cents)} for "
-                               f"{items_txt} under {rules}. Above the {pol.dollars(params['approval_limit_cents'])} "
-                               "limit (R10)."},
-                    {"id": "note-approval", "op": "note",
-                     "text": f"Waiting for approval in {params.get('approval_channel')} for {verb} of "
-                             f"{pol.dollars(dec.amount_cents)} ({rules})."}]
+            pre += [
+                {
+                    "id": "approval",
+                    "op": "request_approval",
+                    "amount": dec.amount_cents,
+                    "channel": params.get("approval_channel", "refund-approvals"),
+                    "subject": tid,
+                    "reason": f"Ticket {tid}, order {order.id}: {verb} of {pol.dollars(dec.amount_cents)} for "
+                    f"{items_txt} under {rules}. Above the {pol.dollars(params['approval_limit_cents'])} "
+                    "limit (R10).",
+                },
+                {
+                    "id": "note-approval",
+                    "op": "note",
+                    "text": f"Waiting for approval in {params.get('approval_channel')} for {verb} of "
+                    f"{pol.dollars(dec.amount_cents)} ({rules}).",
+                },
+            ]
             plan.update(pre=pre, post=post, summary=summary + f" awaiting approval; ticket {tid}")
         else:
             plan.update(pre=pre + post, post=[], summary=summary + f"; ticket {tid} {dec.status}")
@@ -611,8 +773,11 @@ class Desk:
         event_id = payload.get("webhook_id") or (f"settled:{refund_id}" if refund_id else None)
         if event_id and (prior := self.s.event(str(event_id))) is not None:
             return prior
-        resp = {"status": "handled", "summary": f"refund {refund_id} on order {data.get('order_id')} settled "
-                                                f"({data.get('amount')} cents); recorded"}
+        resp = {
+            "status": "handled",
+            "summary": f"refund {refund_id} on order {data.get('order_id')} settled "
+            f"({data.get('amount')} cents); recorded",
+        }
         self.trace("refund_settled", data=data)
         return self._event_done(str(event_id) if event_id else None, resp)
 
@@ -630,11 +795,15 @@ class Desk:
             if self.s.claim_event(ek):
                 self.s.save_event(ek, {"decision": decision})
             self.trace("early_approval", approval_id=approval_id, decision=decision)
-            return {"status": "deferred", "summary": f"approval {approval_id} {decision}; applied when ticket {tid} "
-                                                     "finishes its request"}
+            return {
+                "status": "deferred",
+                "summary": f"approval {approval_id} {decision}; applied when ticket {tid} finishes its request",
+            }
         if decision == "approved":
-            if self.s.transition(tid, "awaiting_approval", "executing_post") or \
-                    (self.s.plan(tid) or {}).get("phase") == "executing_post":
+            if (
+                self.s.transition(tid, "awaiting_approval", "executing_post")
+                or (self.s.plan(tid) or {}).get("phase") == "executing_post"
+            ):
                 return await self._finish_post(tid, plan)
             row = self.s.ticket(tid)
             out = json.loads(row["outcome_json"] or "{}") if row else {}
@@ -643,10 +812,15 @@ class Desk:
             phase = (self.s.plan(tid) or {}).get("phase")
             if not self.s.transition(tid, "awaiting_approval", "rejected") and phase != "rejected":
                 return {"status": "handled", "summary": f"approval {approval_id} already settled"}
-            steps = [{"id": "note-rejected", "op": "note",
-                      "text": f"Approval {approval_id} was rejected; no money moved. Handing to a person."},
-                     {"id": "reply-rejected", "op": "reply", "text": pol.rejected_reply(plan.get("action", "refund"))},
-                     {"id": "status-rejected", "op": "set_status", "status": "with_person"}]
+            steps = [
+                {
+                    "id": "note-rejected",
+                    "op": "note",
+                    "text": f"Approval {approval_id} was rejected; no money moved. Handing to a person.",
+                },
+                {"id": "reply-rejected", "op": "reply", "text": pol.rejected_reply(plan.get("action", "refund"))},
+                {"id": "status-rejected", "op": "set_status", "status": "with_person"},
+            ]
             await self._run_steps(tid, plan, steps)
             out = {"status": "handled", "summary": f"R10: approval rejected; no refund; ticket {tid} with_person"}
             self.s.finish_ticket(tid, "done", out, None, None)
@@ -663,9 +837,11 @@ class Desk:
             async with self._lock(p["ticket_id"]):
                 await self._finish_post(p["ticket_id"], p["plan"])
                 resumed += 1
-        return {"status": "handled",
-                "summary": f"{kind}: retried {n} deferred job(s), resumed {resumed} approved plan(s), "
-                           f"{waiting} awaiting approval"}
+        return {
+            "status": "handled",
+            "summary": f"{kind}: retried {n} deferred job(s), resumed {resumed} approved plan(s), "
+            f"{waiting} awaiting approval",
+        }
 
     # ------------------------------------------------------------------ ticket updates --------
     async def on_ticket_update(self, d: dict, payload: dict) -> dict:
@@ -684,8 +860,10 @@ class Desk:
                 latest_key = f"{tid}#reopen{n}"
             latest = self.s.plan(latest_key) or {}
             latest_row = self.s.ticket(latest_key) or {}
-            waiting = (latest.get("plan", {}).get("action") in ("ask_identification", "which_item")
-                       and latest_row.get("state") == "done")
+            waiting = (
+                latest.get("plan", {}).get("action") in ("ask_identification", "which_item")
+                and latest_row.get("state") == "done"
+            )
             if waiting:
                 reopen = f"{tid}#reopen{n + 1}"
                 claimed, _ = self.s.claim_ticket(reopen, self.version)
@@ -717,15 +895,35 @@ class Desk:
         if early:
             plan = finish(self._plan_person(tid, None, rs["id"], early, ex, []))
         elif ex.unclear:
-            plan = finish(self._plan_simple(tid, None, rs["id"], "hand_to_person", [], "with_person", reply=None,
-                                            note=f"Handed to a person: {ex.unclear}.", extra_notes=[]))
+            plan = finish(
+                self._plan_simple(
+                    tid,
+                    None,
+                    rs["id"],
+                    "hand_to_person",
+                    [],
+                    "with_person",
+                    reply=None,
+                    note=f"Handed to a person: {ex.unclear}.",
+                    extra_notes=[],
+                )
+            )
         else:
             order, why = await self._identify(ticket, ex)
             if order is None:
-                plan = finish(self._plan_simple(tid, None, rs["id"], "ask_identification", ["R9"],
-                                                "waiting_on_customer", reply=None,
-                                                note=f"Follow-up still lacks identification ({why}).",
-                                                extra_notes=[]))
+                plan = finish(
+                    self._plan_simple(
+                        tid,
+                        None,
+                        rs["id"],
+                        "ask_identification",
+                        ["R9"],
+                        "waiting_on_customer",
+                        reply=None,
+                        note=f"Follow-up still lacks identification ({why}).",
+                        extra_notes=[],
+                    )
+                )
             else:
                 returns = None
                 who = _returning_customer(order, ticket)
@@ -738,16 +936,20 @@ class Desk:
                 reasons = pol.hand_to_person_reasons(ex, order, returns, params)
                 items = match_items(order, ticket.text)
                 if reasons or not items:
-                    plan = finish(self._plan_person(tid, order.id, rs["id"], reasons or ["could not tell which item"],
-                                                    ex, []))
+                    plan = finish(
+                        self._plan_person(tid, order.id, rs["id"], reasons or ["could not tell which item"], ex, [])
+                    )
                 else:
                     day = pol.parse_day(anchor) or pol.parse_day(d.get("virtual_now"))
                     dec = pol.decide(order, items, ex, params, day)
                     if dec.action == "replacement":
-                        ok = await self._once(plan_key, "replacement",
-                                              lambda: self.w.replacement(order.id, items[0].line.id,
-                                                                         key(tid, order.id, items[0].line.id,
-                                                                             "replacement")))
+                        ok = await self._once(
+                            plan_key,
+                            "replacement",
+                            lambda: self.w.replacement(
+                                order.id, items[0].line.id, key(tid, order.id, items[0].line.id, "replacement")
+                            ),
+                        )
                         if not ok:
                             dec = pol.decide(order, items, ex, params, day, replacement_unavailable=True)
                     plan = finish(self._plan_from_decision(tid, order, items, dec, rs["id"], params, [], ticket))
@@ -783,8 +985,7 @@ def _retryable(e: BaseException) -> bool:
     return isinstance(e, httpx.TransportError | asyncio.TimeoutError)
 
 
-KEEP_RE = re.compile(r"\b(keep|keeping|kept|hold(ing)? on to|holding onto|not (returning|sending( back)?))\b",
-                     re.I)
+KEEP_RE = re.compile(r"\b(keep|keeping|kept|hold(ing)? on to|holding onto|not (returning|sending( back)?))\b", re.I)
 RETURN_RE = re.compile(r"\b(return\w*|send(ing)? (back|it|them)|sending|refund\w*|exchang\w*)\b", re.I)
 
 
@@ -795,7 +996,7 @@ def _kept_words(text: str) -> set[str]:
     out: set[str] = set()
     for clause in re.split(r"[.;!?,]|\bbut\b", text, flags=re.I):
         for m in KEEP_RE.finditer(clause):
-            rest = clause[m.end():]
+            rest = clause[m.end() :]
             stop = RETURN_RE.search(rest)
             out |= _words(rest[: stop.start()] if stop else rest)
     return out

@@ -42,8 +42,9 @@ def test_local_issue_commit_push_with_trailers(local):
     issue2 = repo.open_issue("Implement R1-R4", "rules", [])
     assert issue2.ref == "issues/0002"
     (repo.ws / "README.md").write_text("hello\n")
-    sha = repo.commit("feat: scaffold", issue_ref=issue.ref, harness_run_id="hr_1", stage_run_id="sr_1",
-                      trailers={"Order": "o-1"})
+    sha = repo.commit(
+        "feat: scaffold", issue_ref=issue.ref, harness_run_id="hr_1", stage_run_id="sr_1", trailers={"Order": "o-1"}
+    )
     assert sha and len(sha) == 40
     assert repo.push() == sha
     bare = backend.remotes_dir / "rehearsal-acme-desk-1.git"
@@ -69,8 +70,9 @@ def test_commit_refuses_missing_trailers_and_friday_guard(local):
         repo.commit("x", issue_ref=" ", harness_run_id="hr", stage_run_id="sr")
     future = datetime.now(UTC) + timedelta(days=1)
     with pytest.raises(CommitRefused, match="Friday guard"):
-        repo.commit("x", issue_ref="#1", harness_run_id="hr", stage_run_id="sr",
-                    order_received_at=future, friday_cutoff=future)
+        repo.commit(
+            "x", issue_ref="#1", harness_run_id="hr", stage_run_id="sr", order_received_at=future, friday_cutoff=future
+        )
     assert repo.head() is None
 
 
@@ -96,8 +98,10 @@ def test_plain_remote_single_repo_uses_product_branch(tmp_path):
     repo.commit("c", issue_ref=repo.open_issue("t", "b").ref, harness_run_id="hr", stage_run_id="sr")
     repo.push()
     assert "products/p4" in git(["branch", "--list"], bare).stdout
-    assert PlainRemoteBackend("https://u:tok@git.example/base").ensure_remote("p", "") == \
-        "https://***@git.example/base/p.git"
+    assert (
+        PlainRemoteBackend("https://u:tok@git.example/base").ensure_remote("p", "")
+        == "https://***@git.example/base/p.git"
+    )
 
 
 class FakeApp:

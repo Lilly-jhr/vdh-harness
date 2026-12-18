@@ -57,8 +57,16 @@ async def _wait(cond, timeout: float = 3.0) -> None:
 
 
 async def _running(relay: FakeRelay, dispatcher: StubDispatcher, tmp_path, key: str | None = None):
-    c = RelayClient(URL, key or relay.key, dispatcher, concurrency=2, log_dir=tmp_path, wait_s=0.1,
-                    backoff=(0.01, 0.05), transport=httpx.ASGITransport(app=create_app(relay)))
+    c = RelayClient(
+        URL,
+        key or relay.key,
+        dispatcher,
+        concurrency=2,
+        log_dir=tmp_path,
+        wait_s=0.1,
+        backoff=(0.01, 0.05),
+        transport=httpx.ASGITransport(app=create_app(relay)),
+    )
     return c, asyncio.create_task(c.run())
 
 
@@ -100,8 +108,11 @@ async def test_health_and_probe(relay, dispatcher, tmp_path):
 
 
 async def test_webhook_goes_to_dispatcher(relay, dispatcher, tmp_path):
-    env = {"type": "approval.decided", "timestamp": "2026-12-14T13:00:00Z",
-           "data": {"approval_id": "A1", "decision": "approved"}}
+    env = {
+        "type": "approval.decided",
+        "timestamp": "2026-12-14T13:00:00Z",
+        "data": {"approval_id": "A1", "decision": "approved"},
+    }
     mid = relay.push({"kind": "webhook", "run_id": "run_1", "webhook_id": "wh_1", "body": json.dumps(env)})
     c, t = await _running(relay, dispatcher, tmp_path)
     await _wait(lambda: relay.replies_for(mid))
@@ -146,8 +157,15 @@ async def test_dispatcher_errors_become_error_replies(relay, dispatcher, tmp_pat
 
 
 async def test_expired_deadline_replies_deadline(relay, dispatcher, tmp_path):
-    mid = relay.push({"kind": "call", "tool": "deliver", "arguments": {},
-                      "sent_wall_ms": int(time.time() * 1000) - 70_000, "deadline_ms": 60_000})
+    mid = relay.push(
+        {
+            "kind": "call",
+            "tool": "deliver",
+            "arguments": {},
+            "sent_wall_ms": int(time.time() * 1000) - 70_000,
+            "deadline_ms": 60_000,
+        }
+    )
     c, t = await _running(relay, dispatcher, tmp_path)
     await _wait(lambda: relay.replies_for(mid))
     await _stop(c, t)
@@ -164,9 +182,16 @@ async def test_bad_key_backs_off_and_keeps_running(relay, dispatcher, tmp_path):
 
 
 async def test_items_logged_with_secrets_redacted(relay, dispatcher, tmp_path):
-    mid = relay.push({"kind": "call", "tool": "submit_order",
-                      "arguments": {"order_id": "o1", "world": {"factory_token": "eyJsecret", "app_token": "eyJapp",
-                                                                "webhook_secret": "whsec_x"}}})
+    mid = relay.push(
+        {
+            "kind": "call",
+            "tool": "submit_order",
+            "arguments": {
+                "order_id": "o1",
+                "world": {"factory_token": "eyJsecret", "app_token": "eyJapp", "webhook_secret": "whsec_x"},
+            },
+        }
+    )
     c, t = await _running(relay, dispatcher, tmp_path)
     await _wait(lambda: relay.replies_for(mid))
     await _stop(c, t)
@@ -177,8 +202,9 @@ async def test_items_logged_with_secrets_redacted(relay, dispatcher, tmp_path):
 
 
 async def test_send_webhook(relay, dispatcher, tmp_path):
-    c = RelayClient(URL, relay.key, dispatcher, log_dir=tmp_path, wait_s=0.1,
-                    transport=httpx.ASGITransport(app=create_app(relay)))
+    c = RelayClient(
+        URL, relay.key, dispatcher, log_dir=tmp_path, wait_s=0.1, transport=httpx.ASGITransport(app=create_app(relay))
+    )
     res = await c.send_webhook("run_1", "wh_9", "progress", {"stage": "build"})
     await c.stop()
     assert res == {"received": True, "duplicate": False}

@@ -51,17 +51,26 @@ class StageAdapter:
             if r.get("transcript_path"):
                 self.sr.artifacts.append(str(r["transcript_path"]))
 
-    def add_call(self, usage: dict[str, Any], *, provider: str = "dashscope", base_url_kind: str = "openai_compat"
-                 ) -> None:
+    def add_call(
+        self, usage: dict[str, Any], *, provider: str = "dashscope", base_url_kind: str = "openai_compat"
+    ) -> None:
         """A direct (non-agent) model call, e.g. the change classifier."""
         from harness.routing.providers import CallResult
 
-        self.sr.record(CallResult(provider=provider, model=str(usage.get("model") or "?"), base_url_kind=base_url_kind,
-                                  started_at=datetime.now(UTC), latency_ms=int(usage.get("latency_ms") or 0),
-                                  ok=bool(usage.get("ok")), tokens_in=usage.get("tokens_in"),
-                                  tokens_out=usage.get("tokens_out"),
-                                  reported_cost_usd=Decimal(str(usage["cost_usd"])) if usage.get("cost_usd") else None,
-                                  error=usage.get("error")))
+        self.sr.record(
+            CallResult(
+                provider=provider,
+                model=str(usage.get("model") or "?"),
+                base_url_kind=base_url_kind,
+                started_at=datetime.now(UTC),
+                latency_ms=int(usage.get("latency_ms") or 0),
+                ok=bool(usage.get("ok")),
+                tokens_in=usage.get("tokens_in"),
+                tokens_out=usage.get("tokens_out"),
+                reported_cost_usd=Decimal(str(usage["cost_usd"])) if usage.get("cost_usd") else None,
+                error=usage.get("error"),
+            )
+        )
 
 
 class RepoAdapter:
@@ -81,15 +90,27 @@ class RepoAdapter:
         return (await asyncio.to_thread(self.repo.open_issue, title, body, labels)).ref
 
     async def commit(self, message: str, *, issue_ref: str, stage_run_id: str) -> str | None:
-        return await asyncio.to_thread(self.repo.commit, message, issue_ref=issue_ref,
-                                       harness_run_id=self.harness_run_id, stage_run_id=stage_run_id)
+        return await asyncio.to_thread(
+            self.repo.commit,
+            message,
+            issue_ref=issue_ref,
+            harness_run_id=self.harness_run_id,
+            stage_run_id=stage_run_id,
+        )
 
     async def push(self) -> None:
         await asyncio.to_thread(self.repo.push)
 
 
-def make_services(*, harness_run_id: str, rehearsal: bool, routing: dict[str, dict[str, Any]] | None = None,
-                  examine: Any = None, gate: Any = None, ledger: Path | None = None) -> Services:
+def make_services(
+    *,
+    harness_run_id: str,
+    rehearsal: bool,
+    routing: dict[str, dict[str, Any]] | None = None,
+    examine: Any = None,
+    gate: Any = None,
+    ledger: Path | None = None,
+) -> Services:
     from harness.gitops.products import ensure_product_repo
     from harness.ledger.stages import stage_run
     from harness.routing.adapters.claude_code import run_claude
@@ -98,26 +119,51 @@ def make_services(*, harness_run_id: str, rehearsal: bool, routing: dict[str, di
 
     async def claude(ws: Path, prompt: str, *, model: str, max_turns: int, timeout_s: float, purpose: str) -> dict:
         sr = current_stage.get()
-        return await run_claude(ws, prompt, model=model, max_turns=max_turns, timeout_s=timeout_s, purpose=purpose,
-                                stage_ctx=sr.sr if sr else None)
+        return await run_claude(
+            ws,
+            prompt,
+            model=model,
+            max_turns=max_turns,
+            timeout_s=timeout_s,
+            purpose=purpose,
+            stage_ctx=sr.sr if sr else None,
+        )
 
     async def repo_for(pid: str) -> RepoAdapter:
         if pid not in repos:
-            r = await asyncio.to_thread(ensure_product_repo, pid, rehearsal,
-                                        description=f"Product {pid}, built by the VDH harness")
+            r = await asyncio.to_thread(
+                ensure_product_repo, pid, rehearsal, description=f"Product {pid}, built by the VDH harness"
+            )
             repos[pid] = RepoAdapter(r, harness_run_id)
         return repos[pid]
 
     @contextlib.asynccontextmanager
-    async def stage(name: str, *, order_id: str, sim_run_id: str, product_id: str, product_version: str,
-                    model: str | None, attempt: int = 1):
+    async def stage(
+        name: str,
+        *,
+        order_id: str,
+        sim_run_id: str,
+        product_id: str,
+        product_version: str,
+        model: str | None,
+        attempt: int = 1,
+    ):
         route = (routing or {}).get(name) or {}
-        async with stage_run(name, harness_run_id=harness_run_id, order_id=order_id, sim_run_id=sim_run_id,
-                             order_kind="change" if ".change" in name or name.startswith("change") else "new_product",
-                             product_id=product_id, product_version=product_version, attempt=attempt,
-                             routing_version=1, harness=route.get("harness") or ("claude_code" if model else "none"),
-                             provider=route.get("provider") or ("claude_code_cli" if model else None), model=model,
-                             ledger=ledger) as sr:
+        async with stage_run(
+            name,
+            harness_run_id=harness_run_id,
+            order_id=order_id,
+            sim_run_id=sim_run_id,
+            order_kind="change" if ".change" in name or name.startswith("change") else "new_product",
+            product_id=product_id,
+            product_version=product_version,
+            attempt=attempt,
+            routing_version=1,
+            harness=route.get("harness") or ("claude_code" if model else "none"),
+            provider=route.get("provider") or ("claude_code_cli" if model else None),
+            model=model,
+            ledger=ledger,
+        ) as sr:
             ad = StageAdapter(sr)
             token = current_stage.set(ad)
             try:
@@ -131,8 +177,15 @@ def make_services(*, harness_run_id: str, rehearsal: bool, routing: dict[str, di
     async def no_gate(**_: Any) -> dict[str, Any]:
         raise RuntimeError("gate not wired")
 
-    return Services(claude=claude, repo_for=repo_for, stage=stage, examine=examine or no_examiner,
-                    gate=gate or no_gate, routing=routing or {}, harness_run_id=harness_run_id)
+    return Services(
+        claude=claude,
+        repo_for=repo_for,
+        stage=stage,
+        examine=examine or no_examiner,
+        gate=gate or no_gate,
+        routing=routing or {},
+        harness_run_id=harness_run_id,
+    )
 
 
 def _load_mold(mold_or_path: Any) -> Any:
@@ -151,8 +204,9 @@ def _publish(product_id: str, paths: list[Path], base: Path, stage: Any) -> str 
     try:
         from harness.gitops.checks_repo import publish_checks
 
-        res = publish_checks(product_id, paths, base=base, subdir="checks",
-                             message=f"examiner: {len(paths)} checks for {product_id}")
+        res = publish_checks(
+            product_id, paths, base=base, subdir="checks", message=f"examiner: {len(paths)} checks for {product_id}"
+        )
         return res.commit_sha
     except Exception as e:
         if stage is not None:
@@ -208,9 +262,17 @@ def make_examiner(*, model: Any = None, max_calls: int | None = 16):
     from harness.examiner import examiner as ex
     from harness.examiner.world_double import catalogue_from
 
-    async def examine(*, mold_path: Path, product_id: str, out_dir: Path, conversation: Any = None,
-                      tools: Any = None, samples: Any = None, stage: Any = None, change: bool = False
-                      ) -> dict[str, Any]:
+    async def examine(
+        *,
+        mold_path: Path,
+        product_id: str,
+        out_dir: Path,
+        conversation: Any = None,
+        tools: Any = None,
+        samples: Any = None,
+        stage: Any = None,
+        change: bool = False,
+    ) -> dict[str, Any]:
         mold = _load_mold(mold_path)
         catalogue = catalogue_from(mold)
         m = model or ex.OpenAICompatModel.from_env()
@@ -218,8 +280,16 @@ def make_examiner(*, model: Any = None, max_calls: int | None = 16):
         only = None
         if change:  # re-examine only the rules of the newest rule set; earlier checks stay
             only = sorted({r.id for r in mold.rule_sets[-1].rules if r.status == "active"}) or None
-        rep = await asyncio.to_thread(ex.examine, mold, catalogue, m, conversations=conv[:60000],
-                                      rules_per_call=2, max_calls=max_calls, only_rules=only)
+        rep = await asyncio.to_thread(
+            ex.examine,
+            mold,
+            catalogue,
+            m,
+            conversations=conv[:60000],
+            rules_per_call=2,
+            max_calls=max_calls,
+            only_rules=only,
+        )
         for call in rep.calls:
             if stage is not None:
                 stage.add_call({**call, "ok": True})
@@ -232,13 +302,23 @@ def make_examiner(*, model: Any = None, max_calls: int | None = 16):
             base += [c for c in load_checks(Path(out_dir) / "checks") if c.check_id not in have]
         schemas = {d.kind: d.payload_schema for d in mold.deliveries if d.payload_schema}
         checks = base + ex.cross_cutting_checks(base, catalogue, payload_schemas=schemas)
-        paths = await asyncio.to_thread(ex.save_checks, product_id, checks, workdir=Path(out_dir).parent.parent,
-                                        tools=catalogue, rules=ex.rules_from_mold(mold))
+        paths = await asyncio.to_thread(
+            ex.save_checks,
+            product_id,
+            checks,
+            workdir=Path(out_dir).parent.parent,
+            tools=catalogue,
+            rules=ex.rules_from_mold(mold),
+        )
         commit = await asyncio.to_thread(_publish, product_id, paths, Path(out_dir), stage)
         if stage is not None and rep.errors:
             stage.note("examiner: " + "; ".join(rep.errors)[:600])
-        return {"checks": [c.check_id for c in checks], "errors": rep.errors, "checks_commit": commit,
-                "model": getattr(m, "name", None)}
+        return {
+            "checks": [c.check_id for c in checks],
+            "errors": rep.errors,
+            "checks_commit": commit,
+            "model": getattr(m, "name", None),
+        }
 
     return examine
 
@@ -250,25 +330,46 @@ def make_gate(*, model: Any = None):
     from harness.examiner.runner import load_checks
     from harness.examiner.world_double import catalogue_from
 
-    async def gate(*, release_dir: Path, checks_dir: Path, mold: Any, stage: Any = None, version: str = "candidate",
-                   final: bool = False, **_: Any) -> dict[str, Any]:
+    async def gate(
+        *,
+        release_dir: Path,
+        checks_dir: Path,
+        mold: Any,
+        stage: Any = None,
+        version: str = "candidate",
+        final: bool = False,
+        **_: Any,
+    ) -> dict[str, Any]:
         mold = _load_mold(mold)
         checks = load_checks(Path(checks_dir) / "checks")
         if not checks:
-            return {"passed": False, "feedback": ["no hidden checks were written"], "passed_checks": 0,
-                    "total_checks": 0, "mutation_score": None}
+            return {
+                "passed": False,
+                "feedback": ["no hidden checks were written"],
+                "passed_checks": 0,
+                "total_checks": 0,
+                "mutation_score": None,
+            }
         try:
             m = model or ex.OpenAICompatModel.from_env()
         except RuntimeError:
             m = None
-        cfg = GateConfig(release_dir=Path(release_dir), checks=checks, catalogue=catalogue_from(mold),
-                         rules=ex.rules_from_mold(mold), product_id=mold.product.product_id, version=version,
-                         mold_version=mold.product.version,
-                         checks_dir=Path(checks_dir), workdir=Path(checks_dir).parent.parent,
-                         stage_run_id=getattr(stage, "id", None),
-                         min_mutation_score=float(os.environ.get("VDH_MIN_MUTATION", "0.80")),
-                         mutation_time_s=float(os.environ.get("VDH_MUTATION_TIME_S", "300")),
-                         final_attempt=final, examiner_model=m)
+        cfg = GateConfig(
+            release_dir=Path(release_dir),
+            checks=checks,
+            catalogue=catalogue_from(mold),
+            rules=ex.rules_from_mold(mold),
+            product_id=mold.product.product_id,
+            version=version,
+            mold_version=mold.product.version,
+            checks_dir=Path(checks_dir),
+            workdir=Path(checks_dir).parent.parent,
+            stage_run_id=getattr(stage, "id", None),
+            min_mutation_score=float(os.environ.get("VDH_MIN_MUTATION", "0.80")),
+            mutation_time_s=float(os.environ.get("VDH_MUTATION_TIME_S", "300")),
+            final_attempt=final,
+            examiner_model=m,
+        )
         out = await run_gate(cfg)
         rec = out.record
         passed_checks = sum(1 for r in rec.results if r.passed_all)
@@ -281,15 +382,27 @@ def make_gate(*, model: Any = None):
         ok_ids = {r.check_id for r in rec.results if r.passed_all}
         # money freezes only on evidence the app can pay twice or lose work: a failing exactly-once /
         # outage check derived from a base check the app passes
-        unsafe = [r.check_id for r in rec.results if not r.passed_all and r.check_id in by_id
-                  and by_id[r.check_id].origin == "template" and by_id[r.check_id].derived_from in ok_ids]
-        return {"passed": rec.verdict in ("release", "release_degraded"), "clean": rec.verdict == "release",
-                "verdict": rec.verdict, "unsafe": unsafe,
-                "feedback": list(rec.feedback_to_builder), "passed_checks": passed_checks,
-                "total_checks": len(rec.results),
-                "mutation_score": float(rec.mutation_score) if rec.mutation_score is not None else None,
-                "money_passed": all(r.passed_all for r in money) if money else None,
-                "uncovered_rules": list(rec.uncovered_rules), "record_path": str(out.record_path)}
+        unsafe = [
+            r.check_id
+            for r in rec.results
+            if not r.passed_all
+            and r.check_id in by_id
+            and by_id[r.check_id].origin == "template"
+            and by_id[r.check_id].derived_from in ok_ids
+        ]
+        return {
+            "passed": rec.verdict in ("release", "release_degraded"),
+            "clean": rec.verdict == "release",
+            "verdict": rec.verdict,
+            "unsafe": unsafe,
+            "feedback": list(rec.feedback_to_builder),
+            "passed_checks": passed_checks,
+            "total_checks": len(rec.results),
+            "mutation_score": float(rec.mutation_score) if rec.mutation_score is not None else None,
+            "money_passed": all(r.passed_all for r in money) if money else None,
+            "uncovered_rules": list(rec.uncovered_rules),
+            "record_path": str(out.record_path),
+        }
 
     return gate
 
@@ -301,8 +414,18 @@ def default_routing() -> dict[str, dict[str, Any]]:
     try:
         cfg = load_routing()
         prof = cfg.profiles[os.environ.get("VDH_PROFILE", "local")]
-        return {k: {"model": v.model, "max_turns": (v.extra or {}).get("max_turns"), "harness": v.harness,
-                    "provider": v.provider} for k, v in prof.items()}
+        return {
+            k: {
+                "model": v.model,
+                "max_turns": (v.extra or {}).get("max_turns"),
+                "harness": v.harness,
+                "provider": v.provider,
+            }
+            for k, v in prof.items()
+        }
     except Exception:
-        return {"mold": {"model": "opus", "max_turns": 60}, "implement": {"model": "sonnet", "max_turns": 40},
-                "implement.change": {"model": "sonnet", "max_turns": 20}}
+        return {
+            "mold": {"model": "opus", "max_turns": 60},
+            "implement": {"model": "sonnet", "max_turns": 40},
+            "implement.change": {"model": "sonnet", "max_turns": 20},
+        }

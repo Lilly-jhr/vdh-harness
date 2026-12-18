@@ -24,10 +24,14 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 COST_BASIS_LEGEND = [
     ("gateway_reported", "the provider or gateway returned the charged cost in its response"),
-    ("price_table", "tokens × `config/prices.yaml` (each row cites its source URL and date; `price_ref` names "
-                    "the file sha)"),
-    ("subscription_notional", "Claude Code CLI `total_cost_usd` under a subscription login: the API-list "
-                              "equivalent, not cash spent"),
+    (
+        "price_table",
+        "tokens × `config/prices.yaml` (each row cites its source URL and date; `price_ref` names the file sha)",
+    ),
+    (
+        "subscription_notional",
+        "Claude Code CLI `total_cost_usd` under a subscription login: the API-list equivalent, not cash spent",
+    ),
     ("free_tier", "free-tier endpoint: cost 0 by construction, tokens are real"),
     ("mixed", "stage rows only: calls with different paid bases; see `ledger/model_calls.jsonl`"),
     ("none", "no model involved"),
@@ -90,35 +94,51 @@ def release_rows(*, ledger_root: Path, db_path: Path | None) -> list[dict[str, A
         key = (s.get("product_id") or "", s.get("product_version") or "")
         repo = next((a[5:] for a in s.get("artifacts", []) if a.startswith("repo:")), None)
         g = gates.get(key)
-        rows.append({
-            "product_id": key[0], "version": key[1], "commit_sha": s.get("commit_sha"), "repo": repo,
-            "released_at": s.get("ended_at"), "sim_run_id": s.get("sim_run_id"),
-            "gate": g["verdict"] if g else None, "source": f"ledger stage_run {s['stage_run_id']}",
-            "order_id": s.get("order_id"),
-        })
+        rows.append(
+            {
+                "product_id": key[0],
+                "version": key[1],
+                "commit_sha": s.get("commit_sha"),
+                "repo": repo,
+                "released_at": s.get("ended_at"),
+                "sim_run_id": s.get("sim_run_id"),
+                "gate": g["verdict"] if g else None,
+                "source": f"ledger stage_run {s['stage_run_id']}",
+                "order_id": s.get("order_id"),
+            }
+        )
         seen.add(key)
     if db_path and Path(db_path).is_file():
         db = open_ro(db_path)
         try:
             orders = {}
-            for o in db.execute("SELECT order_id, run_id, kind, product_id, release_json FROM orders "
-                                "WHERE release_json IS NOT NULL"):
+            for o in db.execute(
+                "SELECT order_id, run_id, kind, product_id, release_json FROM orders WHERE release_json IS NOT NULL"
+            ):
                 rel = json.loads(o["release_json"])
                 orders[(rel.get("product_id") or o["product_id"], rel.get("version"))] = (dict(o), rel)
-            for v in db.execute("SELECT v.*, p.sim_run_id AS p_run FROM versions v "
-                                "LEFT JOIN products p USING(product_id) ORDER BY v.started_at"):
+            for v in db.execute(
+                "SELECT v.*, p.sim_run_id AS p_run FROM versions v "
+                "LEFT JOIN products p USING(product_id) ORDER BY v.started_at"
+            ):
                 key = (v["product_id"], v["version"])
                 if key in seen or v["started_at"] is None:
                     continue
                 o, rel = orders.get(key, ({}, {}))
                 commit = v["commit_sha"] or rel.get("commit_sha")
-                rows.append({
-                    "product_id": key[0], "version": key[1], "commit_sha": commit,
-                    "repo": None if v["commit_sha"] else ("harness" if commit else None),
-                    "released_at": v["started_at"], "sim_run_id": o.get("run_id") or v["p_run"],
-                    "gate": None, "source": "harness.db versions (no deploy stage row)",
-                    "order_id": o.get("order_id"),
-                })
+                rows.append(
+                    {
+                        "product_id": key[0],
+                        "version": key[1],
+                        "commit_sha": commit,
+                        "repo": None if v["commit_sha"] else ("harness" if commit else None),
+                        "released_at": v["started_at"],
+                        "sim_run_id": o.get("run_id") or v["p_run"],
+                        "gate": None,
+                        "source": "harness.db versions (no deploy stage row)",
+                        "order_id": o.get("order_id"),
+                    }
+                )
                 seen.add(key)
         finally:
             db.close()
@@ -208,8 +228,10 @@ def results_md(
     if not stages:
         L += ["No stage runs in the ledger yet.", ""]
     else:
-        L += ["| product | stage | runs | ok | time (s) | cost | cost basis | tokens in / out / cache r / cache w |",
-              "|---|---|---|---|---|---|---|---|"]
+        L += [
+            "| product | stage | runs | ok | time (s) | cost | cost basis | tokens in / out / cache r / cache w |",
+            "|---|---|---|---|---|---|---|---|",
+        ]
         groups: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
         for s in stages:
             groups[(s.get("product_id") or "-", s["stage"])].append(s)
@@ -228,8 +250,10 @@ def results_md(
     if not by_order:
         L += ["No stage runs linked to an order yet.", ""]
     else:
-        L += ["| order | kind | product | version(s) | stage runs | wall time (s) | stage time (s) | cost |",
-              "|---|---|---|---|---|---|---|---|"]
+        L += [
+            "| order | kind | product | version(s) | stage runs | wall time (s) | stage time (s) | cost |",
+            "|---|---|---|---|---|---|---|---|",
+        ]
         for oid, rs in sorted(by_order.items(), key=lambda kv: min(r["started_at"] for r in kv[1])):
             c = _Costs()
             for r in rs:
@@ -239,8 +263,10 @@ def results_md(
             kinds = sorted({r.get("order_kind") or "-" for r in rs})
             vers = sorted({r.get("product_version") or "-" for r in rs})
             pids = sorted({r.get("product_id") or "-" for r in rs})
-            L.append(f"| {_anchor('order.' + oid)} `{oid}` | {', '.join(kinds)} | {', '.join(pids)} | "
-                     f"{', '.join(vers)} | {len(rs)} | {wall:.1f} | {busy:.1f} | {c} |")
+            L.append(
+                f"| {_anchor('order.' + oid)} `{oid}` | {', '.join(kinds)} | {', '.join(pids)} | "
+                f"{', '.join(vers)} | {len(rs)} | {wall:.1f} | {busy:.1f} | {c} |"
+            )
         L.append("")
 
     # 3. per delivery
@@ -253,14 +279,20 @@ def results_md(
         for c in calls:
             if c.get("scope") == "runtime" and c.get("delivery_request_id"):
                 rt_by_req[c["delivery_request_id"]].append(c)
-        L += ["| Sim Hours run | product(s) | deliveries | runtime model calls | runtime cost | cost per delivery "
-              "| latency p50 / p95 / max (ms) |",
-              "|---|---|---|---|---|---|---|"]
+        L += [
+            "| Sim Hours run | product(s) | deliveries | runtime model calls | runtime cost | cost per delivery "
+            "| latency p50 / p95 / max (ms) |",
+            "|---|---|---|---|---|---|---|",
+        ]
         for f in files:
             rows = [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
             run = f.stem
-            cs = [c for r in rows for key in sorted({r["request_id"], r.get("sim_request_id") or r["request_id"]})
-                  for c in rt_by_req.get(key, [])]
+            cs = [
+                c
+                for r in rows
+                for key in sorted({r["request_id"], r.get("sim_request_id") or r["request_id"]})
+                for c in rt_by_req.get(key, [])
+            ]
             cost = _Costs()
             for c in cs:
                 cost.add(c.get("cost_usd"), c.get("cost_basis"))
@@ -273,8 +305,10 @@ def results_md(
                 per, total = _usd(cost.known / n if n else None), str(cost)
             lat = [r["latency_ms"] for r in rows if r.get("latency_ms") is not None]
             pids = sorted({r["product_id"] for r in rows})
-            L.append(f"| {_anchor('delivery.' + run)} `{run}` | {', '.join(pids)} | {n} | {len(cs)} | {total} | "
-                     f"{per} | {_pct(lat, 0.5)} / {_pct(lat, 0.95)} / {max(lat) if lat else '-'} |")
+            L.append(
+                f"| {_anchor('delivery.' + run)} `{run}` | {', '.join(pids)} | {n} | {len(cs)} | {total} | "
+                f"{per} | {_pct(lat, 0.5)} / {_pct(lat, 0.95)} / {max(lat) if lat else '-'} |"
+            )
         L.append("")
 
     # 4. routing changes
@@ -282,15 +316,24 @@ def results_md(
     if not changes:
         L += ["No routing changes recorded (`ledger/routing_changes.jsonl` is empty).", ""]
     else:
-        L += ["| change | at | route | before → after | trigger | reason | measured effect | evidence (stage runs) |",
-              "|---|---|---|---|---|---|---|---|"]
+        L += [
+            "| change | at | route | before → after | trigger | reason | measured effect | evidence (stage runs) |",
+            "|---|---|---|---|---|---|---|---|",
+        ]
         for c in sorted(changes, key=lambda c: c["at"]):
-            ev = sorted({sid for m in (c.get("evidence_before") or []) + (c.get("evidence_after") or [])
-                         for sid in m.get("stage_run_ids", [])})
+            ev = sorted(
+                {
+                    sid
+                    for m in (c.get("evidence_before") or []) + (c.get("evidence_after") or [])
+                    for sid in m.get("stage_run_ids", [])
+                }
+            )
             before, after = _route_str(c.get("before") or {}), _route_str(c.get("after") or {})
-            L.append(f"| {_anchor('routing.' + c['change_id'])} `{c['change_id']}` | {c['at']} | {c['route']} | "
-                     f"{_cell(before)} → {_cell(after)} | {c['trigger']} | {_cell(c['reason'])} | "
-                     f"{_cell(c.get('measured_effect') or 'pending')} | {', '.join(f'`{e}`' for e in ev) or '-'} |")
+            L.append(
+                f"| {_anchor('routing.' + c['change_id'])} `{c['change_id']}` | {c['at']} | {c['route']} | "
+                f"{_cell(before)} → {_cell(after)} | {c['trigger']} | {_cell(c['reason'])} | "
+                f"{_cell(c.get('measured_effect') or 'pending')} | {', '.join(f'`{e}`' for e in ev) or '-'} |"
+            )
         L.append("")
 
     # 5. legend
@@ -316,8 +359,10 @@ def _stage_line(pid: str, stage: str, rs: list[dict[str, Any]]) -> str:
     ok = sum(1 for r in rs if r.get("outcome") == "ok")
     secs = sum(r.get("duration_ms") or 0 for r in rs) / 1000
     toks = " / ".join(str(t) for t in tok) + (" (some unknown)" if tok_unknown else "")
-    return (f"| {_anchor(f'stage.{pid}.{stage}')} {pid} | {stage} | {len(rs)} | {ok} | {secs:.1f} | {c} | "
-            f"{c.basis()} | {toks} |")
+    return (
+        f"| {_anchor(f'stage.{pid}.{stage}')} {pid} | {stage} | {len(rs)} | {ok} | {secs:.1f} | {c} | "
+        f"{c.basis()} | {toks} |"
+    )
 
 
 def _route_str(r: dict[str, Any]) -> str:

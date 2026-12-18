@@ -47,8 +47,17 @@ HARNESS_VERSION = "0.1.0"
 
 def _version() -> str:
     try:
-        return subprocess.run(["git", "describe", "--always", "--dirty", "--tags"], cwd=REPO_ROOT,
-                              capture_output=True, text=True, check=True, timeout=5).stdout.strip() or "0.1.0"
+        return (
+            subprocess.run(
+                ["git", "describe", "--always", "--dirty", "--tags"],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=5,
+            ).stdout.strip()
+            or "0.1.0"
+        )
     except (OSError, subprocess.SubprocessError):
         return "0.1.0"
 
@@ -89,9 +98,15 @@ def _build_services() -> tuple[str, Any]:
     from harness.stages.services import default_routing, make_examiner, make_gate, make_services
 
     run_id = os.environ.get("VDH_HARNESS_RUN_ID") or (
-        "hr-" + datetime.now(UTC).strftime("%Y%m%dT%H%M%S") + "-" + secrets.token_hex(3))
-    svc = make_services(harness_run_id=run_id, rehearsal=os.environ.get("VDH_REHEARSAL", "0") == "1",
-                        routing=default_routing(), examine=make_examiner(), gate=make_gate())
+        "hr-" + datetime.now(UTC).strftime("%Y%m%dT%H%M%S") + "-" + secrets.token_hex(3)
+    )
+    svc = make_services(
+        harness_run_id=run_id,
+        rehearsal=os.environ.get("VDH_REHEARSAL", "0") == "1",
+        routing=default_routing(),
+        examine=make_examiner(),
+        gate=make_gate(),
+    )
     log.info("build mode kernel, harness run %s", run_id)
     return "kernel", svc
 
@@ -111,10 +126,20 @@ class Harness:
         self.deliver = DeliverService(self.store, self.router, wd, hold=self.hold)
         webhook_base = settings.public_url if settings.transport() == "https" else None
         build_mode, services = _build_services()
-        self.orders = OrderService(self.store, self.box, self.router, self.supervisor, wd,
-                                   repo_url=settings.harness_repo_url, hold=self.hold, llm_env=_llm_env(settings),
-                                   template=os.environ.get("VDH_TEMPLATE", DEFAULT_TEMPLATE),
-                                   webhook_base=webhook_base, services=services, build_mode=build_mode)
+        self.orders = OrderService(
+            self.store,
+            self.box,
+            self.router,
+            self.supervisor,
+            wd,
+            repo_url=settings.harness_repo_url,
+            hold=self.hold,
+            llm_env=_llm_env(settings),
+            template=os.environ.get("VDH_TEMPLATE", DEFAULT_TEMPLATE),
+            webhook_base=webhook_base,
+            services=services,
+            build_mode=build_mode,
+        )
         self.dispatcher = Dispatcher(settings, self.store, self.orders, self.deliver, describe_payload(settings), wd)
         self.relay = None
         self._bg: list[asyncio.Task[None]] = []
@@ -129,12 +154,15 @@ class Harness:
         if self.settings.simhours_relay_key:
             from harness.frontdoor.relay import RelayClient
 
-            self.relay = RelayClient(self.settings.simhours_relay_url,
-                                     self.settings.simhours_relay_key.get_secret_value(), self.dispatcher,
-                                     log_dir=self.settings.workdir / "logs",
-                                     wait_s=self.settings.simhours_relay_wait_s,
-                                     concurrency=self.settings.simhours_relay_workers,
-                                     idle_gap_s=self.settings.simhours_relay_idle_gap_s)
+            self.relay = RelayClient(
+                self.settings.simhours_relay_url,
+                self.settings.simhours_relay_key.get_secret_value(),
+                self.dispatcher,
+                log_dir=self.settings.workdir / "logs",
+                wait_s=self.settings.simhours_relay_wait_s,
+                concurrency=self.settings.simhours_relay_workers,
+                idle_gap_s=self.settings.simhours_relay_idle_gap_s,
+            )
             self._bg.append(asyncio.create_task(self.relay.run()))
             log.info("relay transport: polling %s", self.settings.simhours_relay_url)
 
@@ -157,14 +185,20 @@ def _llm_env(settings: Settings) -> dict[str, str]:
     Order of preference: explicit VDH_LLM_* env, then Qwen via DashScope (DASHSCOPE_*; the user's choice
     for the finals, 2026-12-17), then the free tier. An order's own model_gateway overrides all of these
     per product (harness.orders.service.gateway_llm_env)."""
-    base, key, model = (os.environ.get("VDH_LLM_BASE_URL"), os.environ.get("VDH_LLM_API_KEY"),
-                        os.environ.get("VDH_LLM_MODEL"))
+    base, key, model = (
+        os.environ.get("VDH_LLM_BASE_URL"),
+        os.environ.get("VDH_LLM_API_KEY"),
+        os.environ.get("VDH_LLM_MODEL"),
+    )
     if base and key and model:
         return {"VDH_LLM_BASE_URL": base, "VDH_LLM_API_KEY": key, "VDH_LLM_MODEL": model, "VDH_LLM_SOURCE": "env"}
     if settings.dashscope_base_url and settings.dashscope_api_key and settings.dashscope_model:
-        return {"VDH_LLM_BASE_URL": settings.dashscope_base_url,
-                "VDH_LLM_API_KEY": settings.dashscope_api_key.get_secret_value(),
-                "VDH_LLM_MODEL": settings.dashscope_model, "VDH_LLM_SOURCE": "dashscope"}
+        return {
+            "VDH_LLM_BASE_URL": settings.dashscope_base_url,
+            "VDH_LLM_API_KEY": settings.dashscope_api_key.get_secret_value(),
+            "VDH_LLM_MODEL": settings.dashscope_model,
+            "VDH_LLM_SOURCE": "dashscope",
+        }
     base = settings.free_tier_base_url
     key = settings.free_tier_api_key.get_secret_value() if settings.free_tier_api_key else None
     model = os.environ.get("FREE_TIER_MODEL")
@@ -175,8 +209,9 @@ def _llm_env(settings: Settings) -> dict[str, str]:
 
 def build_mcp(h: Harness) -> MCPServer:
     d = h.dispatcher
-    mcp = MCPServer("vdh", version=_version(),
-                    instructions="Verified Delivery Harness front door (Sim Hours Factory contract v1).")
+    mcp = MCPServer(
+        "vdh", version=_version(), instructions="Verified Delivery Harness front door (Sim Hours Factory contract v1)."
+    )
 
     @mcp.tool(description="Who this harness is: contract version, harnesses and models it routes to.")
     async def describe() -> dict[str, Any]:
@@ -194,9 +229,17 @@ def build_mcp(h: Harness) -> MCPServer:
         product_id: str | None = None,
         model_gateway: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        args = {"order_id": order_id, "run_id": run_id, "kind": kind, "client_name": client_name,
-                "request_text": request_text, "world": world, "virtual_now": virtual_now,
-                "product_id": product_id, "model_gateway": model_gateway}
+        args = {
+            "order_id": order_id,
+            "run_id": run_id,
+            "kind": kind,
+            "client_name": client_name,
+            "request_text": request_text,
+            "world": world,
+            "virtual_now": virtual_now,
+            "product_id": product_id,
+            "model_gateway": model_gateway,
+        }
         return await d.call_tool("submit_order", {**(_raw_arguments() or {}), **args})
 
     @mcp.tool(description="State of an order: queued|discovering|building|testing|deploying|live|failed.")
@@ -211,8 +254,13 @@ def build_mcp(h: Harness) -> MCPServer:
         virtual_now: str,
         payload: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        args = {"product_id": product_id, "request_id": request_id, "kind": kind,
-                "virtual_now": virtual_now, "payload": payload or {}}
+        args = {
+            "product_id": product_id,
+            "request_id": request_id,
+            "kind": kind,
+            "virtual_now": virtual_now,
+            "payload": payload or {},
+        }
         return await d.call_tool("deliver", {**(_raw_arguments() or {}), **args})
 
     return mcp
@@ -224,8 +272,12 @@ def build_app(settings: Settings):
     # Stateless + JSON: one POST = one JSON-RPC exchange; restarts never break a session.
     # host="0.0.0.0" turns off the SDK's DNS-rebinding guard: a tunnel's Host header varies and the
     # Standard Webhooks signature is the authentication.
-    mcp_app = mcp.streamable_http_app(streamable_http_path="/mcp", stateless_http=True, json_response=True,
-                                      host="0.0.0.0")  # noqa: S104
+    mcp_app = mcp.streamable_http_app(
+        streamable_http_path="/mcp",
+        stateless_http=True,
+        json_response=True,
+        host="0.0.0.0",  # noqa: S104
+    )
 
     async def to_mcp(scope, receive, send):
         if scope["path"].rstrip("/") in ("", "/mcp"):
@@ -235,9 +287,13 @@ def build_app(settings: Settings):
     authed = None
     if settings.transport() == "https" or settings.simhours_signing_secret or settings.simhours_webhook_secret:
         with contextlib.suppress(ValueError):
-            authed = WebhookAuth(to_mcp, key=settings.webhook_key(), replay=ReplayStore(h.store),
-                                 log_path=settings.workdir / "logs" / "auth.jsonl",
-                                 tolerance_s=settings.sig_tolerance_s)
+            authed = WebhookAuth(
+                to_mcp,
+                key=settings.webhook_key(),
+                replay=ReplayStore(h.store),
+                log_path=settings.workdir / "logs" / "auth.jsonl",
+                tolerance_s=settings.sig_tolerance_s,
+            )
 
     async def healthz(_: Request) -> JSONResponse:
         return JSONResponse({"ok": True, "transport": settings.transport()})
@@ -267,8 +323,9 @@ def build_app(settings: Settings):
             finally:
                 await h.stop()
 
-    plain = Starlette(routes=[Route("/healthz", healthz), Route("/hooks/{product_id}", hooks, methods=["POST"])],
-                      lifespan=lifespan)
+    plain = Starlette(
+        routes=[Route("/healthz", healthz), Route("/hooks/{product_id}", hooks, methods=["POST"])], lifespan=lifespan
+    )
 
     async def app(scope, receive, send):
         if scope["type"] == "http" and not (scope["path"] == "/healthz" or scope["path"].startswith("/hooks/")):

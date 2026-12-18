@@ -49,8 +49,14 @@ def _cmd_serve(a: argparse.Namespace) -> int:
         return 2
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per relay poll otherwise
-    uvicorn.run(build_app(s), host=a.host or s.host, port=a.port or s.port, log_level="info",
-                proxy_headers=True, forwarded_allow_ips="*")
+    uvicorn.run(
+        build_app(s),
+        host=a.host or s.host,
+        port=a.port or s.port,
+        log_level="info",
+        proxy_headers=True,
+        forwarded_allow_ips="*",
+    )
     return 0
 
 
@@ -90,8 +96,11 @@ def _cmd_verify(a: argparse.Namespace) -> int:
         print(f"WARN {w}")
     for pr in chk.problems:
         print(f"FAIL {pr}")
-    print("OK   ledger invariants hold (hash chains; stage totals = sum of model calls)" if chk.ok else
-          f"FAIL {len(chk.problems)} problem(s)")
+    print(
+        "OK   ledger invariants hold (hash chains; stage totals = sum of model calls)"
+        if chk.ok
+        else f"FAIL {len(chk.problems)} problem(s)"
+    )
     return 0 if chk.ok else 1
 
 
@@ -115,8 +124,13 @@ def _cmd_report(a: argparse.Namespace) -> int:
 
     if a.what == "releases":
         db = Path(a.db) if a.db else get_settings().workdir / "harness.db"
-        text = releases_md(ledger_root=Path(a.ledger_dir), db_path=db, harness_repo_url=get_settings().harness_repo_url
-                           or None, products=a.product or None, sim_runs=a.sim_run or None)
+        text = releases_md(
+            ledger_root=Path(a.ledger_dir),
+            db_path=db,
+            harness_repo_url=get_settings().harness_repo_url or None,
+            products=a.product or None,
+            sim_runs=a.sim_run or None,
+        )
         out = REPO_ROOT / "RELEASES.md"
     else:
         text = results_md(ledger_root=Path(a.ledger_dir), deliveries_dir=REPO_ROOT / "deliveries")

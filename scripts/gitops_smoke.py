@@ -36,11 +36,13 @@ async def main(a: argparse.Namespace) -> int:
     os.environ["VDH_GIT_BACKEND"] = a.backend
     s = get_settings()
     backend = backend_from_settings(s)
-    repo = ensure_product_repo("gitops-smoke", rehearsal=True, backend=backend,
-                               description="VDH gitops smoke (rehearsal); kept on purpose")
+    repo = ensure_product_repo(
+        "gitops-smoke", rehearsal=True, backend=backend, description="VDH gitops smoke (rehearsal); kept on purpose"
+    )
     print(f"repo   {repo.url}  (backend {backend.name}, ws {repo.ws})")
-    issue = repo.open_issue("Smoke: harness gitops plumbing",
-                            "Opened by scripts/gitops_smoke.py: issue, commit with trailers, push.", [])
+    issue = repo.open_issue(
+        "Smoke: harness gitops plumbing", "Opened by scripts/gitops_smoke.py: issue, commit with trailers, push.", []
+    )
     print(f"issue  {issue.ref} {issue.url or ''}")
     hr = new_id("hr")
     led = Path(tempfile.mkdtemp(prefix="vdh-smoke-ledger-"))
@@ -48,15 +50,20 @@ async def main(a: argparse.Namespace) -> int:
         if a.claude:
             from harness.routing.adapters.claude_code import run_claude
 
-            out = await run_claude(repo.ws, "Append one line 'smoke ok' to SMOKE.md (create it if missing). "
-                                   "Reply DONE.", model="haiku", max_turns=4, timeout_s=240, purpose="smoke",
-                                   stage_ctx=sr)
+            out = await run_claude(
+                repo.ws,
+                "Append one line 'smoke ok' to SMOKE.md (create it if missing). Reply DONE.",
+                model="haiku",
+                max_turns=4,
+                timeout_s=240,
+                purpose="smoke",
+                stage_ctx=sr,
+            )
             print(f"claude ok={out['ok']} cost={out['cost_usd']} ({out['cost_basis']}) turns={out['num_turns']}")
         else:
             with (repo.ws / "SMOKE.md").open("a") as fh:
                 fh.write(f"smoke {hr}\n")
-        sha = repo.commit("chore: gitops smoke", issue_ref=issue.ref, harness_run_id=hr,
-                          stage_run_id=sr.stage_run_id)
+        sha = repo.commit("chore: gitops smoke", issue_ref=issue.ref, harness_run_id=hr, stage_run_id=sr.stage_run_id)
         sr.commit_sha, sr.issue_ref = sha, issue.ref
         repo.push()
     print(f"commit {sha} {repo.commit_url(sha) or ''}")
@@ -64,8 +71,10 @@ async def main(a: argparse.Namespace) -> int:
         app = backend.app  # type: ignore[attr-defined]
         c = app.request("GET", f"/repos/{app.org}/{repo.name}/commits/{sha}")
         msg = c["commit"]["message"]
-        print(f"author {c['commit']['author']['name']}; trailers ok: "
-              f"{all(t in msg for t in ('Issue: #', 'Harness-Run: hr_', 'Stage-Run: sr_'))}")
+        print(
+            f"author {c['commit']['author']['name']}; trailers ok: "
+            f"{all(t in msg for t in ('Issue: #', 'Harness-Run: hr_', 'Stage-Run: sr_'))}"
+        )
         print(f"private {app.request('GET', f'/repos/{app.org}/{repo.name}')['private']}")
         tok = app.token()
         leaked = any(tok in f.read_text(errors="ignore") for f in (repo.ws / ".git").rglob("*") if f.is_file())

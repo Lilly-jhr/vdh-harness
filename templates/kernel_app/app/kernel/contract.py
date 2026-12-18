@@ -96,13 +96,25 @@ class Plan:
             return Step(**x)
 
         appr = d.get("approval")
-        return Plan(entity=d["entity"], summary=d["summary"], rules=list(d.get("rules") or []),
-                    rule_set=d.get("rule_set", ""), pre=[st(s) for s in d.get("pre") or []],
-                    approval=Approval(request=st(appr["request"]), id_field=appr.get("id_field", "approval_id"),
-                                      amount_cents=appr.get("amount_cents")) if appr else None,
-                    post=[st(s) for s in d.get("post") or []], on_rejected=[st(s) for s in d.get("on_rejected") or []],
-                    rejected_summary=d.get("rejected_summary", ""), final_status=d.get("final_status", ""),
-                    data=dict(d.get("data") or {}))
+        return Plan(
+            entity=d["entity"],
+            summary=d["summary"],
+            rules=list(d.get("rules") or []),
+            rule_set=d.get("rule_set", ""),
+            pre=[st(s) for s in d.get("pre") or []],
+            approval=Approval(
+                request=st(appr["request"]),
+                id_field=appr.get("id_field", "approval_id"),
+                amount_cents=appr.get("amount_cents"),
+            )
+            if appr
+            else None,
+            post=[st(s) for s in d.get("post") or []],
+            on_rejected=[st(s) for s in d.get("on_rejected") or []],
+            rejected_summary=d.get("rejected_summary", ""),
+            final_status=d.get("final_status", ""),
+            data=dict(d.get("data") or {}),
+        )
 
 
 @dataclass

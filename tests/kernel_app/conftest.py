@@ -56,10 +56,12 @@ class FakeWorld:
 
     async def list_tools(self) -> list[dict]:
         k = {"idempotency_key": {"type": "string"}}
-        return [{"name": "get_case", "inputSchema": {"properties": {"case_id": {}}}},
-                {"name": "pay", "inputSchema": {"properties": {"case_id": {}, "amount": {}, **k}}},
-                {"name": "note", "inputSchema": {"properties": {"case_id": {}, "text": {}, **k}}},
-                {"name": "ask_approval", "inputSchema": {"properties": {"amount": {}, "subject": {}, **k}}}]
+        return [
+            {"name": "get_case", "inputSchema": {"properties": {"case_id": {}}}},
+            {"name": "pay", "inputSchema": {"properties": {"case_id": {}, "amount": {}, **k}}},
+            {"name": "note", "inputSchema": {"properties": {"case_id": {}, "text": {}, **k}}},
+            {"name": "ask_approval", "inputSchema": {"properties": {"amount": {}, "subject": {}, **k}}},
+        ]
 
     async def call(self, tool: str, args: dict | None = None) -> Any:
         args = dict(args or {})

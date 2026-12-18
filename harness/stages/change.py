@@ -88,24 +88,30 @@ def check_plan(raw: Any, latest: dict[str, Any]) -> ChangePlan:
     return plan
 
 
-async def classify_change(text: str, params: dict[str, Any], *, base_url: str, api_key: str, model: str,
-                          timeout_s: float = 25) -> tuple[ChangePlan, dict[str, Any]]:
+async def classify_change(
+    text: str, params: dict[str, Any], *, base_url: str, api_key: str, model: str, timeout_s: float = 25
+) -> tuple[ChangePlan, dict[str, Any]]:
     latest = params["rule_sets"][-1]
     rules = "\n".join(f"- {r.get('id')}: {r.get('title')}" for r in latest.get("rules") or [])
     prompt = PROMPT.format(params=json.dumps(latest["params"], indent=1), rules=rules or "-", text=text)
-    body = {"model": model, "temperature": 0, "response_format": {"type": "json_object"},
-            "messages": [{"role": "user", "content": prompt}]}
+    body = {
+        "model": model,
+        "temperature": 0,
+        "response_format": {"type": "json_object"},
+        "messages": [{"role": "user", "content": prompt}],
+    }
     usage: dict[str, Any] = {"model": model}
     try:
         async with httpx.AsyncClient(timeout=timeout_s) as c:
-            r = await c.post(f"{base_url.rstrip('/')}/chat/completions", json=body,
-                             headers={"Authorization": f"Bearer {api_key}"})
+            r = await c.post(
+                f"{base_url.rstrip('/')}/chat/completions", json=body, headers={"Authorization": f"Bearer {api_key}"}
+            )
         r.raise_for_status()
         data = r.json()
         u = data.get("usage") or {}
         usage.update(tokens_in=u.get("prompt_tokens"), tokens_out=u.get("completion_tokens"), ok=True)
         content = data["choices"][0]["message"]["content"]
-        raw = json.loads(content[content.find("{"): content.rfind("}") + 1])
+        raw = json.loads(content[content.find("{") : content.rfind("}") + 1])
     except Exception as e:
         log.warning("change classification failed: %s", e)
         usage.update(ok=False, error=str(e)[:200])

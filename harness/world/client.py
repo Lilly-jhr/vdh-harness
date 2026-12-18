@@ -83,8 +83,9 @@ class WorldClient:
                 "capabilities": {},
                 "clientInfo": {"name": "vdh", "version": "0.1"},
             }
-            await self._post({"jsonrpc": "2.0", "id": next(self._ids), "method": "initialize", "params": params},
-                             "initialize")
+            await self._post(
+                {"jsonrpc": "2.0", "id": next(self._ids), "method": "initialize", "params": params}, "initialize"
+            )
             await self._post({"jsonrpc": "2.0", "method": "notifications/initialized"}, "initialized", expect=False)
             self._initialised = True
 

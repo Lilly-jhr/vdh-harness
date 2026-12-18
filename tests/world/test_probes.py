@@ -52,8 +52,17 @@ async def test_probes_against_fake_world(tmp_path):
     assert 0 < n <= MAX_CALLS + MAX_GUESS_CALLS + 20  # + chained reads after a guess hits
     called = [json.loads(line)["tool"] for line in (tmp_path / "p.jsonl").read_text().splitlines()]
     assert "helpdesk_search" in called
-    writes = {"helpdesk_reply", "helpdesk_set_status", "payments_refund", "payments_issue_credit", "teamchat_post",
-              "teamchat_request_approval", "helpdesk_merge", "mark_build_complete", "report_change_live"}
+    writes = {
+        "helpdesk_reply",
+        "helpdesk_set_status",
+        "payments_refund",
+        "payments_issue_credit",
+        "teamchat_post",
+        "teamchat_request_approval",
+        "helpdesk_merge",
+        "mark_build_complete",
+        "report_change_live",
+    }
     assert not writes & set(called)
     assert not [c for c in world.calls if c.tool in writes]
 
@@ -99,12 +108,23 @@ async def test_guessing_finds_seeded_ids_and_chains(tmp_path, monkeypatch):
             raise WorldError(name, "not_found")
 
     monkeypatch.setattr(probes, "WorldClient", Stub)
-    tools = [{"name": "helpdesk_get_ticket", "description": "One ticket", "inputSchema": {
-                 "properties": {"ticket_id": {"type": "string"}}, "required": ["ticket_id"]}},
-             {"name": "payments_get_order", "description": "One order of a ticket", "inputSchema": {
-                 "properties": {"order_id": {"type": "string"}}, "required": ["order_id"]}},
-             {"name": "payments_find_orders", "description": "orders of a customer", "inputSchema": {
-                 "properties": {"query": {"type": "string"}}, "required": ["query"]}}]
+    tools = [
+        {
+            "name": "helpdesk_get_ticket",
+            "description": "One ticket",
+            "inputSchema": {"properties": {"ticket_id": {"type": "string"}}, "required": ["ticket_id"]},
+        },
+        {
+            "name": "payments_get_order",
+            "description": "One order of a ticket",
+            "inputSchema": {"properties": {"order_id": {"type": "string"}}, "required": ["order_id"]},
+        },
+        {
+            "name": "payments_find_orders",
+            "description": "orders of a customer",
+            "inputSchema": {"properties": {"query": {"type": "string"}}, "required": ["query"]},
+        },
+    ]
     await probes.run_probes({"mcp_url": "x", "factory_token": "t"}, tools, tmp_path / "p.jsonl")
     assert ("helpdesk_get_ticket", {"ticket_id": "TK-101"}) in calls
     assert ("payments_get_order", {"order_id": "HO-101"}) in calls

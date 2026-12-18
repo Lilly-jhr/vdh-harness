@@ -33,22 +33,55 @@ class ToolError(Exception):
 
 TOOLS: list[dict[str, Any]] = [
     {"name": "describe", "description": "Who this harness is.", "inputSchema": {"type": "object", "properties": {}}},
-    {"name": "submit_order", "description": "Accept a new_product or change order; poll order_status.",
-     "inputSchema": {"type": "object", "required": ["order_id", "run_id", "kind", "client_name", "request_text",
-                                                    "world", "virtual_now"],
-                     "properties": {k: {} for k in ("order_id", "run_id", "kind", "client_name", "request_text",
-                                                    "world", "virtual_now", "product_id", "model_gateway")}}},
-    {"name": "order_status", "description": "State of an order.",
-     "inputSchema": {"type": "object", "required": ["order_id"], "properties": {"order_id": {"type": "string"}}}},
-    {"name": "deliver", "description": "Pass one live request to the product's live version.",
-     "inputSchema": {"type": "object", "required": ["product_id", "request_id", "kind", "virtual_now", "payload"],
-                     "properties": {k: {} for k in ("product_id", "request_id", "kind", "virtual_now", "payload")}}},
+    {
+        "name": "submit_order",
+        "description": "Accept a new_product or change order; poll order_status.",
+        "inputSchema": {
+            "type": "object",
+            "required": ["order_id", "run_id", "kind", "client_name", "request_text", "world", "virtual_now"],
+            "properties": {
+                k: {}
+                for k in (
+                    "order_id",
+                    "run_id",
+                    "kind",
+                    "client_name",
+                    "request_text",
+                    "world",
+                    "virtual_now",
+                    "product_id",
+                    "model_gateway",
+                )
+            },
+        },
+    },
+    {
+        "name": "order_status",
+        "description": "State of an order.",
+        "inputSchema": {"type": "object", "required": ["order_id"], "properties": {"order_id": {"type": "string"}}},
+    },
+    {
+        "name": "deliver",
+        "description": "Pass one live request to the product's live version.",
+        "inputSchema": {
+            "type": "object",
+            "required": ["product_id", "request_id", "kind", "virtual_now", "payload"],
+            "properties": {k: {} for k in ("product_id", "request_id", "kind", "virtual_now", "payload")},
+        },
+    },
 ]
 
 
 class Dispatcher:
-    def __init__(self, settings: Settings, store: Store, orders: OrderService, deliver: DeliverService,
-                 describe: dict[str, Any], workdir: Path):
+    def __init__(
+        self,
+        settings: Settings,
+        store: Store,
+        orders: OrderService,
+        deliver: DeliverService,
+        describe: dict[str, Any],
+        workdir: Path,
+    ):
         self.settings, self.store, self.orders, self.deliver_svc = settings, store, orders, deliver
         self._describe, self.workdir = describe, Path(workdir)
 
@@ -92,8 +125,9 @@ class Dispatcher:
         return self._describe
 
     # ------------------------------------------------------------------ world webhooks ---------
-    async def webhook(self, *, webhook_id: str, run_id: str | None, envelope: dict[str, Any],
-                      product_id: str | None = None) -> dict[str, Any]:
+    async def webhook(
+        self, *, webhook_id: str, run_id: str | None, envelope: dict[str, Any], product_id: str | None = None
+    ) -> dict[str, Any]:
         self._log({"at": iso(utcnow()), "webhook_id": webhook_id, "run_id": run_id, "envelope": envelope})
         if not isinstance(envelope, dict):
             return {"received": False, "error": "envelope is not an object"}
@@ -108,21 +142,28 @@ class Dispatcher:
             vnow = datetime.fromisoformat(str(ts).replace("Z", "+00:00")) if ts else datetime.now(UTC)
         except ValueError:
             vnow = datetime.now(UTC)
-        res = await self._deliver({
-            "product_id": pid, "request_id": f"wh:{webhook_id}", "kind": etype, "virtual_now": vnow.isoformat(),
-            "payload": {**data, "webhook_id": webhook_id, "event_type": etype},
-        })
+        res = await self._deliver(
+            {
+                "product_id": pid,
+                "request_id": f"wh:{webhook_id}",
+                "kind": etype,
+                "virtual_now": vnow.isoformat(),
+                "payload": {**data, "webhook_id": webhook_id, "event_type": etype},
+            }
+        )
         return {"received": True, "status": res.get("status"), "summary": res.get("summary", "")}
 
     async def _product_for(self, run_id: str | None) -> str | None:
         def _q(db):
             if run_id:
-                r = db.execute("SELECT product_id FROM products WHERE sim_run_id=? ORDER BY created_at DESC LIMIT 1",
-                               (run_id,)).fetchone()
+                r = db.execute(
+                    "SELECT product_id FROM products WHERE sim_run_id=? ORDER BY created_at DESC LIMIT 1", (run_id,)
+                ).fetchone()
                 if r:
                     return r["product_id"]
-            r = db.execute("SELECT r.product_id FROM routes r JOIN products p USING(product_id) "
-                           "ORDER BY p.created_at DESC LIMIT 1").fetchone()
+            r = db.execute(
+                "SELECT r.product_id FROM routes r JOIN products p USING(product_id) ORDER BY p.created_at DESC LIMIT 1"
+            ).fetchone()
             return r["product_id"] if r else None
 
         return await self.store.call(_q)

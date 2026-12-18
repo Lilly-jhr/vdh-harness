@@ -13,21 +13,42 @@ import re
 from datetime import date, datetime
 from decimal import Decimal
 
-MONTHS = {m: i for i, m in enumerate(
-    ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
-     "november", "december"], start=1)}
-_MON = r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|" \
-       r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+MONTHS = {
+    m: i
+    for i, m in enumerate(
+        [
+            "january",
+            "february",
+            "march",
+            "april",
+            "may",
+            "june",
+            "july",
+            "august",
+            "september",
+            "october",
+            "november",
+            "december",
+        ],
+        start=1,
+    )
+}
+_MON = (
+    r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|"
+    r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+)
 _DATE = rf"{_MON}\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?(?:,?\s+(\d{{4}}))?"
 
 HOLIDAY_RE = re.compile(
     rf"delivered\s+(?:from|between)\s+{_DATE}\s+(?:to|and|through|until|-|–)\s+{_DATE}"
-    rf"[^.]{{0,80}}?(\d+)\s*days?", re.IGNORECASE)
+    rf"[^.]{{0,80}}?(\d+)\s*days?",
+    re.IGNORECASE,
+)
 BONUS_RE = re.compile(r"(\d+(?:\.\d+)?)\s*%\s*bonus", re.IGNORECASE)
 APPROVAL_RE = re.compile(
-    r"approval\s+(?:limit|threshold)\s+(?:\w+\s+){0,3}?(?:to|is|of|at)\s+\$\s?([\d,]+(?:\.\d{1,2})?)", re.IGNORECASE)
-LABEL_RE = re.compile(r"label\s+fee\s+(?:\w+\s+){0,3}?(?:to|is|of|at)\s+\$\s?([\d,]+(?:\.\d{1,2})?)",
-                      re.IGNORECASE)
+    r"approval\s+(?:limit|threshold)\s+(?:\w+\s+){0,3}?(?:to|is|of|at)\s+\$\s?([\d,]+(?:\.\d{1,2})?)", re.IGNORECASE
+)
+LABEL_RE = re.compile(r"label\s+fee\s+(?:\w+\s+){0,3}?(?:to|is|of|at)\s+\$\s?([\d,]+(?:\.\d{1,2})?)", re.IGNORECASE)
 WINDOW_RE = re.compile(r"(\d+)\s*days?\s+for\s+a\s+full\s+refund", re.IGNORECASE)
 REPEAT_RE = re.compile(r"more\s+than\s+(\d+)\s+returns", re.IGNORECASE)
 SENTENCE_RE = re.compile(r"(?<=[.!?])\s+|\n+")
@@ -65,13 +86,19 @@ def apply_change(policy: dict, change_text: str, effective_from: str) -> tuple[d
     if m:
         m1, d1, y1, m2, d2, y2, days = m.groups()
         start = date(int(y1) if y1 else year, _month(m1), int(d1))
-        end_year = int(y2) if y2 else (start.year if (_month(m2), int(d2)) >= (start.month, start.day)
-                                       else start.year + 1)
+        end_year = (
+            int(y2) if y2 else (start.year if (_month(m2), int(d2)) >= (start.month, start.day) else start.year + 1)
+        )
         end = date(end_year, _month(m2), int(d2))
-        params["holiday_window"] = {"delivered_from": start.isoformat(), "delivered_to": end.isoformat(),
-                                    "window_days": int(days)}
-        notes.append(f"holiday_window: orders delivered {start}..{end} (inclusive) get {days} days for a full "
-                     f"refund; others keep {params['window_days']}")
+        params["holiday_window"] = {
+            "delivered_from": start.isoformat(),
+            "delivered_to": end.isoformat(),
+            "window_days": int(days),
+        }
+        notes.append(
+            f"holiday_window: orders delivered {start}..{end} (inclusive) get {days} days for a full "
+            f"refund; others keep {params['window_days']}"
+        )
         consumed.append(m.span())
     else:
         w = WINDOW_RE.search(text)
@@ -81,8 +108,12 @@ def apply_change(policy: dict, change_text: str, effective_from: str) -> tuple[d
             consumed.append(w.span())
 
     for rx, field, conv, label in (
-        (BONUS_RE, "late_credit_bonus_pct", lambda s: float(s) if "." in s else int(s),
-         "late-return store credit bonus %, after the label fee"),
+        (
+            BONUS_RE,
+            "late_credit_bonus_pct",
+            lambda s: float(s) if "." in s else int(s),
+            "late-return store credit bonus %, after the label fee",
+        ),
         (APPROVAL_RE, "approval_limit_cents", _cents, "approval limit (cents, strictly above needs approval)"),
         (LABEL_RE, "label_fee_cents", _cents, "label fee (cents)"),
         (REPEAT_RE, "max_returns_90d", int, "returns in 90 days before handing to a person"),
@@ -106,7 +137,8 @@ def apply_change(policy: dict, change_text: str, effective_from: str) -> tuple[d
         notes.append(f"unparsed: {sent.strip()}")
 
     n = len(out["rule_sets"]) + 1
-    out["rule_sets"].append({"id": f"policy-v{n}", "effective_from": effective_from, "params": params,
-                             "change_text": change_text})
+    out["rule_sets"].append(
+        {"id": f"policy-v{n}", "effective_from": effective_from, "params": params, "change_text": change_text}
+    )
     latest.setdefault("status", "active")
     return out, notes

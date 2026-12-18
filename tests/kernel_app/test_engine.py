@@ -8,9 +8,13 @@ from types import SimpleNamespace
 import pytest
 from conftest import FakeWorld
 
-PARAMS = {"_kernel": {}, "rule_sets": [{"id": "v1", "effective_from": None, "params": {"limit_cents": 10000}},
-                                       {"id": "v2", "effective_from": "2026-12-15T00:00:00Z",
-                                        "params": {"limit_cents": 4000}}]}
+PARAMS = {
+    "_kernel": {},
+    "rule_sets": [
+        {"id": "v1", "effective_from": None, "params": {"limit_cents": 10000}},
+        {"id": "v2", "effective_from": "2026-12-15T00:00:00Z", "params": {"limit_cents": 4000}},
+    ],
+}
 
 
 def make_domain(k):
@@ -25,24 +29,42 @@ def make_domain(k):
         case = await ctx.world.read("get_case", {"case_id": d.payload["case_id"]})
         rs, p = ctx.rule_set()
         amt = case["owed_cents"]
-        pay = c.Step(id="pay", tool="pay", args={"case_id": case["id"], "amount": amt}, scope=f"case:{case['id']}",
-                     money_cents=amt)
+        pay = c.Step(
+            id="pay",
+            tool="pay",
+            args={"case_id": case["id"], "amount": amt},
+            scope=f"case:{case['id']}",
+            money_cents=amt,
+        )
         note = c.Step(id="note", tool="note", args={"case_id": case["id"], "text": "paid"}, optional=True)
         if amt > p["limit_cents"]:
-            return c.Plan(entity="", summary=f"R1: pay {amt}", rules=["R1"], rule_set=rs,
-                          approval=c.Approval(request=c.Step(id="approval", tool="ask_approval",
-                                                             args={"amount": amt, "subject": case["id"]}),
-                                              amount_cents=amt),
-                          post=[pay, note], on_rejected=[c.Step(id="note-rej", tool="note",
-                                                                args={"case_id": case["id"], "text": "rejected"})])
+            return c.Plan(
+                entity="",
+                summary=f"R1: pay {amt}",
+                rules=["R1"],
+                rule_set=rs,
+                approval=c.Approval(
+                    request=c.Step(id="approval", tool="ask_approval", args={"amount": amt, "subject": case["id"]}),
+                    amount_cents=amt,
+                ),
+                post=[pay, note],
+                on_rejected=[c.Step(id="note-rej", tool="note", args={"case_id": case["id"], "text": "rejected"})],
+            )
         return c.Plan(entity="", summary=f"R1: pay {amt}", rules=["R1"], rule_set=rs, post=[pay, note])
 
     return SimpleNamespace(entity_of=entity_of, decide=decide)
 
 
 def engine(k, world, tmp_path, version="1.0.0", domain=None):
-    return k.engine.Engine(k.world.World(world), k.state.State(tmp_path / "s.db"), PARAMS,
-                           domain or make_domain(k), product_id="p1", version=version, log_dir=tmp_path / "logs")
+    return k.engine.Engine(
+        k.world.World(world),
+        k.state.State(tmp_path / "s.db"),
+        PARAMS,
+        domain or make_domain(k),
+        product_id="p1",
+        version=version,
+        log_dir=tmp_path / "logs",
+    )
 
 
 def deliv(rid, case, kind="case.opened", now="2026-12-14T10:00:00Z", **payload):
@@ -70,8 +92,12 @@ def test_approval_twice_pays_once_and_rejection_pays_nothing(kapp, tmp_path):
     e = engine(kapp, w, tmp_path)
     r = run(e.handle(deliv("r1", "C2")))
     assert r["status"] == "deferred" and not w.writes("pay")
-    ev = {"request_id": "a1", "kind": "approval.decided", "virtual_now": "2026-12-14T10:05:00Z",
-          "payload": {"event_id": "evt_1", "approval_id": "ap_1", "decision": "approved"}}
+    ev = {
+        "request_id": "a1",
+        "kind": "approval.decided",
+        "virtual_now": "2026-12-14T10:05:00Z",
+        "payload": {"event_id": "evt_1", "approval_id": "ap_1", "decision": "approved"},
+    }
     run(e.handle(ev))
     run(e.handle({**ev, "request_id": "a2"}))  # same event, new delivery id
     assert len(w.writes("pay")) == 1 and w.writes("pay")[0]["amount"] == 30000
@@ -142,11 +168,14 @@ def test_guard_can_lower_or_skip_payment(kapp, tmp_path):
     assert w.writes("pay")[0]["amount"] == 4000
 
 
-@pytest.mark.parametrize("payload,expect", [
-    ({"event_id": "e", "approval_id": "a", "decision": "approved"}, ("e", "a", "approved")),
-    ({"webhook_id": "w", "data": {"approval_id": "a", "status": "denied"}}, ("w", "a", "rejected")),
-    ({"approval": {"id": "a", "approved": True}}, (None, "a", "approved")),
-])
+@pytest.mark.parametrize(
+    "payload,expect",
+    [
+        ({"event_id": "e", "approval_id": "a", "decision": "approved"}, ("e", "a", "approved")),
+        ({"webhook_id": "w", "data": {"approval_id": "a", "status": "denied"}}, ("w", "a", "rejected")),
+        ({"approval": {"id": "a", "approved": True}}, (None, "a", "approved")),
+    ],
+)
 def test_parse_approval_event(kapp, payload, expect):
     assert kapp.engine.parse_approval_event(payload) == expect
 
@@ -166,7 +195,9 @@ def test_llm_validate_requires_quotes(kapp):
     text = "The stove flared up and I burned my hand. Refund please."
     assert v(fields, {"injury": True, "injury_quote": "burned my hand", "wants": "refund"}, text)["injury"] is True
     assert v(fields, {"injury": True, "injury_quote": "broke my leg", "wants": "cash"}, text) == {
-        "injury": None, "wants": None}
+        "injury": None,
+        "wants": None,
+    }
 
 
 def test_money_freeze_blocks_payments(kapp, tmp_path, monkeypatch):

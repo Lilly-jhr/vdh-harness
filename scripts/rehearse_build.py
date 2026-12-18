@@ -40,8 +40,18 @@ def _traces_to_probes(traces: Path, out: Path) -> int:
                 if per_tool.get(tool, 0) >= 3:
                     continue
                 per_tool[tool] = per_tool.get(tool, 0) + 1
-                fh.write(json.dumps({"tool": tool, "args": r.get("args"), "result": r["result"], "error": None,
-                                     "source": f"trace {f.name}"}) + "\n")
+                fh.write(
+                    json.dumps(
+                        {
+                            "tool": tool,
+                            "args": r.get("args"),
+                            "result": r["result"],
+                            "error": None,
+                            "source": f"trace {f.name}",
+                        }
+                    )
+                    + "\n"
+                )
                 n += 1
     return n
 
@@ -55,8 +65,11 @@ async def main() -> int:
     ap.add_argument("--examine-model", default="qwen3.6-plus")
     ap.add_argument("--out", type=Path, default=ROOT / ".rehearsal")
     ap.add_argument("--version", default="1.0.0")
-    ap.add_argument("--samples-from-traces", type=Path,
-                    help="a product's logs/traces dir: its world calls stand in for practice probes")
+    ap.add_argument(
+        "--samples-from-traces",
+        type=Path,
+        help="a product's logs/traces dir: its world calls stand in for practice probes",
+    )
     a = ap.parse_args()
 
     from harness.config import Settings
@@ -90,24 +103,55 @@ async def main() -> int:
     from harness.orders.service import _samples_from
 
     run_id = "rehearsal-" + datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
-    svc = make_services(harness_run_id=run_id, rehearsal=True, routing=default_routing(),
-                        examine=make_examiner(), gate=make_gate())
+    svc = make_services(
+        harness_run_id=run_id, rehearsal=True, routing=default_routing(), examine=make_examiner(), gate=make_gate()
+    )
 
     t0 = time.monotonic()
 
     async def status(stage: str, note: str) -> None:
         print(f"[{time.monotonic() - t0:6.0f}s] {stage}: {note}", flush=True)
 
-    meta = {"order_id": "halden-order-1", "kind": "new_product", "sim_run_id": "rehearsal", "product_id": a.pid,
-            "client_name": mold["product"].get("client_name", ""), "version": a.version}
-    res = await build_new(svc, order_id=f"rehearsal__{a.pid}", sim_run_id="rehearsal", product_id=a.pid,
-                          order_dir=od, conversation=a.conversation, request_text="", order_meta=meta,
-                          version=a.version, samples=_samples_from(od / "probes.jsonl"), on_status=status)
-    print(json.dumps({"ok": res.ok, "version": res.version, "commit": res.commit_sha, "repo": res.repo_url,
-                      "release_dir": str(res.release_dir), "notes": res.notes,
-                      "gate": {k: v for k, v in (res.gate or {}).items() if k != "feedback"},
-                      "feedback": (res.gate or {}).get("feedback"), "harness_run_id": run_id,
-                      "minutes": round((time.monotonic() - t0) / 60, 1)}, indent=1, default=str), flush=True)
+    meta = {
+        "order_id": "halden-order-1",
+        "kind": "new_product",
+        "sim_run_id": "rehearsal",
+        "product_id": a.pid,
+        "client_name": mold["product"].get("client_name", ""),
+        "version": a.version,
+    }
+    res = await build_new(
+        svc,
+        order_id=f"rehearsal__{a.pid}",
+        sim_run_id="rehearsal",
+        product_id=a.pid,
+        order_dir=od,
+        conversation=a.conversation,
+        request_text="",
+        order_meta=meta,
+        version=a.version,
+        samples=_samples_from(od / "probes.jsonl"),
+        on_status=status,
+    )
+    print(
+        json.dumps(
+            {
+                "ok": res.ok,
+                "version": res.version,
+                "commit": res.commit_sha,
+                "repo": res.repo_url,
+                "release_dir": str(res.release_dir),
+                "notes": res.notes,
+                "gate": {k: v for k, v in (res.gate or {}).items() if k != "feedback"},
+                "feedback": (res.gate or {}).get("feedback"),
+                "harness_run_id": run_id,
+                "minutes": round((time.monotonic() - t0) / 60, 1),
+            },
+            indent=1,
+            default=str,
+        ),
+        flush=True,
+    )
     return 0 if res.ok else 1
 
 

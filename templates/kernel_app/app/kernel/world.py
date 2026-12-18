@@ -35,16 +35,29 @@ class Client(Protocol):
 
 def _looks_retryable(text: str) -> bool:
     t = text.lower()
-    return any(s in t for s in ("503", "unavailable", "timeout", "timed out", "outage", "try again", "429",
-                                "temporarily", "rate limit"))
+    return any(
+        s in t
+        for s in (
+            "503",
+            "unavailable",
+            "timeout",
+            "timed out",
+            "outage",
+            "try again",
+            "429",
+            "temporarily",
+            "rate limit",
+        )
+    )
 
 
 def open_envelope(tool: str, res: Any) -> Any:
     if not (isinstance(res, dict) and "ok" in res and ("data" in res or "error" in res)):
         return res
     data = res.get("data")
-    if res.get("ok") is False or (isinstance(data, dict) and str(data.get("status", "ok")).lower()
-                                  not in ("ok", "success", "accepted", "done")):
+    if res.get("ok") is False or (
+        isinstance(data, dict) and str(data.get("status", "ok")).lower() not in ("ok", "success", "accepted", "done")
+    ):
         err = res.get("error") or (data.get("error") if isinstance(data, dict) else None) or data
         text = err if isinstance(err, str) else json.dumps(err, default=str)
         raise WorldError(tool, text[:500], retryable=_looks_retryable(text), data=err)
@@ -67,8 +80,11 @@ class World:
             except Exception as e:  # keep working without the catalogue
                 log.warning("tools/list failed: %s", e)
                 return {}
-            self._schemas = {t["name"]: (t.get("inputSchema") or t.get("input_schema") or {}) for t in tools
-                             if isinstance(t, dict) and t.get("name")}
+            self._schemas = {
+                t["name"]: (t.get("inputSchema") or t.get("input_schema") or {})
+                for t in tools
+                if isinstance(t, dict) and t.get("name")
+            }
         return self._schemas
 
     async def idempotency_param(self, tool: str) -> str | None:
@@ -93,8 +109,12 @@ class World:
             retry = getattr(e, "retryable", None)
             msg = str(getattr(e, "message", e))
             rec.update(ok=False, error=msg[:300])
-            raise WorldError(tool, msg[:500], retryable=bool(retry) if retry is not None else _looks_retryable(msg),
-                             data=getattr(e, "data", None)) from e
+            raise WorldError(
+                tool,
+                msg[:500],
+                retryable=bool(retry) if retry is not None else _looks_retryable(msg),
+                data=getattr(e, "data", None),
+            ) from e
         finally:
             if self.on_call:
                 self.on_call(rec)

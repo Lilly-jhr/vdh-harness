@@ -150,39 +150,78 @@ def decide(
 
     # R4 final sale (unless defective)
     if not ex.halden_error and any(i.line.final_sale for i in items):
-        return Decision("decline", ["R4"], "solved",
-                        _reply(f"Thank you for getting in touch about the {names}. It was sold as final sale, "
-                               "so under our final-sale rule (R4) we cannot accept a return unless the item is "
-                               "defective."), detail=detail)
+        return Decision(
+            "decline",
+            ["R4"],
+            "solved",
+            _reply(
+                f"Thank you for getting in touch about the {names}. It was sold as final sale, "
+                "so under our final-sale rule (R4) we cannot accept a return unless the item is "
+                "defective."
+            ),
+            detail=detail,
+        )
 
     if ex.halden_error:
         # R3 cover is 1 year; a claim that something "arrived broken" years later gets the same limit
         if days > defect_days and ex.reason in ("defective", "damaged_on_arrival"):
-            return Decision("decline", ["R3"], "solved",
-                            _reply(f"Thank you for telling us about the {names}. Our defect cover (R3) lasts 1 year "
-                                   "from delivery, and this order was delivered more than a year ago, so we cannot "
-                                   "replace or refund it."), detail=detail)
+            return Decision(
+                "decline",
+                ["R3"],
+                "solved",
+                _reply(
+                    f"Thank you for telling us about the {names}. Our defect cover (R3) lasts 1 year "
+                    "from delivery, and this order was delivered more than a year ago, so we cannot "
+                    "replace or refund it."
+                ),
+                detail=detail,
+            )
         value, extra = _values(items, ex, params)
         refund = _cap(items, value) + order.shipping_cents
         rules = ["R3", "R5", *extra]
         if not replacement_unavailable and not ex.declines_replacement:
-            return Decision("replacement", rules, "solved",
-                            _reply(f"Sorry the {names} let you down. Under our defect rule (R3) we are sending you a "
-                                   "replacement, and under R5 your return label is free."),
-                            fallback_refund_cents=refund, detail=detail)
+            return Decision(
+                "replacement",
+                rules,
+                "solved",
+                _reply(
+                    f"Sorry the {names} let you down. Under our defect rule (R3) we are sending you a "
+                    "replacement, and under R5 your return label is free."
+                ),
+                fallback_refund_cents=refund,
+                detail=detail,
+            )
         money_action = "credit" if order.gift else "refund"
         if order.gift:
             rules.append("R8")
-        return _money(money_action, rules, refund, items, order, params, detail, ship=order.shipping_cents,
-                      why=("Under our defect rule (R3) a replacement was not possible, so we are "
-                           f"{'crediting' if order.gift else 'refunding'} the item in full, and under R5 the "
-                           "original shipping fee is included and the label is free."))
+        return _money(
+            money_action,
+            rules,
+            refund,
+            items,
+            order,
+            params,
+            detail,
+            ship=order.shipping_cents,
+            why=(
+                "Under our defect rule (R3) a replacement was not possible, so we are "
+                f"{'crediting' if order.gift else 'refunding'} the item in full, and under R5 the "
+                "original shipping fee is included and the label is free."
+            ),
+        )
 
     if ex.condition == "used":
-        return Decision("decline", ["R1"], "solved",
-                        _reply(f"Thank you for getting in touch about the {names}. Our return window (R1) covers "
-                               "unused items in original condition, so we cannot accept a used item back unless "
-                               "it is defective."), detail=detail)
+        return Decision(
+            "decline",
+            ["R1"],
+            "solved",
+            _reply(
+                f"Thank you for getting in touch about the {names}. Our return window (R1) covers "
+                "unused items in original condition, so we cannot accept a used item back unless "
+                "it is defective."
+            ),
+            detail=detail,
+        )
 
     label = int(params.get("label_fee_cents", 800))
     value, extra = _values(items, ex, params)
@@ -190,43 +229,89 @@ def decide(
 
     if days <= window:
         if order.gift:
-            return _money("credit", ["R8", "R5", "R6", *extra], capped - label, items, order, params, detail,
-                          label=label, why=("As the item was a gift, under R8 we can offer store credit only. "
-                                            f"Under R5 the {dollars(label)} return label fee is deducted."))
+            return _money(
+                "credit",
+                ["R8", "R5", "R6", *extra],
+                capped - label,
+                items,
+                order,
+                params,
+                detail,
+                label=label,
+                why=(
+                    "As the item was a gift, under R8 we can offer store credit only. "
+                    f"Under R5 the {dollars(label)} return label fee is deducted."
+                ),
+            )
         if ex.wants == "exchange":
-            return Decision("exchange", ["R1"], "solved",
-                            _reply(f"We are arranging an exchange for the {names} under our return window (R1)."),
-                            detail=detail)
+            return Decision(
+                "exchange",
+                ["R1"],
+                "solved",
+                _reply(f"We are arranging an exchange for the {names} under our return window (R1)."),
+                detail=detail,
+            )
         action = "credit" if ex.wants == "credit" else "refund"
-        return _money(action, ["R1", "R5", "R6", *extra], capped - label, items, order, params, detail, label=label,
-                      why=(f"Your return is within our {window}-day window (R1). Under R5 the {dollars(label)} "
-                           "return label fee is deducted."))
+        return _money(
+            action,
+            ["R1", "R5", "R6", *extra],
+            capped - label,
+            items,
+            order,
+            params,
+            detail,
+            label=label,
+            why=(
+                f"Your return is within our {window}-day window (R1). Under R5 the {dollars(label)} "
+                "return label fee is deducted."
+            ),
+        )
 
     if days <= late:
         bonus = params.get("late_credit_bonus_pct", 0) or 0
         base = capped - label
         if base <= 0:  # nothing is left after the label fee: no negative or zero offers
-            return Decision("decline", ["R2", "R5", *extra], "solved",
-                            _reply(f"Thank you for getting in touch about the {names}. It is past our {window}-day "
-                                   f"refund window (R2), and after the {dollars(label)} return label fee (R5) no "
-                                   "store credit would remain, so we cannot offer one."), detail=detail)
+            return Decision(
+                "decline",
+                ["R2", "R5", *extra],
+                "solved",
+                _reply(
+                    f"Thank you for getting in touch about the {names}. It is past our {window}-day "
+                    f"refund window (R2), and after the {dollars(label)} return label fee (R5) no "
+                    "store credit would remain, so we cannot offer one."
+                ),
+                detail=detail,
+            )
         credit = base + (pct_of(base, bonus) if bonus else 0)
         detail["offer_credit_cents"] = credit
         rules = ["R2", "R5", *extra]
         if order.gift:
             rules.append("R8")
         bonus_txt = f" including a {bonus}% holiday bonus" if bonus else ""
-        return Decision("offer", rules, "waiting_on_customer",
-                        _reply(f"Your return of the {names} is on day {days}, after our {window}-day refund window "
-                               f"but within {late} days, so under R2 we can offer store credit of {dollars(credit)}"
-                               f"{bonus_txt} (after the {dollars(label)} label fee, R5) or an exchange. Please "
-                               "reply to let us know which you prefer."),
-                        amount_cents=credit, detail=detail)
+        return Decision(
+            "offer",
+            rules,
+            "waiting_on_customer",
+            _reply(
+                f"Your return of the {names} is on day {days}, after our {window}-day refund window "
+                f"but within {late} days, so under R2 we can offer store credit of {dollars(credit)}"
+                f"{bonus_txt} (after the {dollars(label)} label fee, R5) or an exchange. Please "
+                "reply to let us know which you prefer."
+            ),
+            amount_cents=credit,
+            detail=detail,
+        )
 
-    return Decision("decline", ["R2"], "solved",
-                    _reply(f"Thank you for getting in touch about the {names}. It was delivered {days} days ago, and "
-                           f"under R2 we cannot accept returns after day {late} unless the item is defective (R3)."),
-                    detail=detail)
+    return Decision(
+        "decline",
+        ["R2"],
+        "solved",
+        _reply(
+            f"Thank you for getting in touch about the {names}. It was delivered {days} days ago, and "
+            f"under R2 we cannot accept returns after day {late} unless the item is defective (R3)."
+        ),
+        detail=detail,
+    )
 
 
 def _values(items: list[ReturnItem], ex: Extracted, params: dict) -> tuple[dict[str, int], list[str]]:
@@ -246,8 +331,19 @@ def _cap(items: list[ReturnItem], per_line: dict[str, int]) -> int:
     return sum(per_line.values())
 
 
-def _money(action: str, rules: list[str], amount: int, items: list[ReturnItem], order: Order, params: dict,
-           detail: dict, *, why: str, label: int = 0, ship: int = 0) -> Decision:
+def _money(
+    action: str,
+    rules: list[str],
+    amount: int,
+    items: list[ReturnItem],
+    order: Order,
+    params: dict,
+    detail: dict,
+    *,
+    why: str,
+    label: int = 0,
+    ship: int = 0,
+) -> Decision:
     amount = max(0, amount)
     per_line, _ = _values(items, Extracted(missing_parts="R7" in rules), params)
     _cap(items, per_line)
@@ -266,17 +362,25 @@ def _money(action: str, rules: list[str], amount: int, items: list[ReturnItem], 
     names = ", ".join(i.label for i in items)
     verb = "refund" if action == "refund" else "store credit"
     if amount == 0:
-        return Decision("decline", rules, "solved",
-                        _reply(f"Under our refund cap (R6) nothing remains to {verb} on the {names}."), detail=detail)
+        return Decision(
+            "decline",
+            rules,
+            "solved",
+            _reply(f"Under our refund cap (R6) nothing remains to {verb} on the {names}."),
+            detail=detail,
+        )
     if "R12" in rules:
         why += " A kit part is valued at its share of the kit price by list price (R12)."
     if "R7" in rules:
-        why += (f" Because parts it was sold with are missing, {params.get('incomplete_deduction_pct', 15)}% is "
-                "deducted on that item (R7).")
+        why += (
+            f" Because parts it was sold with are missing, {params.get('incomplete_deduction_pct', 15)}% is "
+            "deducted on that item (R7)."
+        )
     text = f"{why} We are issuing a {verb} of {dollars(amount)} for the {names}"
     text += " to your original payment method." if action == "refund" else "."
-    return Decision(action, rules, "solved", _reply(text), amount_cents=amount, splits=splits,
-                    needs_approval=needs, detail=detail)
+    return Decision(
+        action, rules, "solved", _reply(text), amount_cents=amount, splits=splits, needs_approval=needs, detail=detail
+    )
 
 
 def _person(why: str) -> Decision:
@@ -289,23 +393,29 @@ def _reply(body: str) -> str:
 
 def rejected_reply(action: str = "refund") -> str:
     what = "store credit" if action == "credit" else "refund"
-    return _reply(f"Thank you for your patience. The {what} for your return needs approval above our limit (R10), "
-                  "and it was not approved. A member of our team will contact you about the next steps.")
+    return _reply(
+        f"Thank you for your patience. The {what} for your return needs approval above our limit (R10), "
+        "and it was not approved. A member of our team will contact you about the next steps."
+    )
 
 
 def approval_reply(decision_reply: str, rules: list[str]) -> str:
     if "R10" in rules and "(R10)" not in decision_reply:
-        return decision_reply.replace(f"\n\n{SIGNATURE}",
-                                      f" This was approved by our team as required for amounts over our approval "
-                                      f"limit (R10).\n\n{SIGNATURE}")
+        return decision_reply.replace(
+            f"\n\n{SIGNATURE}",
+            f" This was approved by our team as required for amounts over our approval limit (R10).\n\n{SIGNATURE}",
+        )
     return decision_reply
 
 
 def ask_identification_reply() -> str:
-    return _reply("Thanks for your message. To look into your return we need your order number, or the email "
-                  "address the order was placed with (R9). Please reply with either one.")
+    return _reply(
+        "Thanks for your message. To look into your return we need your order number, or the email "
+        "address the order was placed with (R9). Please reply with either one."
+    )
 
 
 def which_item_reply(names: list[str]) -> str:
-    return _reply("Thanks for your message. Which item would you like to return? Your order has: "
-                  + ", ".join(names) + ".")
+    return _reply(
+        "Thanks for your message. Which item would you like to return? Your order has: " + ", ".join(names) + "."
+    )

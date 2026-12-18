@@ -45,18 +45,72 @@ from harness.ledger.writer import Ledger
 log = logging.getLogger("vdh.examiner.gate")
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-CLOCK_CALLS = {("datetime", "now"), ("datetime", "utcnow"), ("datetime", "today"), ("date", "today"),
-               ("time", "time"), ("time", "time_ns")}
-BANNED_CALLS = {("os", "system"), ("os", "popen"), ("os", "fork"), ("os", "exec"), ("os", "spawnv")}
-BANNED_MODULES = {"subprocess", "socket", "ctypes", "multiprocessing", "requests", "httpx", "urllib", "http",
-                  "aiohttp", "shutil", "pty", "asyncio.subprocess"}
-ALLOWED_IMPORTS = {
-    "__future__", "abc", "collections", "copy", "dataclasses", "datetime", "decimal", "enum", "fractions",
-    "functools", "hashlib", "itertools", "json", "logging", "math", "operator", "re", "statistics", "string",
-    "textwrap", "typing", "zoneinfo", "unicodedata", "uuid", "pydantic", "app", "kernel", "domain",
+CLOCK_CALLS = {
+    ("datetime", "now"),
+    ("datetime", "utcnow"),
+    ("datetime", "today"),
+    ("date", "today"),
+    ("time", "time"),
+    ("time", "time_ns"),
 }
-HARD_CLASSES = {"negative", "boundary", "dup_request", "dup_event", "concurrent_dup", "outage_recover",
-                "outage_deferred", "resend_new_id", "injection", "missing_identification", "unknown_kind"}
+BANNED_CALLS = {("os", "system"), ("os", "popen"), ("os", "fork"), ("os", "exec"), ("os", "spawnv")}
+BANNED_MODULES = {
+    "subprocess",
+    "socket",
+    "ctypes",
+    "multiprocessing",
+    "requests",
+    "httpx",
+    "urllib",
+    "http",
+    "aiohttp",
+    "shutil",
+    "pty",
+    "asyncio.subprocess",
+}
+ALLOWED_IMPORTS = {
+    "__future__",
+    "abc",
+    "collections",
+    "copy",
+    "dataclasses",
+    "datetime",
+    "decimal",
+    "enum",
+    "fractions",
+    "functools",
+    "hashlib",
+    "itertools",
+    "json",
+    "logging",
+    "math",
+    "operator",
+    "re",
+    "statistics",
+    "string",
+    "textwrap",
+    "typing",
+    "zoneinfo",
+    "unicodedata",
+    "uuid",
+    "pydantic",
+    "app",
+    "kernel",
+    "domain",
+}
+HARD_CLASSES = {
+    "negative",
+    "boundary",
+    "dup_request",
+    "dup_event",
+    "concurrent_dup",
+    "outage_recover",
+    "outage_deferred",
+    "resend_new_id",
+    "injection",
+    "missing_identification",
+    "unknown_kind",
+}
 SOFT_PASS_RATE = 0.95
 
 
@@ -107,8 +161,10 @@ def static_checks(release_dir: Path) -> tuple[list[StaticFinding], bool]:
     hits = static_scan(files, rel)
     scope = "app/domain" if hard else f"app/* minus {sorted(PLUMBING)} (advisory: no app/domain package)"
     out = []
-    for rule, key, what in (("no_clock_in_domain", "clock", "clock reads"),
-                            ("import_allowlist", "imports", "imports/calls outside the allowlist")):
+    for rule, key, what in (
+        ("no_clock_in_domain", "clock", "clock reads"),
+        ("import_allowlist", "imports", "imports/calls outside the allowlist"),
+    ):
         h = hits[key]
         ok = not h or not hard
         detail = f"{scope}: " + ("none" if not h else f"{len(h)} {what}: " + "; ".join(h[:8]))
@@ -148,16 +204,19 @@ def _detail_feedback(failing: list[CheckResult], by_id: dict[str, Check]) -> lis
         if t is None:
             continue
         did = "; ".join(f"{o.get('tool')}({_short_args(o.get('args'))})" for o in (t.observed or [])[:6]) or "no calls"
-        out.append(f"{'/'.join(c.covers)} [examiner scenario: {c.rationale[:220]}] expected: "
-                   f"{' | '.join(f[:160] for f in t.failures[:3])}; the app did: {did}")
+        out.append(
+            f"{'/'.join(c.covers)} [examiner scenario: {c.rationale[:220]}] expected: "
+            f"{' | '.join(f[:160] for f in t.failures[:3])}; the app did: {did}"
+        )
     return out
 
 
 def _short_args(a: Any) -> str:
     if not isinstance(a, dict):
         return ""
-    keep = {k: v for k, v in a.items()
-            if k not in ("idempotency_key", "text", "reason") and not isinstance(v, dict | list)}
+    keep = {
+        k: v for k, v in a.items() if k not in ("idempotency_key", "text", "reason") and not isinstance(v, dict | list)
+    }
     return ", ".join(f"{k}={v}" for k, v in list(keep.items())[:5])
 
 
@@ -206,11 +265,17 @@ class GateOutcome:
 def release_fingerprint(release_dir: Path) -> str:
     rel = Path(release_dir).resolve()
     try:
-        top = subprocess.run(["git", "-C", str(rel), "rev-parse", "--show-toplevel"], capture_output=True,
-                             text=True, timeout=10, check=False).stdout.strip()
+        top = subprocess.run(
+            ["git", "-C", str(rel), "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        ).stdout.strip()
         if top and Path(top).resolve() == rel:
-            sha = subprocess.run(["git", "-C", str(rel), "rev-parse", "HEAD"], capture_output=True, text=True,
-                                 timeout=10, check=False).stdout.strip()
+            sha = subprocess.run(
+                ["git", "-C", str(rel), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10, check=False
+            ).stdout.strip()
             if sha:
                 return sha
     except (OSError, subprocess.SubprocessError):
@@ -223,8 +288,9 @@ def release_fingerprint(release_dir: Path) -> str:
 
 
 def check_set_sha(checks: list[Check]) -> str:
-    return sha256_hex(canonical(sorted((c.model_dump(mode="json", by_alias=True) for c in checks),
-                                       key=lambda d: d["check_id"])))
+    return sha256_hex(
+        canonical(sorted((c.model_dump(mode="json", by_alias=True) for c in checks), key=lambda d: d["check_id"]))
+    )
 
 
 async def run_gate(cfg: GateConfig) -> GateOutcome:
@@ -232,8 +298,9 @@ async def run_gate(cfg: GateConfig) -> GateOutcome:
     rel = Path(cfg.release_dir).resolve()
     if cfg.checks_dir is not None:
         assert_separate(cfg.checks_dir, rel)
-    run_cfg = cfg.run or RunConfig(release_dir=rel, catalogue=cfg.catalogue, product_id=cfg.product_id,
-                                   version=cfg.version)
+    run_cfg = cfg.run or RunConfig(
+        release_dir=rel, catalogue=cfg.catalogue, product_id=cfg.product_id, version=cfg.version
+    )
     run_cfg.release_dir = rel
     reasons: list[str] = []
     feedback: list[str] = []
@@ -256,8 +323,12 @@ async def run_gate(cfg: GateConfig) -> GateOutcome:
     failing_ids = {r.check_id for r in all_results if not passed(r)}
     for r in all_results:  # a derived check whose base fails says nothing new: the base failure already counts
         c = by_id[r.check_id]
-        if r.check_id in failing_ids and c.origin == "template" and c.derived_from in failing_ids \
-                and r.check_id not in quarantined:
+        if (
+            r.check_id in failing_ids
+            and c.origin == "template"
+            and c.derived_from in failing_ids
+            and r.check_id not in quarantined
+        ):
             quarantined[r.check_id] = "its base check fails too"
     results = [r for r in all_results if r.check_id not in quarantined]
     gate_checks = [c for c in cfg.checks if c.check_id not in quarantined]
@@ -291,8 +362,7 @@ async def run_gate(cfg: GateConfig) -> GateOutcome:
     active = list(cfg.rules) or sorted({r for c in cfg.checks for r in c.covers if r not in CROSS_CUTTING})
     uncovered = [r for r in active if not coverage.get(r)]
     if uncovered:
-        reasons.append(f"{'advisory: ' if cfg.model_checks_advisory else ''}rules without a passing check: "
-                       f"{uncovered}")
+        reasons.append(f"{'advisory: ' if cfg.model_checks_advisory else ''}rules without a passing check: {uncovered}")
     money_k = min((len([t for t in r.trials if not t.label]) for r in results if r.money), default=0)
 
     # 4. mutation (only meaningful once the checks pass)
@@ -302,15 +372,19 @@ async def run_gate(cfg: GateConfig) -> GateOutcome:
     mutation_hard = (rel / "app" / "domain").is_dir()
     if (cfg.max_mutants > 0 or cfg.plants) and not hard_fail:
         passing_ids = {r.check_id for r in results if passed(r)}
-        mutation = await run_mutation(rel, [c for c in gate_checks if c.check_id in passing_ids], run_cfg,
-                                      max_mutants=cfg.max_mutants,
-                                      time_budget_s=cfg.mutation_time_s, plants=cfg.plants)
+        mutation = await run_mutation(
+            rel,
+            [c for c in gate_checks if c.check_id in passing_ids],
+            run_cfg,
+            max_mutants=cfg.max_mutants,
+            time_budget_s=cfg.mutation_time_s,
+            plants=cfg.plants,
+        )
         score = mutation.score("syntactic")
         sem = [m for m in mutation.mutants if m.kind == "semantic" and m.status in ("killed", "survived")]
         semantic_ok = all(m.status == "killed" for m in sem) if sem else None
         if semantic_ok is False:
-            reasons.append("planted mutant(s) survived: "
-                           + ", ".join(m.operator for m in sem if m.status != "killed"))
+            reasons.append("planted mutant(s) survived: " + ", ".join(m.operator for m in sem if m.status != "killed"))
         for m in mutation.mutants:
             if m.status == "equivalent":
                 reasons.append(f"listed as equivalent (excluded from the score): {m.operator}: {m.equivalence_reason}")
@@ -321,9 +395,13 @@ async def run_gate(cfg: GateConfig) -> GateOutcome:
         reasons.append("mutation testing skipped: hidden checks fail")
 
     mutation_blocks = mutation_hard and not cfg.model_checks_advisory
-    hard_ok = (not hard_fail and (not uncovered or cfg.model_checks_advisory) and all(f.ok for f in static)
-               and semantic_ok is not False
-               and (score is None or score >= cfg.min_mutation_score or not mutation_blocks))
+    hard_ok = (
+        not hard_fail
+        and (not uncovered or cfg.model_checks_advisory)
+        and all(f.ok for f in static)
+        and semantic_ok is not False
+        and (score is None or score >= cfg.min_mutation_score or not mutation_blocks)
+    )
     clean = not advisory_fail and not uncovered and not soft_missed
     if hard_ok and clean:
         verdict = "release"
@@ -336,13 +414,26 @@ async def run_gate(cfg: GateConfig) -> GateOutcome:
 
     gate_id = new_id("gate")
     record = GateRecord(
-        gate_id=gate_id, product_id=cfg.product_id, version=cfg.version, commit_sha=release_fingerprint(rel),
-        mold_version=cfg.mold_version, checks_commit=cfg.checks_commit, check_set_sha256=check_set_sha(cfg.checks),
-        started_at=started, ended_at=datetime.now(UTC), static=static, results=all_results, rule_coverage=coverage,
-        uncovered_rules=uncovered, money_checks_k=money_k,
+        gate_id=gate_id,
+        product_id=cfg.product_id,
+        version=cfg.version,
+        commit_sha=release_fingerprint(rel),
+        mold_version=cfg.mold_version,
+        checks_commit=cfg.checks_commit,
+        check_set_sha256=check_set_sha(cfg.checks),
+        started_at=started,
+        ended_at=datetime.now(UTC),
+        static=static,
+        results=all_results,
+        rule_coverage=coverage,
+        uncovered_rules=uncovered,
+        money_checks_k=money_k,
         mutation_score=Decimal(f"{score:.4f}") if score is not None else None,
-        semantic_mutants_killed=semantic_ok, verdict=verdict, reasons=reasons,
-        feedback_to_builder=_safe_feedback(feedback, cfg.checks) if verdict != "release" else [])
+        semantic_mutants_killed=semantic_ok,
+        verdict=verdict,
+        reasons=reasons,
+        feedback_to_builder=_safe_feedback(feedback, cfg.checks) if verdict != "release" else [],
+    )
 
     # 5. records: examiner-side files + ledger rows
     edir = examiner_dir(cfg.product_id, cfg.workdir)
@@ -357,24 +448,57 @@ async def run_gate(cfg: GateConfig) -> GateOutcome:
         mdir = edir / "mutation" / cfg.version
         mdir.mkdir(parents=True, exist_ok=True)
         mutation_path = mdir / f"{gate_id}.json"
-        mutation_path.write_text(json.dumps({
-            "product_id": cfg.product_id, "version": cfg.version, "score": score,
-            "candidates_total": mutation.candidates_total, "skipped_for_time": mutation.skipped_for_time,
-            "duration_s": round(mutation.duration_s, 1), "hard": mutation_hard,
-            "mutants": [m.model_dump(mode="json") for m in mutation.mutants]}, indent=1) + "\n", encoding="utf-8")
+        mutation_path.write_text(
+            json.dumps(
+                {
+                    "product_id": cfg.product_id,
+                    "version": cfg.version,
+                    "score": score,
+                    "candidates_total": mutation.candidates_total,
+                    "skipped_for_time": mutation.skipped_for_time,
+                    "duration_s": round(mutation.duration_s, 1),
+                    "hard": mutation_hard,
+                    "mutants": [m.model_dump(mode="json") for m in mutation.mutants],
+                },
+                indent=1,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
         sem_all = [m for m in mutation.mutants if m.kind == "semantic" and m.status != "invalid"]
-        ledger.append(MutationSummary(
-            mutation_run_id=new_id("mut"), stage_run_id=stage_run_id, product_id=cfg.product_id,
-            version=cfg.version, total=len(mutation.mutants), killed=mutation.killed, survived=mutation.survived,
-            equivalent=sum(1 for m in mutation.mutants if m.status == "equivalent"),
-            semantic_total=len(sem_all), semantic_killed=sum(1 for m in sem_all if m.status == "killed"),
-            report_path=str(mutation_path)))
-    ledger.append(GateSummary(
-        gate_id=gate_id, stage_run_id=stage_run_id, product_id=cfg.product_id, version=cfg.version,
-        commit_sha=record.commit_sha, checks_commit=cfg.checks_commit, verdict=verdict, rules_total=len(active),
-        rules_covered=len(active) - len(uncovered), checks_total=len(results),
-        checks_passed=sum(1 for r in results if passed(r)), money_checks_k=money_k,
-        mutation_score=record.mutation_score, record_path=str(record_path)))
+        ledger.append(
+            MutationSummary(
+                mutation_run_id=new_id("mut"),
+                stage_run_id=stage_run_id,
+                product_id=cfg.product_id,
+                version=cfg.version,
+                total=len(mutation.mutants),
+                killed=mutation.killed,
+                survived=mutation.survived,
+                equivalent=sum(1 for m in mutation.mutants if m.status == "equivalent"),
+                semantic_total=len(sem_all),
+                semantic_killed=sum(1 for m in sem_all if m.status == "killed"),
+                report_path=str(mutation_path),
+            )
+        )
+    ledger.append(
+        GateSummary(
+            gate_id=gate_id,
+            stage_run_id=stage_run_id,
+            product_id=cfg.product_id,
+            version=cfg.version,
+            commit_sha=record.commit_sha,
+            checks_commit=cfg.checks_commit,
+            verdict=verdict,
+            rules_total=len(active),
+            rules_covered=len(active) - len(uncovered),
+            checks_total=len(results),
+            checks_passed=sum(1 for r in results if passed(r)),
+            money_checks_k=money_k,
+            mutation_score=record.mutation_score,
+            record_path=str(record_path),
+        )
+    )
     return GateOutcome(record, record_path, mutation, mutation_path)
 
 
@@ -414,15 +538,20 @@ def summary_lines(out: GateOutcome) -> list[str]:
     r = out.record
     total = len(r.results)
     ok = sum(1 for x in r.results if passed(x))
-    lines = [f"verdict: {r.verdict}", f"checks: {ok}/{total} passed (money pass^{r.money_checks_k} + concurrent)",
-             f"rules covered: {len(r.rule_coverage) - len([k for k, v in r.rule_coverage.items() if not v])}, "
-             f"uncovered: {r.uncovered_rules}"]
+    lines = [
+        f"verdict: {r.verdict}",
+        f"checks: {ok}/{total} passed (money pass^{r.money_checks_k} + concurrent)",
+        f"rules covered: {len(r.rule_coverage) - len([k for k, v in r.rule_coverage.items() if not v])}, "
+        f"uncovered: {r.uncovered_rules}",
+    ]
     if out.mutation is not None:
         m = out.mutation
         sem = [x for x in m.mutants if x.kind == "semantic" and x.status != "invalid"]
-        lines.append(f"mutation: score {r.mutation_score} ({m.killed} killed / {m.survived} survived of "
-                     f"{len(m.mutants)}; {m.candidates_total} candidates); planted killed "
-                     f"{sum(1 for x in sem if x.status == 'killed')}/{len(sem)}")
+        lines.append(
+            f"mutation: score {r.mutation_score} ({m.killed} killed / {m.survived} survived of "
+            f"{len(m.mutants)}; {m.candidates_total} candidates); planted killed "
+            f"{sum(1 for x in sem if x.status == 'killed')}/{len(sem)}"
+        )
     lines += [f"reason: {x}" for x in r.reasons]
     lines += [f"feedback: {x}" for x in r.feedback_to_builder]
     lines.append(f"record: {out.record_path}")

@@ -41,15 +41,23 @@ def build_desk(client=None) -> Desk:
 
         # Incident 003 (run 01a27ed9): world calls took 32–39 s; a 20 s timeout meant no call could finish
         # and every retry added load. Wait long, retry little.
-        client = WorldClient(os.environ["VDH_WORLD_MCP_URL"], os.environ["VDH_APP_TOKEN"],
-                             timeout_s=float(os.environ.get("VDH_WORLD_TIMEOUT_S", "90")), max_attempts=2)
+        client = WorldClient(
+            os.environ["VDH_WORLD_MCP_URL"],
+            os.environ["VDH_APP_TOKEN"],
+            timeout_s=float(os.environ.get("VDH_WORLD_TIMEOUT_S", "90")),
+            max_attempts=2,
+        )
     policy = load_policy()
     units = policy.get("money_units", "minor")
     state = State(os.environ.get("VDH_STATE_DB") or HERE / "state.db")
-    return Desk(WorldAdapter(client, money_units=units), state, policy,
-                version=os.environ.get("VDH_VERSION", "0.0.0"),
-                log_dir=os.environ.get("VDH_LOG_DIR") or None,
-                response_budget_s=float(os.environ.get("VDH_RESPONSE_BUDGET_S", "75")))
+    return Desk(
+        WorldAdapter(client, money_units=units),
+        state,
+        policy,
+        version=os.environ.get("VDH_VERSION", "0.0.0"),
+        log_dir=os.environ.get("VDH_LOG_DIR") or None,
+        response_budget_s=float(os.environ.get("VDH_RESPONSE_BUDGET_S", "75")),
+    )
 
 
 def create_app(desk: Desk) -> Starlette:
@@ -82,9 +90,10 @@ def create_app(desk: Desk) -> Starlette:
             ok = bool(desk.policy.get("rule_sets"))
         except Exception as e:
             return JSONResponse({"ok": False, "error": str(e)}, status_code=503)
-        return JSONResponse({"ok": ok, "version": desk.version,
-                             "rule_sets": [r["id"] for r in desk.policy["rule_sets"]]},
-                            status_code=200 if ok else 503)
+        return JSONResponse(
+            {"ok": ok, "version": desk.version, "rule_sets": [r["id"] for r in desk.policy["rule_sets"]]},
+            status_code=200 if ok else 503,
+        )
 
     async def drain(_: Request) -> JSONResponse:
         desk.draining = True

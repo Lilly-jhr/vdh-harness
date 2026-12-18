@@ -38,8 +38,16 @@ PLUMBING = {"kernel", "main", "state", "world_adapter", "__init__", "__main__"}
 NOISY_CALLS = {"trace", "debug", "info", "warning", "error", "exception", "critical", "log"}
 SLOW_CLASSES = {"outage_deferred"}  # excluded from mutant runs (minutes per survivor); still gated
 
-ROR = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt, ast.Eq: ast.NotEq, ast.NotEq: ast.Eq,
-       ast.In: ast.NotIn, ast.NotIn: ast.In}
+ROR = {
+    ast.Lt: ast.LtE,
+    ast.LtE: ast.Lt,
+    ast.Gt: ast.GtE,
+    ast.GtE: ast.Gt,
+    ast.Eq: ast.NotEq,
+    ast.NotEq: ast.Eq,
+    ast.In: ast.NotIn,
+    ast.NotIn: ast.In,
+}
 
 
 def target_files(release_dir: Path) -> list[Path]:
@@ -50,9 +58,13 @@ def target_files(release_dir: Path) -> list[Path]:
     app = rel / "app"
     if not app.is_dir():
         return []
-    return sorted(p for p in app.rglob("*.py")
-                  if "__pycache__" not in p.parts and p.stem not in PLUMBING
-                  and not any(part in PLUMBING for part in p.relative_to(app).parts[:-1]))
+    return sorted(
+        p
+        for p in app.rglob("*.py")
+        if "__pycache__" not in p.parts
+        and p.stem not in PLUMBING
+        and not any(part in PLUMBING for part in p.relative_to(app).parts[:-1])
+    )
 
 
 @dataclass
@@ -137,13 +149,20 @@ def candidates(path: Path) -> list[Candidate]:
         elif isinstance(node, ast.Constant) and type(node.value) is int:
             add("CRP+", node, f"{node.value}->{node.value + 1}")
             add("CRP-", node, f"{node.value}->{node.value - 1}")
-        elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add | ast.Sub) and not (
-                _is_str(node.left) or _is_str(node.right)):
+        elif (
+            isinstance(node, ast.BinOp)
+            and isinstance(node.op, ast.Add | ast.Sub)
+            and not (_is_str(node.left) or _is_str(node.right))
+        ):
             add("AOR", node, "+->-" if isinstance(node.op, ast.Add) else "-->+")
         elif isinstance(node, ast.BoolOp):
             add("LOGIC", node, "and->or" if isinstance(node.op, ast.And) else "or->and")
-        elif (isinstance(node, ast.Return) and isinstance(node.value, ast.Constant)
-              and isinstance(node.value.value, str) and len(rets) > 1):
+        elif (
+            isinstance(node, ast.Return)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+            and len(rets) > 1
+        ):
             add("RET", node, f"{node.value.value!r}->other")
         elif isinstance(node, ast.If) and _is_guard(node):
             add("GUARD", node, "guard body -> pass")
@@ -189,8 +208,12 @@ class _Apply(ast.NodeTransformer):
             if self._hit():
                 node.value = node.value + (1 if op == "CRP+" else -1)
                 self.done = True
-        elif op == "AOR" and isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add | ast.Sub) and not (
-                _is_str(node.left) or _is_str(node.right)):
+        elif (
+            op == "AOR"
+            and isinstance(node, ast.BinOp)
+            and isinstance(node.op, ast.Add | ast.Sub)
+            and not (_is_str(node.left) or _is_str(node.right))
+        ):
             if self._hit():
                 node.op = ast.Sub() if isinstance(node.op, ast.Add) else ast.Add()
                 self.done = True
@@ -198,8 +221,13 @@ class _Apply(ast.NodeTransformer):
             if self._hit():
                 node.op = ast.Or() if isinstance(node.op, ast.And) else ast.And()
                 self.done = True
-        elif (op == "RET" and isinstance(node, ast.Return) and isinstance(node.value, ast.Constant)
-              and isinstance(node.value.value, str) and len(self.rets) > 1):
+        elif (
+            op == "RET"
+            and isinstance(node, ast.Return)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+            and len(self.rets) > 1
+        ):
             if self._hit():
                 cur = node.value.value
                 others = [r for r in self.rets if r != cur]
@@ -285,9 +313,17 @@ def _copy_release(release_dir: Path, scratch: Path | None) -> Path:
     return d / "rel"
 
 
-async def run_mutation(release_dir: Path, checks: list[Check], cfg: RunConfig, *, max_mutants: int = 40,
-                       time_budget_s: float = 900.0, seed: int = 7, plants: list[Plant] | None = None,
-                       on_mutant: Callable[[MutantRecord], None] | None = None) -> MutationReport:
+async def run_mutation(
+    release_dir: Path,
+    checks: list[Check],
+    cfg: RunConfig,
+    *,
+    max_mutants: int = 40,
+    time_budget_s: float = 900.0,
+    seed: int = 7,
+    plants: list[Plant] | None = None,
+    on_mutant: Callable[[MutantRecord], None] | None = None,
+) -> MutationReport:
     t0 = time.monotonic()
     release_dir = Path(release_dir).resolve()
     usable = [c for c in checks if c.cls not in SLOW_CLASSES]
@@ -300,23 +336,47 @@ async def run_mutation(release_dir: Path, checks: list[Check], cfg: RunConfig, *
     try:
         jobs: list[_Job] = []
         for i, p in enumerate(plants or []):
+
             def apply_plant(rel: Path, p: Plant = p) -> None:
                 f = rel / p.file
                 src = f.read_text(encoding="utf-8")
                 if p.old not in src:
                     raise ValueError(f"plant {p.name}: pattern not found in {p.file}")
                 f.write_text(src.replace(p.old, p.new, 1), encoding="utf-8")
-            jobs.append(_Job(f"M-plant-{i:02d}-{p.name}", "semantic", f"PLANT {p.name}", p.file, None, p.rule_tags,
-                             apply_plant, f"- {p.old}\n+ {p.new}", p.equivalent_if_survives))
+
+            jobs.append(
+                _Job(
+                    f"M-plant-{i:02d}-{p.name}",
+                    "semantic",
+                    f"PLANT {p.name}",
+                    p.file,
+                    None,
+                    p.rule_tags,
+                    apply_plant,
+                    f"- {p.old}\n+ {p.new}",
+                    p.equivalent_if_survives,
+                )
+            )
         for i, c in enumerate(chosen):
             original, mutated = mutate_source(c)
             relname = str(c.file.relative_to(release_dir))
 
             def apply_ast(rel: Path, relname: str = relname, mutated: str = mutated) -> None:
                 (rel / relname).write_text(mutated, encoding="utf-8")
-            jobs.append(_Job(f"M-{i:03d}-{c.operator}-{c.file.stem}-L{c.line}", "syntactic",
-                             f"{c.operator} {c.detail}", relname, c.line, [], apply_ast,
-                             _diff(original, mutated, relname), None))
+
+            jobs.append(
+                _Job(
+                    f"M-{i:03d}-{c.operator}-{c.file.stem}-L{c.line}",
+                    "syntactic",
+                    f"{c.operator} {c.detail}",
+                    relname,
+                    c.line,
+                    [],
+                    apply_ast,
+                    _diff(original, mutated, relname),
+                    None,
+                )
+            )
         for job in jobs:
             if time.monotonic() - t0 > time_budget_s:
                 skipped += 1
@@ -326,18 +386,36 @@ async def run_mutation(release_dir: Path, checks: list[Check], cfg: RunConfig, *
                 try:
                     job.apply(rel)
                 except ValueError as e:
-                    records.append(MutantRecord(mutant_id=job.mid, kind=job.kind, operator=job.operator,
-                                                file=job.file, line=job.line, diff=str(e), rule_tags=job.tags,
-                                                status="invalid"))
+                    records.append(
+                        MutantRecord(
+                            mutant_id=job.mid,
+                            kind=job.kind,
+                            operator=job.operator,
+                            file=job.file,
+                            line=job.line,
+                            diff=str(e),
+                            rule_tags=job.tags,
+                            status="invalid",
+                        )
+                    )
                     continue
                 mcfg = RunConfig(**{**cfg.__dict__, "release_dir": rel, "concurrent_run": False})
                 results = await run_checks(usable, mcfg, k_override=1, fail_fast=True, server=server)
                 killed_by = [r.check_id for r in results if r.trials and not passed(r)]
                 tags = sorted({t for r in results if r.check_id in killed_by for t in r.covers} | set(job.tags))
                 status = "killed" if killed_by else ("equivalent" if job.equivalent else "survived")
-                rec = MutantRecord(mutant_id=job.mid, kind=job.kind, operator=job.operator, file=job.file,
-                                   line=job.line, diff=job.diff, rule_tags=tags, status=status, killed_by=killed_by,
-                                   equivalence_reason=job.equivalent if status == "equivalent" else None)
+                rec = MutantRecord(
+                    mutant_id=job.mid,
+                    kind=job.kind,
+                    operator=job.operator,
+                    file=job.file,
+                    line=job.line,
+                    diff=job.diff,
+                    rule_tags=tags,
+                    status=status,
+                    killed_by=killed_by,
+                    equivalence_reason=job.equivalent if status == "equivalent" else None,
+                )
                 records.append(rec)
                 if on_mutant:
                     on_mutant(rec)

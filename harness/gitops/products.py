@@ -325,7 +325,11 @@ def _git_stdin(cwd: Path, args: list[str], stdin: str, env: dict[str, str]) -> N
     }
     p = subprocess.run(
         ["git", "-c", "credential.helper=", "-c", "commit.gpgsign=false", *args],
-        cwd=cwd, env=base, input=stdin, capture_output=True, text=True,
+        cwd=cwd,
+        env=base,
+        input=stdin,
+        capture_output=True,
+        text=True,
     )
     if p.returncode != 0:
         raise GitHubError(f"git {args[0]} failed: {(p.stderr or p.stdout).strip()[:500]}")

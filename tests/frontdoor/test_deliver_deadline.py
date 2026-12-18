@@ -14,8 +14,13 @@ from harness.frontdoor.deliver import DeliverService
 from harness.frontdoor.relay import RelayClient
 from tests.fakes.fake_relay import FakeRelay, create_app
 
-ARGS = {"product_id": "p1", "request_id": "r1", "kind": "ticket.created",
-        "virtual_now": "2026-12-14T13:00:00+00:00", "payload": {"ticket_id": "TK-1"}}
+ARGS = {
+    "product_id": "p1",
+    "request_id": "r1",
+    "kind": "ticket.created",
+    "virtual_now": "2026-12-14T13:00:00+00:00",
+    "payload": {"ticket_id": "TK-1"},
+}
 
 
 class _SlowAppDeliver(DeliverService):
@@ -83,8 +88,16 @@ async def test_relay_sets_answer_by_from_the_item_deadline(tmp_path):
     relay = FakeRelay()
     deadline = time.time() + 60
     mid = relay.push({"kind": "call", "tool": "deliver", "arguments": {}, "deadline_ms": int(deadline * 1000)})
-    c = RelayClient("http://relay.test/api/mcp/relay", relay.key, Dispatcher(), concurrency=1, log_dir=tmp_path,
-                    wait_s=0.1, backoff=(0.01, 0.05), transport=httpx.ASGITransport(app=create_app(relay)))
+    c = RelayClient(
+        "http://relay.test/api/mcp/relay",
+        relay.key,
+        Dispatcher(),
+        concurrency=1,
+        log_dir=tmp_path,
+        wait_s=0.1,
+        backoff=(0.01, 0.05),
+        transport=httpx.ASGITransport(app=create_app(relay)),
+    )
     task = asyncio.create_task(c.run())
     try:
         for _ in range(200):

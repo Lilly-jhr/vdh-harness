@@ -44,14 +44,22 @@ def broken_copy(tmp_path: Path) -> Path:
 
 
 def gate_cfg(tmp_path: Path, rel: Path, checks, **kw) -> GateConfig:
-    return GateConfig(release_dir=rel, checks=checks, catalogue=CAT, rules=RULES, product_id="halden-desk",
-                      version=kw.pop("version", "1.0.0"), checks_dir=H, workdir=tmp_path / "work",
-                      ledger_root=tmp_path / "ledger", **kw)
+    return GateConfig(
+        release_dir=rel,
+        checks=checks,
+        catalogue=CAT,
+        rules=RULES,
+        product_id="halden-desk",
+        version=kw.pop("version", "1.0.0"),
+        checks_dir=H,
+        workdir=tmp_path / "work",
+        ledger_root=tmp_path / "ledger",
+        **kw,
+    )
 
 
 async def test_worked_examples_pass_on_the_current_app(tmp_path):
-    res = await run_checks(base_checks(), RunConfig(release_dir=APP, catalogue=CAT, scratch=tmp_path),
-                           k_override=1)
+    res = await run_checks(base_checks(), RunConfig(release_dir=APP, catalogue=CAT, scratch=tmp_path), k_override=1)
     assert [r.check_id for r in res if not passed(r)] == []
 
 
@@ -75,8 +83,7 @@ async def test_off_by_one_approval_limit_fails_with_rule_level_feedback(tmp_path
 @pytest.mark.slow
 async def test_gate_releases_the_current_halden_app(tmp_path):
     plants = [Plant(**p) for p in json.loads((H / "plants.json").read_text())][:2]
-    out = await run_gate(gate_cfg(tmp_path, APP, all_checks(), max_mutants=3, plants=plants,
-                                  min_mutation_score=0.0))
+    out = await run_gate(gate_cfg(tmp_path, APP, all_checks(), max_mutants=3, plants=plants, min_mutation_score=0.0))
     rec = out.record
     assert rec.verdict == "release", rec.reasons
     assert rec.uncovered_rules == [] and rec.money_checks_k >= 3
@@ -92,8 +99,9 @@ async def test_gate_releases_the_current_halden_app(tmp_path):
 @pytest.mark.slow
 async def test_planted_mutants_are_mostly_killed(tmp_path):
     plants = [Plant(**p) for p in json.loads((H / "plants.json").read_text())]
-    rep = await run_mutation(APP, all_checks(), RunConfig(release_dir=APP, catalogue=CAT, scratch=tmp_path),
-                             max_mutants=0, plants=plants)
+    rep = await run_mutation(
+        APP, all_checks(), RunConfig(release_dir=APP, catalogue=CAT, scratch=tmp_path), max_mutants=0, plants=plants
+    )
     valid = [m for m in rep.mutants if m.status != "invalid"]
     killed = [m for m in valid if m.status == "killed"]
     assert len(valid) >= 6, [m.diff for m in rep.mutants if m.status == "invalid"]
@@ -105,8 +113,9 @@ async def test_planted_mutants_are_mostly_killed(tmp_path):
 
 def test_mutation_operators_produce_valid_distinct_sources():
     files = target_files(APP)
-    assert {f.name for f in files} >= {"policy.py"} and not {"main.py", "state.py",
-                                                            "world_adapter.py"} & {f.name for f in files}
+    assert {f.name for f in files} >= {"policy.py"} and not {"main.py", "state.py", "world_adapter.py"} & {
+        f.name for f in files
+    }
     cands = [c for c in candidates(APP / "app" / "policy.py")]
     ops = {c.operator for c in cands}
     assert {"ROR", "CRP+", "CRP-", "LOGIC", "GUARD"} <= ops
@@ -121,8 +130,9 @@ def test_mutation_operators_produce_valid_distinct_sources():
 def test_static_scan_flags_clock_and_io_in_domain(tmp_path):
     dom = tmp_path / "rel" / "app" / "domain"
     dom.mkdir(parents=True)
-    (dom / "policy.py").write_text("import datetime, subprocess\nfrom decimal import Decimal\n"
-                                   "def f():\n    return datetime.datetime.now()\n")
+    (dom / "policy.py").write_text(
+        "import datetime, subprocess\nfrom decimal import Decimal\ndef f():\n    return datetime.datetime.now()\n"
+    )
     (dom / "ok.py").write_text("from app.domain import policy\nimport re\n")
     hits = static_scan(target_files(tmp_path / "rel"), tmp_path / "rel")
     assert any("datetime.datetime.now" in h for h in hits["clock"])

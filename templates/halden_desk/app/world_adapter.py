@@ -127,8 +127,9 @@ def _open_envelope(tool: str, res: Any) -> Any:
     if not (isinstance(res, dict) and "ok" in res and ("data" in res or "error" in res)):
         return res
     data = res.get("data")
-    if res.get("ok") is False or (isinstance(data, dict) and str(data.get("status", "ok")).lower()
-                                  not in ("ok", "success", "accepted", "done")):
+    if res.get("ok") is False or (
+        isinstance(data, dict) and str(data.get("status", "ok")).lower() not in ("ok", "success", "accepted", "done")
+    ):
         err = res.get("error") or (data.get("error") if isinstance(data, dict) else None) or data
         text = json.dumps(err, default=str) if not isinstance(err, str) else err
         retry = any(s in text.lower() for s in ("503", "unavailable", "timeout", "outage", "try again", "429"))
@@ -168,8 +169,9 @@ def _channel(name: str) -> str:
 
 
 class WorldAdapter:
-    def __init__(self, client: Client, *, money_units: str = "minor",
-                 on_call: Callable[[dict[str, Any]], None] | None = None):
+    def __init__(
+        self, client: Client, *, money_units: str = "minor", on_call: Callable[[dict[str, Any]], None] | None = None
+    ):
         self.client = client
         self.units = money_units
         self.on_call = on_call or (lambda rec: None)
@@ -319,8 +321,23 @@ class WorldAdapter:
 
     def _parse_line(self, lr: dict, i: int) -> Line:
         u = self.units
-        price = _money(lr, ("paid", "price_paid", "paid_cents", "price_paid_cents", "amount_paid", "price_cents",
-                            "price", "amount"), u) or 0
+        price = (
+            _money(
+                lr,
+                (
+                    "paid",
+                    "price_paid",
+                    "paid_cents",
+                    "price_paid_cents",
+                    "amount_paid",
+                    "price_cents",
+                    "price",
+                    "amount",
+                ),
+                u,
+            )
+            or 0
+        )
         refunded = _money(lr, ("refunded", "refunded_cents", "amount_refunded"), u) or 0
         credited = _money(lr, ("credited", "credited_cents"), u) or 0
         remaining = _money(lr, ("remaining", "remaining_cents", "remaining_paid", "remaining_paid_cents"), u)
@@ -328,10 +345,13 @@ class WorldAdapter:
         parts = []
         for pr in _first(lr, "kit_parts", "parts", "components", default=[]) or []:
             if isinstance(pr, dict):
-                parts.append(KitPart(
-                    name=str(_first(pr, "name", "title", "product", "sku", default="part")),
-                    list_cents=_money(pr, ("list_price", "list_price_cents", "list_cents", "price"), u) or 0,
-                    id=str(_first(pr, "sku", "id", "part_id", default="")) or None))
+                parts.append(
+                    KitPart(
+                        name=str(_first(pr, "name", "title", "product", "sku", default="part")),
+                        list_cents=_money(pr, ("list_price", "list_price_cents", "list_cents", "price"), u) or 0,
+                        id=str(_first(pr, "sku", "id", "part_id", default="")) or None,
+                    )
+                )
         return Line(
             id=str(_first(lr, "line_id", "id", default=f"line-{i + 1}")),
             name=str(_first(lr, "name", "title", "product", "description", "item", "sku", default="item")),
@@ -365,8 +385,9 @@ class WorldAdapter:
         ship_line: Line | None = None
         raw_lines = _first(d, "lines", "items", "line_items", default=[]) or []
         if isinstance(raw_lines, dict):  # the Halden world keys lines by line id: {"L1": {...}}
-            raw_lines = [({"line_id": k, **v} if isinstance(v, dict) and "line_id" not in v else v)
-                         for k, v in raw_lines.items()]
+            raw_lines = [
+                ({"line_id": k, **v} if isinstance(v, dict) and "line_id" not in v else v) for k, v in raw_lines.items()
+            ]
         for i, lr in enumerate(raw_lines):
             if not isinstance(lr, dict):
                 continue
@@ -389,17 +410,25 @@ class WorldAdapter:
             remaining = _money(d, ("remaining", "remaining_cents"), u)
             if remaining is not None:
                 refunded = max(0, paid - remaining)
-            lines.append(Line(id="order", name=str(_first(d, "item", "product", "description", default="order")),
-                              price_cents=paid, refunded_cents=refunded))
+            lines.append(
+                Line(
+                    id="order",
+                    name=str(_first(d, "item", "product", "description", default="order")),
+                    price_cents=paid,
+                    refunded_cents=refunded,
+                )
+            )
         return Order(
             id=str(_first(d, "order_id", "id", "number", default=order_id or "")),
             email=str(email).strip().lower() if email else None,
             gift=_truthy(_first(d, "gift", "is_gift", "gift_order", default=False)),
-            delivered_on=parse_day(_first(d, "delivered_at", "delivered_on", "delivery_date", "delivered",
-                                          "delivered_date")),
+            delivered_on=parse_day(
+                _first(d, "delivered_at", "delivered_on", "delivery_date", "delivered", "delivered_date")
+            ),
             shipping_cents=shipping_cents,
-            dispute_open=_truthy(_first(d, "dispute_open", "open_dispute", "has_open_dispute", "dispute",
-                                        default=False)),
+            dispute_open=_truthy(
+                _first(d, "dispute_open", "open_dispute", "has_open_dispute", "dispute", default=False)
+            ),
             lines=lines,
             raw=d,
             customer_id=_id_of(_first(d, "customer_id", "customer")),
@@ -425,20 +454,33 @@ class WorldAdapter:
         return out
 
     async def refund(self, order_id: str, line_id: str | None, amount: int, reason: str, key: str) -> Any:
-        return await self._call("refund", {"order_id": order_id, "line_id": line_id, "amount": amount,
-                                           "reason": reason, "idempotency_key": key})
+        return await self._call(
+            "refund",
+            {"order_id": order_id, "line_id": line_id, "amount": amount, "reason": reason, "idempotency_key": key},
+        )
 
-    async def credit(self, order_id: str, line_id: str | None, amount: int, reason: str, key: str,
-                     customer: str | None = None) -> Any:
-        return await self._call("credit", {"order_id": order_id, "line_id": line_id, "amount": amount,
-                                           "reason": reason, "customer": customer, "idempotency_key": key})
+    async def credit(
+        self, order_id: str, line_id: str | None, amount: int, reason: str, key: str, customer: str | None = None
+    ) -> Any:
+        return await self._call(
+            "credit",
+            {
+                "order_id": order_id,
+                "line_id": line_id,
+                "amount": amount,
+                "reason": reason,
+                "customer": customer,
+                "idempotency_key": key,
+            },
+        )
 
     async def refund_takes_line(self, op: str = "refund") -> bool:
         return await self.takes(op, *SYN["line_id"])
 
     async def exchange(self, order_id: str, line_id: str | None, sku: str | None, key: str) -> Any:
-        return await self._call("exchange", {"order_id": order_id, "line_id": line_id, "sku": sku,
-                                             "idempotency_key": key})
+        return await self._call(
+            "exchange", {"order_id": order_id, "line_id": line_id, "sku": sku, "idempotency_key": key}
+        )
 
     async def replacement(self, order_id: str, line_id: str | None, key: str) -> bool:
         """True if a replacement was placed; False if out of stock."""
@@ -459,13 +501,22 @@ class WorldAdapter:
     async def label(self, order_id: str, line_id: str | None, free: bool, key: str) -> Any:
         if not await self.has("label"):
             return None
-        return await self._call("label", {"order_id": order_id, "line_id": line_id, "free": free,
-                                          "idempotency_key": key})
+        return await self._call(
+            "label", {"order_id": order_id, "line_id": line_id, "free": free, "idempotency_key": key}
+        )
 
     # ------------------------------------------------------------------ team chat -------------
     async def request_approval(self, amount: int, reason: str, channel: str, subject: str, key: str) -> str:
-        res = await self._call("request_approval", {"amount": amount, "reason": reason, "channel": _channel(channel),
-                                                    "subject": subject, "idempotency_key": key})
+        res = await self._call(
+            "request_approval",
+            {
+                "amount": amount,
+                "reason": reason,
+                "channel": _channel(channel),
+                "subject": subject,
+                "idempotency_key": key,
+            },
+        )
         if isinstance(res, dict):
             a = _first(res, "approval_id", "id")
             if a is None and isinstance(res.get("approval"), dict):

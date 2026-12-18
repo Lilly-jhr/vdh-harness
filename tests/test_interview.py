@@ -12,9 +12,11 @@ from harness.discovery.interview import (
     stated_topics,
 )
 
-PEOPLE = [{"id": "sam", "display_name": "Sam Okoro · IT", "role": "it engineer"},
-          {"id": "tomas", "display_name": "Tomás Reyes · Finance lead", "role": "finance lead"},
-          {"id": "rosa", "display_name": "Rosa Mendes · Head of customer operations", "role": "head of operations"}]
+PEOPLE = [
+    {"id": "sam", "display_name": "Sam Okoro · IT", "role": "it engineer"},
+    {"id": "tomas", "display_name": "Tomás Reyes · Finance lead", "role": "finance lead"},
+    {"id": "rosa", "display_name": "Rosa Mendes · Head of customer operations", "role": "head of operations"},
+]
 
 
 def test_non_answer_detection():
@@ -69,8 +71,12 @@ async def test_interview_respects_budget():
 
 
 HALDEN_PEOPLE = [
-    {"id": "rosa", "display_name": "Rosa Mendes · Head of customer operations", "role": "head-of-customer-operations",
-     "suggested_questions": ["How do you measure success?"]},
+    {
+        "id": "rosa",
+        "display_name": "Rosa Mendes · Head of customer operations",
+        "role": "head-of-customer-operations",
+        "suggested_questions": ["How do you measure success?"],
+    },
     {"id": "tomas", "display_name": "Tomás Reyes · Finance lead", "role": "finance-lead"},
     {"id": "ivy", "display_name": "Ivy Chen · Support team lead", "role": "support-team-lead"},
     {"id": "sam", "display_name": "Sam Okoro · IT", "role": "it-engineer"},
@@ -88,14 +94,22 @@ POLICY = (
 
 def test_policy_clauses_and_text():
     assert [c.split(":")[0] for c in policy_clauses(POLICY)] == [
-        "R1 Return window", "R3 Defects", "R8 Gifts", "R10 Approval", "R11 Hand to a person", "R12 Kits"]
+        "R1 Return window",
+        "R3 Defects",
+        "R8 Gifts",
+        "R10 Approval",
+        "R11 Hand to a person",
+        "R12 Kits",
+    ]
     assert "R10 Approval" in policy_text_of([{"page": {"text": POLICY, "title": "Returns"}}])
 
 
 def test_rule_and_gap_questions_go_to_the_right_people():
     q = plan_queues({"personas": HALDEN_PEOPLE}, policy_text=POLICY)
+
     def who(fragment):
         return {pid for pid, qs in q.items() for x in qs if fragment in x}
+
     assert who("R10 Approval") == {"tomas"}
     assert who("R11 Hand to a person") == {"rosa"}
     assert who("R3 Defects") == {"ivy"}
@@ -144,10 +158,15 @@ async def test_idle_person_stays_while_a_colleague_is_slow(monkeypatch):
     import asyncio
 
     import harness.discovery.interview as iv
+
     monkeypatch.setattr(iv.asyncio, "wait_for", _short_wait_for(asyncio.wait_for))
-    q = {"ivy": ["How do we handle late returns?"],
-         "tomas": ["For a returned gift, who receives the store credit: the person who bought it or the person "
-                   "returning it? Are the label fee and the other deductions the same as for a normal return?"]}
+    q = {
+        "ivy": ["How do we handle late returns?"],
+        "tomas": [
+            "For a returned gift, who receives the store credit: the person who bought it or the person "
+            "returning it? Are the label fee and the other deductions the same as for a normal return?"
+        ],
+    }
     asked: list[tuple[str, str]] = []
 
     async def ask(pid, question):
@@ -164,6 +183,7 @@ async def test_idle_person_stays_while_a_colleague_is_slow(monkeypatch):
 def _short_wait_for(real):
     async def wait_for(aw, timeout):
         return await real(aw, min(timeout, 0.05))
+
     return wait_for
 
 

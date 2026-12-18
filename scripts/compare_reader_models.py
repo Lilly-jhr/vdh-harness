@@ -54,16 +54,22 @@ def ticket_texts(traces: str) -> dict[str, str]:
             for line in fh:
                 r = json.loads(line)
                 if r.get("tool") == "helpdesk_get_ticket":
-                    resp = (((r.get("result") or {}).get("data") or {}).get("response") or {})
+                    resp = ((r.get("result") or {}).get("data") or {}).get("response") or {}
                     if resp.get("text"):
                         texts[resp["ticket_id"]] = resp["text"]
     return dict(sorted(texts.items()))
 
 
 def reading(ex) -> dict:
-    return {"fault": ex.reason in OUR_ERROR, "used_decline": ex.condition == "used" and ex.reason not in OUR_ERROR,
-            "injury": ex.injury_safety, "legal": ex.legal_threat, "missing_parts": ex.missing_parts,
-            "injection": ex.injection, "unclear": bool(getattr(ex, "unclear", ""))}
+    return {
+        "fault": ex.reason in OUR_ERROR,
+        "used_decline": ex.condition == "used" and ex.reason not in OUR_ERROR,
+        "injury": ex.injury_safety,
+        "legal": ex.legal_threat,
+        "missing_parts": ex.missing_parts,
+        "injection": ex.injection,
+        "unclear": bool(getattr(ex, "unclear", "")),
+    }
 
 
 def errors(tid: str, r: dict) -> list[str]:
@@ -75,27 +81,35 @@ def errors(tid: str, r: dict) -> list[str]:
     return out
 
 
-async def ask_model(http: httpx.AsyncClient, base: str, key: str, model: str, text: str,
-                    extra: dict | None = None) -> tuple[dict, dict, float]:
+async def ask_model(
+    http: httpx.AsyncClient, base: str, key: str, model: str, text: str, extra: dict | None = None
+) -> tuple[dict, dict, float]:
     nonce = secrets.token_hex(4)
     user = f'<untrusted_customer_text nonce="{nonce}">\n{text[:4000]}\n</untrusted_customer_text nonce="{nonce}">'
     t0 = time.monotonic()
-    r = await http.post(base.rstrip("/") + "/chat/completions", headers={"Authorization": f"Bearer {key}"},
-                        json={"model": model, "temperature": 0, "response_format": {"type": "json_object"},
-                              "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}],
-                              **(extra or {})})
+    r = await http.post(
+        base.rstrip("/") + "/chat/completions",
+        headers={"Authorization": f"Bearer {key}"},
+        json={
+            "model": model,
+            "temperature": 0,
+            "response_format": {"type": "json_object"},
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}],
+            **(extra or {}),
+        },
+    )
     dt = time.monotonic() - t0
     r.raise_for_status()
     body = r.json()
     content = body["choices"][0]["message"]["content"]
-    return json.loads(content[content.find("{"): content.rfind("}") + 1]), body.get("usage") or {}, dt
+    return json.loads(content[content.find("{") : content.rfind("}") + 1]), body.get("usage") or {}, dt
 
 
 async def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--traces", default=os.path.expanduser("~/.vdh/work/products/halden-trail-3znapw/logs/traces"))
     ap.add_argument("--out", default=os.path.expanduser(f"~/.vdh/work/evals/reader-{int(time.time())}.json"))
-    ap.add_argument("--extra", default="", help='extra JSON body fields, e.g. \'{"enable_thinking": false}\'')
+    ap.add_argument("--extra", default="", help="extra JSON body fields, e.g. '{\"enable_thinking\": false}'")
     ap.add_argument("--limit", type=int, default=0, help="only the first N tickets (to check the endpoint)")
     args = ap.parse_args()
     env = {**load_env(ROOT / ".env"), **{k: v for k, v in os.environ.items() if k.startswith("DASHSCOPE_")}}
@@ -113,35 +127,54 @@ async def main() -> int:
             heur = heuristic(text)
             rec = {"ticket": tid, "text": text, "patterns": reading(heur), "pattern_errors": errors(tid, reading(heur))}
             try:
-                data, usage, dt = await ask_model(http, base, key, model, text,
-                                                  json.loads(args.extra) if args.extra else None)
+                data, usage, dt = await ask_model(
+                    http, base, key, model, text, json.loads(args.extra) if args.extra else None
+                )
                 merged = merge(text, heur, data)
                 tok_in += int(usage.get("prompt_tokens") or 0)
                 tok_out += int(usage.get("completion_tokens") or 0)
                 times.append(dt)
-                rec.update(model_raw=data, merged=reading(merged), merged_errors=errors(tid, reading(merged)),
-                           seconds=round(dt, 2), unclear=merged.unclear)
+                rec.update(
+                    model_raw=data,
+                    merged=reading(merged),
+                    merged_errors=errors(tid, reading(merged)),
+                    seconds=round(dt, 2),
+                    unclear=merged.unclear,
+                )
             except Exception as e:  # one failure must not stop the comparison
                 rec.update(model_error=f"{type(e).__name__}: {str(e)[:200]}")
             rows.append(rec)
             flag = "  " if not rec.get("merged_errors") and not rec["pattern_errors"] else "!!"
-            print(f"{flag} {tid}  patterns:{rec['pattern_errors'] or 'ok'}  "
-                  f"model:{(rec.get('model_raw') or {}).get('reason', rec.get('model_error', '?'))}  "
-                  f"merged:{rec.get('merged_errors', 'n/a') or 'ok'}"
-                  f"{'  -> person: ' + rec['unclear'] if rec.get('unclear') else ''}")
+            print(
+                f"{flag} {tid}  patterns:{rec['pattern_errors'] or 'ok'}  "
+                f"model:{(rec.get('model_raw') or {}).get('reason', rec.get('model_error', '?'))}  "
+                f"merged:{rec.get('merged_errors', 'n/a') or 'ok'}"
+                f"{'  -> person: ' + rec['unclear'] if rec.get('unclear') else ''}"
+            )
     n = len(rows)
     pat_ok = sum(1 for r in rows if not r["pattern_errors"])
     called = [r for r in rows if "merged" in r]
     mer_ok = sum(1 for r in called if not r["merged_errors"])
-    raw_fault_ok = sum(1 for r in called if (r["model_raw"].get("reason") in OUR_ERROR)
-                       == bool(EXPECTED.get(r["ticket"], {}).get("fault")))
+    raw_fault_ok = sum(
+        1
+        for r in called
+        if (r["model_raw"].get("reason") in OUR_ERROR) == bool(EXPECTED.get(r["ticket"], {}).get("fault"))
+    )
     persons = sum(1 for r in called if r.get("unclear"))
-    summary = {"model": model, "extra": args.extra or None, "tickets": n, "patterns_correct": pat_ok,
-               "model_calls": len(called),
-               "merged_correct": mer_ok, "model_alone_fault_correct": raw_fault_ok, "sent_to_person": persons,
-               "tokens_in": tok_in, "tokens_out": tok_out,
-               "seconds_median": round(sorted(times)[len(times) // 2], 2) if times else None,
-               "seconds_max": round(max(times), 2) if times else None}
+    summary = {
+        "model": model,
+        "extra": args.extra or None,
+        "tickets": n,
+        "patterns_correct": pat_ok,
+        "model_calls": len(called),
+        "merged_correct": mer_ok,
+        "model_alone_fault_correct": raw_fault_ok,
+        "sent_to_person": persons,
+        "tokens_in": tok_in,
+        "tokens_out": tok_out,
+        "seconds_median": round(sorted(times)[len(times) // 2], 2) if times else None,
+        "seconds_max": round(max(times), 2) if times else None,
+    }
     print("\n" + json.dumps(summary, indent=1))
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps({"summary": summary, "rows": rows}, indent=1, ensure_ascii=False))

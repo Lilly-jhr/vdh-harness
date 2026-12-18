@@ -106,8 +106,17 @@ class Supervisor:
         fh = open(log_path, "ab")  # noqa: SIM115 - handed to the child; closed when the child exits
         try:
             proc = await asyncio.create_subprocess_exec(
-                self.python, "-m", "app.main", "--host", "127.0.0.1", "--port", str(port),
-                cwd=str(release_dir), env=child_env, stdout=fh, stderr=asyncio.subprocess.STDOUT,
+                self.python,
+                "-m",
+                "app.main",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                str(port),
+                cwd=str(release_dir),
+                env=child_env,
+                stdout=fh,
+                stderr=asyncio.subprocess.STDOUT,
                 start_new_session=True,
             )
         finally:

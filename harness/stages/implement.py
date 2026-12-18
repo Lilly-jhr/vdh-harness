@@ -81,8 +81,15 @@ def tree_hash(root: Path, rels: tuple[str, ...] = KERNEL_FILES) -> dict[str, str
     return out
 
 
-def scaffold(ws: Path, mold: Mold, *, tools: list[dict] | None, samples: list[dict] | None,
-             timezone: str | None = None, keep_domain: bool = False) -> dict[str, Any]:
+def scaffold(
+    ws: Path,
+    mold: Mold,
+    *,
+    tools: list[dict] | None,
+    samples: list[dict] | None,
+    timezone: str | None = None,
+    keep_domain: bool = False,
+) -> dict[str, Any]:
     """Write the kernel, mold files and params into ``ws`` (an existing or new git work tree)."""
     ws.mkdir(parents=True, exist_ok=True)
     for rel in KERNEL_FILES:
@@ -90,8 +97,11 @@ def scaffold(ws: Path, mold: Mold, *, tools: list[dict] | None, samples: list[di
         if dst.exists():
             shutil.rmtree(dst) if dst.is_dir() else dst.unlink()
         dst.parent.mkdir(parents=True, exist_ok=True)
-        (shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__")) if src.is_dir()
-         else shutil.copy2(src, dst))
+        (
+            shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__"))
+            if src.is_dir()
+            else shutil.copy2(src, dst)
+        )
     dom = ws / "app" / "domain"
     dom.mkdir(parents=True, exist_ok=True)
     (dom / "__init__.py").touch()
@@ -100,14 +110,16 @@ def scaffold(ws: Path, mold: Mold, *, tools: list[dict] | None, samples: list[di
     params = write_params(mold, dom / "params.json", timezone=timezone)
     md = ws / "mold"
     (md / "samples").mkdir(parents=True, exist_ok=True)
-    (md / "mold.json").write_text(mold.model_dump_json(indent=1, by_alias=True, exclude_none=True) + "\n",
-                                  encoding="utf-8")
+    (md / "mold.json").write_text(
+        mold.model_dump_json(indent=1, by_alias=True, exclude_none=True) + "\n", encoding="utf-8"
+    )
     (md / "MOLD.md").write_text(render_mold_md(mold) + _changelog_md(mold), encoding="utf-8")
     (md / "tools.json").write_text(json.dumps(tools or [], indent=1) + "\n", encoding="utf-8")
     for i, s in enumerate(samples or []):
         tool = str(s.get("tool") or "sample").replace("/", "_")
-        (md / "samples" / f"{i:02d}-{tool}.json").write_text(json.dumps(s, indent=1, default=str) + "\n",
-                                                            encoding="utf-8")
+        (md / "samples" / f"{i:02d}-{tool}.json").write_text(
+            json.dumps(s, indent=1, default=str) + "\n", encoding="utf-8"
+        )
     (ws / "tests").mkdir(exist_ok=True)
     (ws / "tests" / "__init__.py").touch()
     gi = ws / ".gitignore"
@@ -143,9 +155,14 @@ def kernel_intact(ws: Path) -> list[str]:
 def run_visible_tests(ws: Path, timeout_s: float = 300) -> dict[str, Any]:
     """The builder's own tests, run by the harness (not inside the builder's session)."""
     try:
-        p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "--no-header", "-p", "no:cacheprovider",
-                            "tests"], cwd=ws, capture_output=True, text=True, timeout=timeout_s,
-                           env={"PATH": "/usr/bin:/bin", "PYTHONPATH": str(ws), "HOME": str(ws)})
+        p = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "-x", "--no-header", "-p", "no:cacheprovider", "tests"],
+            cwd=ws,
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+            env={"PATH": "/usr/bin:/bin", "PYTHONPATH": str(ws), "HOME": str(ws)},
+        )
     except subprocess.TimeoutExpired:
         return {"ok": False, "summary": "visible tests timed out"}
     tail = (p.stdout or p.stderr).strip().splitlines()[-1:] or [""]
@@ -156,10 +173,12 @@ def build_prompt(feedback: list[str] | None = None, *, change: bool = False) -> 
     base = CHANGE_PROMPT if change else BUILD_PROMPT
     if not feedback:
         return base
-    return (base + "\n\nThe release gate's hidden checks failed on the lines below. They were written by a "
-            "separate examiner model from the same mold, and that model makes mistakes (it forgets fees, expects "
-            "the wrong answer status, or forbids harmless calls). For each line: re-read the rule in the mold. "
-            "If the mold supports the examiner, fix the domain code and add a test for that scenario. If the mold "
-            "contradicts the examiner, keep the code and write one line in NOTES.md saying why (rule id + "
-            "quote). Never change behaviour the mold decides just to satisfy a check. Then rerun your tests.\n"
-            + "\n".join(f"- {f}" for f in feedback))
+    return (
+        base + "\n\nThe release gate's hidden checks failed on the lines below. They were written by a "
+        "separate examiner model from the same mold, and that model makes mistakes (it forgets fees, expects "
+        "the wrong answer status, or forbids harmless calls). For each line: re-read the rule in the mold. "
+        "If the mold supports the examiner, fix the domain code and add a test for that scenario. If the mold "
+        "contradicts the examiner, keep the code and write one line in NOTES.md saying why (rule id + "
+        "quote). Never change behaviour the mold decides just to satisfy a check. Then rerun your tests.\n"
+        + "\n".join(f"- {f}" for f in feedback)
+    )

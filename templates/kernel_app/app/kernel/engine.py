@@ -79,9 +79,12 @@ class Ctx:
         row = self._e.s.entity_row(entity)
         if p is None and row is None:
             return None
-        return {"plan": (p or {}).get("plan"), "phase": (p or {}).get("phase"),
-                "state": (row or {}).get("state"),
-                "outcome": json.loads((row or {}).get("outcome_json") or "{}")}
+        return {
+            "plan": (p or {}).get("plan"),
+            "phase": (p or {}).get("phase"),
+            "state": (row or {}).get("state"),
+            "outcome": json.loads((row or {}).get("outcome_json") or "{}"),
+        }
 
     def memory_get(self, key: str) -> Any:
         return self._e.s.kv_get(f"domain:{key}")
@@ -97,8 +100,18 @@ class Ctx:
 
 
 class Engine:
-    def __init__(self, world: World, state: State, params: dict[str, Any], domain: Any, *, product_id: str = "",
-                 version: str = "0.0.0", log_dir: str | Path | None = None, response_budget_s: float = 75.0):
+    def __init__(
+        self,
+        world: World,
+        state: State,
+        params: dict[str, Any],
+        domain: Any,
+        *,
+        product_id: str = "",
+        version: str = "0.0.0",
+        log_dir: str | Path | None = None,
+        response_budget_s: float = 75.0,
+    ):
         self.world, self.s, self.params, self.domain = world, state, params, domain
         self.product_id, self.version = product_id, version
         self.log_dir = Path(log_dir) if log_dir else None
@@ -159,10 +172,13 @@ class Engine:
             current_request.reset(token)
 
     def _delivery(self, raw: dict) -> Delivery:
-        return Delivery(request_id=str(raw.get("request_id")), kind=str(raw.get("kind") or ""),
-                        virtual_now=str(raw.get("virtual_now") or ""),
-                        payload=raw.get("payload") if isinstance(raw.get("payload"), dict) else {},
-                        product_id=str(raw.get("product_id") or self.product_id))
+        return Delivery(
+            request_id=str(raw.get("request_id")),
+            kind=str(raw.get("kind") or ""),
+            virtual_now=str(raw.get("virtual_now") or ""),
+            payload=raw.get("payload") if isinstance(raw.get("payload"), dict) else {},
+            product_id=str(raw.get("product_id") or self.product_id),
+        )
 
     async def _process_safe(self, raw: dict) -> dict:
         try:
@@ -213,8 +229,10 @@ class Engine:
                     return {"status": "deferred", "summary": f"{entity} is already being processed"}
                 out = json.loads(row["outcome_json"] or "{}") if row else {}
                 self.trace("duplicate_entity", outcome=out)
-                return {"status": out.get("status", "handled"),
-                        "summary": f"already handled {entity}: {out.get('summary', '')}"[:500]}
+                return {
+                    "status": out.get("status", "handled"),
+                    "summary": f"already handled {entity}: {out.get('summary', '')}"[:500],
+                }
             try:
                 existing = self.s.plan(entity)
                 if existing is not None:  # resume after an outage, a crash or on another version
@@ -285,8 +303,10 @@ class Engine:
     async def _finish_rejected(self, entity: str, plan: Plan, approval_id: str) -> dict:
         await self._run_steps(entity, plan, plan.on_rejected)
         self.s.set_phase(entity, "done_rejected")
-        out = {"status": "handled",
-               "summary": plan.rejected_summary or f"approval {approval_id} rejected; no money moved ({plan.summary})"}
+        out = {
+            "status": "handled",
+            "summary": plan.rejected_summary or f"approval {approval_id} rejected; no money moved ({plan.summary})",
+        }
         self.s.finish_entity(entity, "done", out, None, None)
         return out
 
@@ -329,8 +349,13 @@ class Engine:
                 raise ValueError(f"step {st.id}: money_cents must be a positive integer, got {st.money_cents!r}")
             guard = getattr(self.domain, "guard", None)
             if guard is not None:
-                d = current_delivery.get() or Delivery(request_id=current_request.get() or "", kind="guard",
-                                                       virtual_now="", payload={}, product_id=self.product_id)
+                d = current_delivery.get() or Delivery(
+                    request_id=current_request.get() or "",
+                    kind="guard",
+                    virtual_now="",
+                    payload={},
+                    product_id=self.product_id,
+                )
                 checked = await guard(st, plan, Ctx(self, d))
                 if checked is None:
                     self.trace("guard_skipped", step=st.id)
@@ -356,8 +381,9 @@ class Engine:
             ek = f"early-approval:{approval_id}"
             if decision and self.s.claim_event(ek):
                 self.s.save_event(ek, {"decision": decision})
-            return self._event_done(event_id, {"status": "handled",
-                                               "summary": f"no pending request for approval {approval_id} yet; kept"})
+            return self._event_done(
+                event_id, {"status": "handled", "summary": f"no pending request for approval {approval_id} yet; kept"}
+            )
         entity, plan = row["entity"], Plan.from_json(row["plan"])
         async with self._lock(entity):
             if event_id and not self.s.claim_event(event_id):
@@ -382,8 +408,10 @@ class Engine:
             ek = f"early-approval:{approval_id}"
             if self.s.claim_event(ek):
                 self.s.save_event(ek, {"decision": decision})
-            return {"status": "deferred", "summary": f"approval {approval_id} {decision}; applied when {entity} "
-                                                     "finishes asking"}
+            return {
+                "status": "deferred",
+                "summary": f"approval {approval_id} {decision}; applied when {entity} finishes asking",
+            }
         if decision == "approved":
             if self.s.transition(entity, "awaiting_approval", "executing_post") or phase == "executing_post":
                 return await self._finish_post(entity, plan)

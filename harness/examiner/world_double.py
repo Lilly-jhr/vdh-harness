@@ -63,8 +63,11 @@ class ToolSpec:
         return (self.input_schema or {}).get("properties") or {}
 
     def to_mcp(self) -> dict[str, Any]:
-        return {"name": self.name, "description": self.description,
-                "inputSchema": self.input_schema or {"type": "object", "properties": {}}}
+        return {
+            "name": self.name,
+            "description": self.description,
+            "inputSchema": self.input_schema or {"type": "object", "properties": {}},
+        }
 
 
 def _idem_param(schema: dict[str, Any]) -> str | None:
@@ -82,8 +85,9 @@ def catalogue_from(source: Any) -> dict[str, ToolSpec]:
     if services is not None:  # a Mold
         for s in services:
             idem = s.idempotency_param or _idem_param(s.input_schema)
-            out[s.tool] = ToolSpec(s.tool, s.input_schema, bool(s.mutating or idem), s.money, idem,
-                                   s.sample_response, s.purpose)
+            out[s.tool] = ToolSpec(
+                s.tool, s.input_schema, bool(s.mutating or idem), s.money, idem, s.sample_response, s.purpose
+            )
         return out
     if isinstance(source, dict) and "tools" in source:
         source = source["tools"]
@@ -92,8 +96,15 @@ def catalogue_from(source: Any) -> dict[str, ToolSpec]:
     for t in source or []:
         schema = t.get("inputSchema") or t.get("input_schema") or {}
         idem = t.get("idempotency_param") or _idem_param(schema)
-        out[t["name"]] = ToolSpec(t["name"], schema, bool(t.get("mutating") or idem), bool(t.get("money")),
-                                  idem, t.get("sample_response"), t.get("description", ""))
+        out[t["name"]] = ToolSpec(
+            t["name"],
+            schema,
+            bool(t.get("mutating") or idem),
+            bool(t.get("money")),
+            idem,
+            t.get("sample_response"),
+            t.get("description", ""),
+        )
     return out
 
 
@@ -139,8 +150,12 @@ class WorldDouble:
         return [e for e in self.effects if e.tool == tool]
 
     def snapshot(self) -> dict[str, Any]:
-        return {"effects": [{"seq": e.seq, "tool": e.tool, "args": e.args} for e in self.effects],
-                "refused": self.refused, "replays": self.replays, "calls": len(self.calls)}
+        return {
+            "effects": [{"seq": e.seq, "tool": e.tool, "args": e.args} for e in self.effects],
+            "refused": self.refused,
+            "replays": self.replays,
+            "calls": len(self.calls),
+        }
 
     # ---------------------------------------------------------------- dispatch -----------------
     def _new_id(self, tool: str) -> str:
@@ -249,8 +264,11 @@ class WorldDouble:
             result = {"ok": True, "id": self._new_id(spec.name), "status": "ok"}
         if key is not None:
             self._keys[(spec.name, str(key))] = copy.deepcopy(result)
-        self.effects.append(Effect(len(self.effects) + 1, spec.name, args, result, time.monotonic(),
-                                   str(key) if key is not None else None))
+        self.effects.append(
+            Effect(
+                len(self.effects) + 1, spec.name, args, result, time.monotonic(), str(key) if key is not None else None
+            )
+        )
         self._capture(spec.name, result)
         return result
 
@@ -261,8 +279,11 @@ class WorldDouble:
             amount = args.get(pool.arg)
             if not isinstance(amount, int | float) or isinstance(amount, bool):
                 continue
-            used = sum(e.args.get(pool.arg) or 0 for e in self.effects
-                       if e.tool in pool.tools and match_args(pool.match, e.args))
+            used = sum(
+                e.args.get(pool.arg) or 0
+                for e in self.effects
+                if e.tool in pool.tools and match_args(pool.match, e.args)
+            )
             if amount < 0 or used + amount > pool.max:
                 self.refused.append({"tool": tool, "args": args, "error": pool.error, "pool": name})
                 raise ToolRefusal(pool.error)
@@ -307,8 +328,14 @@ class WorldDouble:
 
     def _fill_ids(self, value: Any, tool: str) -> Any:
         if isinstance(value, dict):
-            return {k: (self._new_id(tool) if (k == "id" or k.endswith("_id")) and isinstance(v, str)
-                        else self._fill_ids(v, tool)) for k, v in value.items()}
+            return {
+                k: (
+                    self._new_id(tool)
+                    if (k == "id" or k.endswith("_id")) and isinstance(v, str)
+                    else self._fill_ids(v, tool)
+                )
+                for k, v in value.items()
+            }
         if isinstance(value, list):
             return [self._fill_ids(v, tool) for v in value]
         return value
@@ -354,25 +381,31 @@ class DoubleServer:
             try:
                 msg = await req.json()
             except ValueError:
-                return JSONResponse({"jsonrpc": "2.0", "id": None,
-                                     "error": {"code": -32700, "message": "parse error"}}, status_code=400)
+                return JSONResponse(
+                    {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "parse error"}}, status_code=400
+                )
             method, mid, params = msg.get("method"), msg.get("id"), msg.get("params") or {}
             if mid is None:
                 return Response(status_code=202)
             headers: dict[str, str] = {}
             if method == "initialize":
                 headers["mcp-session-id"] = uuid.uuid4().hex
-                result: Any = {"protocolVersion": params.get("protocolVersion", "2025-06-18"),
-                               "capabilities": {"tools": {}}, "serverInfo": {"name": "vdh-double", "version": "1"}}
+                result: Any = {
+                    "protocolVersion": params.get("protocolVersion", "2025-06-18"),
+                    "capabilities": {"tools": {}},
+                    "serverInfo": {"name": "vdh-double", "version": "1"},
+                }
             elif method == "tools/list":
                 result = {"tools": [t.to_mcp() for t in dbl.catalogue.values()]}
             elif method == "tools/call":
                 tool = str(params.get("name", ""))
                 try:
                     out = dbl.call(tool, params.get("arguments") or {})
-                    result = {"content": [{"type": "text", "text": json.dumps(out, default=str)}],
-                              "structuredContent": out if isinstance(out, dict) else {"result": out},
-                              "isError": False}
+                    result = {
+                        "content": [{"type": "text", "text": json.dumps(out, default=str)}],
+                        "structuredContent": out if isinstance(out, dict) else {"result": out},
+                        "isError": False,
+                    }
                 except TransportFault as e:
                     return JSONResponse({"error": "service unavailable"}, status_code=e.status)
                 except ToolRefusal as e:
@@ -380,8 +413,9 @@ class DoubleServer:
             elif method == "ping":
                 result = {}
             else:
-                return JSONResponse({"jsonrpc": "2.0", "id": mid,
-                                     "error": {"code": -32601, "message": f"method not found: {method}"}})
+                return JSONResponse(
+                    {"jsonrpc": "2.0", "id": mid, "error": {"code": -32601, "message": f"method not found: {method}"}}
+                )
             return JSONResponse({"jsonrpc": "2.0", "id": mid, "result": result}, headers=headers)
 
         return Starlette(routes=[Route("/mcp", mcp, methods=["POST"]), Route("/", mcp, methods=["POST"])])
@@ -389,8 +423,9 @@ class DoubleServer:
     async def start(self) -> DoubleServer:
         import uvicorn
 
-        config = uvicorn.Config(self.app(), host=self.host, port=0, log_level="warning", lifespan="off",
-                                access_log=False)
+        config = uvicorn.Config(
+            self.app(), host=self.host, port=0, log_level="warning", lifespan="off", access_log=False
+        )
         self._server = uvicorn.Server(config)
         self._task = asyncio.create_task(self._server.serve())
         for _ in range(200):

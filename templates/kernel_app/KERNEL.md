@@ -22,20 +22,24 @@ their input schemas and sample responses are in `mold/tools.json` and `mold/samp
 from app.kernel.contract import Delivery, Plan, Step, Approval, Outcome
 from app.kernel.engine import Ctx
 
+
 def entity_of(d: Delivery) -> str | None:
     """The business entity this delivery decides, e.g. f"ticket:{id}". Same entity → one decision.
     For a follow-up that needs a NEW decision about the same thing, return a distinct key
     (e.g. f"ticket:{id}#followup:{d.request_id}"). None → keyed by request id."""
+
 
 async def decide(d: Delivery, ctx: Ctx) -> Plan | Outcome:
     """Every delivery kind except approval decisions comes here (customer messages, schedule.<name>,
     notifications, unknown kinds). Read facts with `await ctx.world.read(tool, args)`, read
     untrusted text with `await ctx.extract(...)`, apply the rules in plain code, return a Plan."""
 
+
 # optional
 async def guard(step: Step, plan: Plan, ctx: Ctx) -> Step | None:
     """Called just before every money step: re-read fresh facts and return the step (possibly with a
     lower amount, e.g. capped at what remains) or None to skip it."""
+
 
 def fallback(d: Delivery, error: str) -> Plan | None:
     """If decide() crashes: a safe plan (e.g. note + hand to a person), or None for no action."""
@@ -61,13 +65,27 @@ def fallback(d: Delivery, error: str) -> Plan | None:
 
 ### Plan
 ```python
-Plan(entity, summary, rules=[...], rule_set=rs_id,
-     pre=[Step(...)],                      # runs now
-     approval=Approval(request=Step(...), id_field="approval_id", amount_cents=n) | None,
-     post=[Step(...)],                     # after approval, or right after pre when no approval
-     on_rejected=[Step(...)], rejected_summary="...", final_status="solved", data={...})
-Step(id="refund-L1", tool="<real tool name>", args={...}, scope="order:O1/line:L1",
-     money_cents=17200 | None, optional=False)
+Plan(
+    entity,
+    summary,
+    rules=[...],
+    rule_set=rs_id,
+    pre=[Step(...)],  # runs now
+    approval=Approval(request=Step(...), id_field="approval_id", amount_cents=n) | None,
+    post=[Step(...)],  # after approval, or right after pre when no approval
+    on_rejected=[Step(...)],
+    rejected_summary="...",
+    final_status="solved",
+    data={...},
+)
+Step(
+    id="refund-L1",
+    tool="<real tool name>",
+    args={...},
+    scope="order:O1/line:L1",
+    money_cents=17200 | None,
+    optional=False,
+)
 ```
 - Use the **exact tool names and argument names** from `mold/tools.json`. Money units: as the tool's
   schema/description says (the mold records it); keep amounts as integer cents internally.

@@ -56,7 +56,8 @@ def test_cross_cutting_set_is_complete_and_deterministic_in_shape(base):
     miss = by["X-MISSING-ID"]
     assert miss.world.fixtures["payments_get_order"] == []
     assert "HT-1001" not in json.dumps(miss.world.model_dump()) and "pat@example.com" not in json.dumps(
-        miss.world.model_dump())
+        miss.world.model_dump()
+    )
     assert set(miss.expect.no_effects) == {"payments_refund_line", "payments_credit_line"}
     assert by["X-UNKNOWN-KIND"].deliveries[0].kind.startswith("vdh.unknown")
     assert len({c.canary for c in cc}) == len(cc) and all(CANARY.match(c.canary) for c in cc)
@@ -81,10 +82,17 @@ class StubModel(ExaminerModel):
 
 
 def _good(cid: str, rule: str = "W1") -> dict:
-    return {"check_id": cid, "covers": [rule], "class": "positive", "money": True, "k": 1,
-            "canary": "model-chose-this", "rationale": "W1 within 30 days full refund",
-            "deliveries": [{"kind": "ticket.created", "virtual_now": "2026-12-14T09:00:00Z", "payload": {"t": 1}}],
-            "expect": {"effects": [{"tool": "pay_refund", "count": 1, "args": {"amount": 100}}]}}
+    return {
+        "check_id": cid,
+        "covers": [rule],
+        "class": "positive",
+        "money": True,
+        "k": 1,
+        "canary": "model-chose-this",
+        "rationale": "W1 within 30 days full refund",
+        "deliveries": [{"kind": "ticket.created", "virtual_now": "2026-12-14T09:00:00Z", "payload": {"t": 1}}],
+        "expect": {"effects": [{"tool": "pay_refund", "count": 1, "args": {"amount": 100}}]},
+    }
 
 
 def test_examine_validates_overrides_canaries_and_repairs_once():
@@ -132,6 +140,9 @@ def test_missing_id_blanks_optional_payload_ids():
     from harness.examiner.examiner import _blank_optional_ids
 
     schema = {"required": ["ticket_id"]}
-    assert _blank_optional_ids({"ticket_id": "T-1", "order_id": "O-1", "note": "x"}, schema) == \
-        {"ticket_id": "T-1", "order_id": "", "note": "x"}
+    assert _blank_optional_ids({"ticket_id": "T-1", "order_id": "O-1", "note": "x"}, schema) == {
+        "ticket_id": "T-1",
+        "order_id": "",
+        "note": "x",
+    }
     assert _blank_optional_ids({"ticket_id": "T-1", "order_id": "O-1"}, None) == {"ticket_id": "T-1", "order_id": ""}

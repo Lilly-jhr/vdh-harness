@@ -22,8 +22,9 @@ SCHEMAS = {
     "helpdesk_get_ticket": _schema(ticket_id=S),
     "helpdesk_reply": _schema(text=S, ticket_id=S, **KEY),
     "helpdesk_note": _schema(text=S, ticket_id=S, **KEY),
-    "helpdesk_set_ticket_status": _schema(status={"type": "string", "enum": [
-        "open", "waiting_on_customer", "with_person", "solved"]}, ticket_id=S, **KEY),
+    "helpdesk_set_ticket_status": _schema(
+        status={"type": "string", "enum": ["open", "waiting_on_customer", "with_person", "solved"]}, ticket_id=S, **KEY
+    ),
     "helpdesk_customer_returns": _schema(days=I, customer=S),
     "payments_get_order": _schema(order_id=S),
     "payments_find_orders": _schema(query=S),
@@ -180,24 +181,48 @@ class WorldDouble:
         """``lines``: [{id, name, price_paid_cents, final_sale?, kit_parts?: [{name, list_price_cents}]}]."""
         real = []
         for ln in lines:
-            real.append({
-                "line_id": ln["id"], "name": ln["name"], "sku": f"SKU-{ln['id']}", "paid": ln["price_paid_cents"],
-                "list_price": ln.get("list_price_cents", ln["price_paid_cents"]),
-                "final_sale": ln.get("final_sale", False), "refunded": ln.get("refunded_cents", 0), "credited": 0,
-                "kit_parts": [{"sku": f"P-{i}", "name": p["name"], "list_price": p["list_price_cents"]}
-                              for i, p in enumerate(ln.get("kit_parts", []))],
-            })
+            real.append(
+                {
+                    "line_id": ln["id"],
+                    "name": ln["name"],
+                    "sku": f"SKU-{ln['id']}",
+                    "paid": ln["price_paid_cents"],
+                    "list_price": ln.get("list_price_cents", ln["price_paid_cents"]),
+                    "final_sale": ln.get("final_sale", False),
+                    "refunded": ln.get("refunded_cents", 0),
+                    "credited": 0,
+                    "kit_parts": [
+                        {"sku": f"P-{i}", "name": p["name"], "list_price": p["list_price_cents"]}
+                        for i, p in enumerate(ln.get("kit_parts", []))
+                    ],
+                }
+            )
         self.orders[oid] = {
-            "order_id": oid, "customer": cust(email), "email": email, "gift": gift, "delivered_at": delivered,
-            "dispute_open": dispute, "lines": real,
-            "shipping": {"line_id": f"SHIP-{oid}", "kind": "shipping", "paid": shipping, "refunded": 0,
-                         "credited": 0} if shipping else None,
+            "order_id": oid,
+            "customer": cust(email),
+            "email": email,
+            "gift": gift,
+            "delivered_at": delivered,
+            "dispute_open": dispute,
+            "lines": real,
+            "shipping": {"line_id": f"SHIP-{oid}", "kind": "shipping", "paid": shipping, "refunded": 0, "credited": 0}
+            if shipping
+            else None,
         }
 
     def add_ticket(self, tid, body, email, created_at, order_id=None):
         self.tickets[tid] = {
             "ticket_id": tid,
-            "ticket": {"id": tid, "subject": "Return request", "text": "", "customer": cust(email), "email": email,
-                       "created_at": created_at, "status": "open"},
-            "text": body, "replies": [], "merged_into": None,
+            "ticket": {
+                "id": tid,
+                "subject": "Return request",
+                "text": "",
+                "customer": cust(email),
+                "email": email,
+                "created_at": created_at,
+                "status": "open",
+            },
+            "text": body,
+            "replies": [],
+            "merged_into": None,
         }

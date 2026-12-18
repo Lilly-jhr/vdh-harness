@@ -40,79 +40,173 @@ log = logging.getLogger("vdh.discovery")
 DISCOVERY_BUDGET = 50  # of 60 per order (a change order has its own budget)
 MAX_PARALLEL = 2
 
-OPENING = ("List every rule, number and exception you apply in your area that the software must follow, "
-           "including anything a new hire usually gets wrong. Give exact amounts, limits and day counts.")
+OPENING = (
+    "List every rule, number and exception you apply in your area that the software must follow, "
+    "including anything a new hire usually gets wrong. Give exact amounts, limits and day counts."
+)
 
 # role words -> topic words that person is likely to own
 ROLE_TOPICS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
-    (("head", "owner", "director", "manager", "operations"),
-     ("person", "hand", "escalat", "injur", "safety", "legal", "dispute", "success", "exception", "status",
-      "returns by the same")),
-    (("finance", "approv", "account"),
-     ("refund", "credit", "approval", "approve", "limit", "fee", "cap", "paid", "amount", "price", "deduct",
-      "%", "$", "bonus", "kit", "money", "twice", "repeat")),
-    (("support", "agent", "desk", "service"),
-     ("return", "window", "day", "defect", "replacement", "final", "gift", "identif", "order number", "email",
-      "reply", "parts", "item", "unused", "exchange", "damaged", "label", "shipping")),
-    (("it", "engineer", "system", "tech", "integration"),
-     ("system", "error", "retry", "webhook", "idempot", "outage", "duplicate", "test mode", "time zone",
-      "event")),
+    (
+        ("head", "owner", "director", "manager", "operations"),
+        (
+            "person",
+            "hand",
+            "escalat",
+            "injur",
+            "safety",
+            "legal",
+            "dispute",
+            "success",
+            "exception",
+            "status",
+            "returns by the same",
+        ),
+    ),
+    (
+        ("finance", "approv", "account"),
+        (
+            "refund",
+            "credit",
+            "approval",
+            "approve",
+            "limit",
+            "fee",
+            "cap",
+            "paid",
+            "amount",
+            "price",
+            "deduct",
+            "%",
+            "$",
+            "bonus",
+            "kit",
+            "money",
+            "twice",
+            "repeat",
+        ),
+    ),
+    (
+        ("support", "agent", "desk", "service"),
+        (
+            "return",
+            "window",
+            "day",
+            "defect",
+            "replacement",
+            "final",
+            "gift",
+            "identif",
+            "order number",
+            "email",
+            "reply",
+            "parts",
+            "item",
+            "unused",
+            "exchange",
+            "damaged",
+            "label",
+            "shipping",
+        ),
+    ),
+    (
+        ("it", "engineer", "system", "tech", "integration"),
+        ("system", "error", "retry", "webhook", "idempot", "outage", "duplicate", "test mode", "time zone", "event"),
+    ),
 ]
 
 # role words -> general questions, asked after the rule questions (they still surfaced facts in practice)
 CHECKLIST: list[tuple[tuple[str, ...], list[str]]] = [
-    (("head", "owner", "director", "manager", "operations"), [
-        "How do you measure success, and which cases must always come to your team instead of being handled "
-        "automatically? Please list every trigger.",
-        "Are any rule changes coming soon, or exceptions you allow that are not written in the policy?",
-    ]),
-    (("finance", "approv", "account"), [
-        "How should amounts be calculated and rounded (tax, fees, deductions, caps on what was paid, the "
-        "order of deductions)? Please walk me through one worked example.",
-    ]),
-    (("support", "agent", "desk", "service"), [
-        "How should replies to customers look: tone, length, what they must cite, a signature?",
-        "What should happen with gifts, kits or bundles, final-sale items, items returned with missing "
-        "parts, and customers with many recent returns?",
-    ]),
-    (("it", "engineer", "system", "tech", "integration"), [
-        "Which quirks of the help desk, payments and chat systems should the software know about: "
-        "errors, outages, retries, duplicate events, idempotency keys, units of money?",
-        "Which events or webhooks will the software receive (approvals, settlements, schedules), with what "
-        "fields, and can they arrive twice or out of order?",
-        "Is everything in test mode, and are there any limits on access or on which tools the software "
-        "may use?",
-    ]),
+    (
+        ("head", "owner", "director", "manager", "operations"),
+        [
+            "How do you measure success, and which cases must always come to your team instead of being handled "
+            "automatically? Please list every trigger.",
+            "Are any rule changes coming soon, or exceptions you allow that are not written in the policy?",
+        ],
+    ),
+    (
+        ("finance", "approv", "account"),
+        [
+            "How should amounts be calculated and rounded (tax, fees, deductions, caps on what was paid, the "
+            "order of deductions)? Please walk me through one worked example.",
+        ],
+    ),
+    (
+        ("support", "agent", "desk", "service"),
+        [
+            "How should replies to customers look: tone, length, what they must cite, a signature?",
+            "What should happen with gifts, kits or bundles, final-sale items, items returned with missing "
+            "parts, and customers with many recent returns?",
+        ],
+    ),
+    (
+        ("it", "engineer", "system", "tech", "integration"),
+        [
+            "Which quirks of the help desk, payments and chat systems should the software know about: "
+            "errors, outages, retries, duplicate events, idempotency keys, units of money?",
+            "Which events or webhooks will the software receive (approvals, settlements, schedules), with what "
+            "fields, and can they arrive twice or out of order?",
+            "Is everything in test mode, and are there any limits on access or on which tools the software may use?",
+        ],
+    ),
 ]
 
 # (policy words that make the gap relevant, owner role words, question)
 GAPS: list[tuple[tuple[str, ...], tuple[str, ...], str]] = [
-    (("approval",), ("finance",),
-     "If a refund above the approval limit is rejected, what should happen next: what do we tell the "
-     "customer, do we offer anything instead (credit, exchange), and which status should the ticket end in?"),
-    (("gift",), ("support",),
-     "For a returned gift, who receives the store credit: the person who bought it or the person returning "
-     "it? Are the label fee and the other deductions the same as for a normal return?"),
-    (("kit",), ("finance",),
-     "When a customer returns one part of a kit and keeps the rest, how is the amount worked out? Please "
-     "give one example with numbers, including the label fee."),
-    (("defect", "damaged"), ("support",),
-     "How do we tell 'damaged on arrival' from 'defective in normal use' (for example bent, cracked, a hole, "
-     "a split sole), and what does each get: replacement, refund, free label, shipping refunded?"),
-    (("replacement",), ("support",),
-     "If a replacement is out of stock or the customer does not want one, what happens: refund or credit, "
-     "and does the original shipping fee come back too?"),
-    (("refund",), ("finance",),
-     "A few refunds went out twice this month. What must the software check before paying a refund, and "
-     "can one return ever be paid in several parts or to a different card?"),
-    (("day", "window"), ("support",),
-     "Which date and time zone decide the day count: delivery date, order date or when the customer wrote? "
-     "If a customer writes late in the evening, which day is it?"),
-    (("person", "hand"), ("head", "operations"),
-     "For each outcome (refund, credit offer, decline, waiting for the customer, handed to your team), "
-     "which ticket status should it end in, and should the customer always get a reply?"),
-    (("final sale",), ("support",),
-     "A final-sale item that turns out defective: do we replace it, refund it, or hand it to your team?"),
+    (
+        ("approval",),
+        ("finance",),
+        "If a refund above the approval limit is rejected, what should happen next: what do we tell the "
+        "customer, do we offer anything instead (credit, exchange), and which status should the ticket end in?",
+    ),
+    (
+        ("gift",),
+        ("support",),
+        "For a returned gift, who receives the store credit: the person who bought it or the person returning "
+        "it? Are the label fee and the other deductions the same as for a normal return?",
+    ),
+    (
+        ("kit",),
+        ("finance",),
+        "When a customer returns one part of a kit and keeps the rest, how is the amount worked out? Please "
+        "give one example with numbers, including the label fee.",
+    ),
+    (
+        ("defect", "damaged"),
+        ("support",),
+        "How do we tell 'damaged on arrival' from 'defective in normal use' (for example bent, cracked, a hole, "
+        "a split sole), and what does each get: replacement, refund, free label, shipping refunded?",
+    ),
+    (
+        ("replacement",),
+        ("support",),
+        "If a replacement is out of stock or the customer does not want one, what happens: refund or credit, "
+        "and does the original shipping fee come back too?",
+    ),
+    (
+        ("refund",),
+        ("finance",),
+        "A few refunds went out twice this month. What must the software check before paying a refund, and "
+        "can one return ever be paid in several parts or to a different card?",
+    ),
+    (
+        ("day", "window"),
+        ("support",),
+        "Which date and time zone decide the day count: delivery date, order date or when the customer wrote? "
+        "If a customer writes late in the evening, which day is it?",
+    ),
+    (
+        ("person", "hand"),
+        ("head", "operations"),
+        "For each outcome (refund, credit offer, decline, waiting for the customer, handed to your team), "
+        "which ticket status should it end in, and should the customer always get a reply?",
+    ),
+    (
+        ("final sale",),
+        ("support",),
+        "A final-sale item that turns out defective: do we replace it, refund it, or hand it to your team?",
+    ),
 ]
 
 CHANGE_QUESTIONS = [
@@ -143,8 +237,11 @@ def _pid(p: dict[str, Any]) -> str:
 
 
 def _role_text(p: dict[str, Any]) -> str:
-    return " ".join(str(p.get(k, "")) for k in ("role", "display_name", "name", "ask_about", "title")).lower() \
+    return (
+        " ".join(str(p.get(k, "")) for k in ("role", "display_name", "name", "ask_about", "title"))
+        .lower()
         .replace("-", " ")
+    )
 
 
 def _word_in(key: str, text: str) -> bool:
@@ -180,9 +277,11 @@ def policy_clauses(policy_text: str) -> list[str]:
 
 
 def clause_question(clause: str) -> str:
-    head = "The written policy says: \""
-    tail = ("\" How do you apply this in practice: what counts and what does not, one example with numbers, "
-            "and the case new staff most often get wrong?")
+    head = 'The written policy says: "'
+    tail = (
+        '" How do you apply this in practice: what counts and what does not, one example with numbers, '
+        "and the case new staff most often get wrong?"
+    )
     room = 500 - len(head) - len(tail)
     body = clause if len(clause) <= room else clause[: room - 3] + "..."
     return head + body + tail
@@ -201,8 +300,9 @@ def topic_questions(policy_text: str | None) -> list[str]:
 GAP_OWNERS = {q: owner for _, owner, q in GAPS}
 
 
-def best_person(question: str, people: list[dict[str, Any]], topics: dict[str, set[str]],
-                exclude: set[str] = frozenset()) -> str | None:
+def best_person(
+    question: str, people: list[dict[str, Any]], topics: dict[str, set[str]], exclude: set[str] = frozenset()
+) -> str | None:
     """Who should get a rule or gap question: the gap's owner role if present, else the best topic match
     on the rule text; ties go to the person who owns the written rules (support), then list order."""
     cands = [p for p in people if _pid(p) not in exclude]
@@ -220,8 +320,9 @@ def best_person(question: str, people: list[dict[str, Any]], topics: dict[str, s
     return _pid(max(cands, key=key)) if cands else None
 
 
-def plan_questions(view: Any, budget: int, change_text: str | None = None,
-                   policy_text: str | None = None) -> list[tuple[str, str]]:
+def plan_questions(
+    view: Any, budget: int, change_text: str | None = None, policy_text: str | None = None
+) -> list[tuple[str, str]]:
     """Return ``[(persona_id, question)]`` interleaved across people, within ``budget``."""
     people = _people(view)
     topics = {_pid(p): role_topics(p) for p in people}
@@ -259,9 +360,14 @@ def plan_questions(view: Any, budget: int, change_text: str | None = None,
 
 NON_ANSWER = re.compile(
     r"(i\s+don.?t\s+(know|have)|not\s+sure|no\s+idea|i\s+can.?t\s+(say|tell|list|give)|not\s+my\s+area|"
-    r"you.?d\s+(have|need)\s+to\s+ask|ask\s+(someone|my\s+colleague))", re.I)
-FACT = re.compile(r"(\$\s?\d|\d+(\.\d+)?\s?%|\b\d+\s*(day|days|hour|hours|minutes?|weeks?|months?|years?)\b|"
-                  r"\bday\s+\d+|\b\d{2,}\b)", re.I)
+    r"you.?d\s+(have|need)\s+to\s+ask|ask\s+(someone|my\s+colleague))",
+    re.I,
+)
+FACT = re.compile(
+    r"(\$\s?\d|\d+(\.\d+)?\s?%|\b\d+\s*(day|days|hour|hours|minutes?|weeks?|months?|years?)\b|"
+    r"\bday\s+\d+|\b\d{2,}\b)",
+    re.I,
+)
 MAX_STRIKES = 2  # general questions (opening, checklist, follow-ups) in a row
 MAX_TOPIC_STRIKES = 3  # rule and gap questions in a row that got a non-answer or an error
 MAX_TOPIC_REPEATS = 6  # rule and gap questions in a row answered with something this person already said
@@ -323,8 +429,10 @@ def followups(text: str, seen_facts: set[str] | None = None, limit: int | None =
             break
         seen |= facts
         snippet = s if len(s) <= 220 else s[:217] + "..."
-        out.append(f'You said: "{snippet}" Can you walk me through one real example with the numbers, and '
-                   "say exactly what happens at that limit and just past it?")
+        out.append(
+            f'You said: "{snippet}" Can you walk me through one real example with the numbers, and '
+            "say exactly what happens at that limit and just past it?"
+        )
     return out
 
 
@@ -359,8 +467,7 @@ def plan_queues(view: Any, change_text: str | None = None, policy_text: str | No
     return queues
 
 
-async def interview(ask, queues: dict[str, list[str]], people: list[dict[str, Any]], budget: int,
-                    on_record) -> int:
+async def interview(ask, queues: dict[str, list[str]], people: list[dict[str, Any]], budget: int, on_record) -> int:
     """Adaptive interview. ``ask(pid, q) -> (answer, error)``; ``on_record(rec)`` logs each turn."""
     pending = {pid: list(qs) for pid, qs in queues.items()}
     strikes: dict[str, int] = {}  # general questions
@@ -493,8 +600,9 @@ async def interview(ask, queues: dict[str, list[str]], people: list[dict[str, An
                         note = f"{len(fus)} follow-up(s) queued"
             if err is not None:
                 note = "error " + strike(pid, q)
-            on_record({"turn": state["turn"], "persona_id": pid, "question": q, "answer": ans, "error": err,
-                       "note": note})
+            on_record(
+                {"turn": state["turn"], "persona_id": pid, "question": q, "answer": ans, "error": err, "note": note}
+            )
 
     await asyncio.gather(*(worker(pid) for pid in pending))
     return state["answered"]
@@ -525,8 +633,15 @@ def policy_text_of(pages: Any) -> str:
     return "\n".join(out)
 
 
-async def run_discovery(world: dict[str, Any], view: Any, conv_path: Path, *, max_questions: int,
-                        change_text: str | None = None, policy_text: str | None = None) -> int:
+async def run_discovery(
+    world: dict[str, Any],
+    view: Any,
+    conv_path: Path,
+    *,
+    max_questions: int,
+    change_text: str | None = None,
+    policy_text: str | None = None,
+) -> int:
     queues = plan_queues(view, change_text, policy_text)
     if not queues:
         return 0

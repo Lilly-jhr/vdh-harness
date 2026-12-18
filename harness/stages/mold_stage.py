@@ -97,8 +97,9 @@ class MoldResult:
 Runner = Callable[..., Awaitable[dict[str, Any]]]
 
 
-def prepare_workspace(ws: Path, *, order: dict[str, Any], order_dir: Path, conversation: Path,
-                      request_text: str) -> None:
+def prepare_workspace(
+    ws: Path, *, order: dict[str, Any], order_dir: Path, conversation: Path, request_text: str
+) -> None:
     if ws.exists():
         shutil.rmtree(ws)
     (ws / "inputs").mkdir(parents=True)
@@ -108,11 +109,13 @@ def prepare_workspace(ws: Path, *, order: dict[str, Any], order_dir: Path, conve
     (ws / "inputs" / "order.json").write_text(json.dumps(order, indent=1, default=str), encoding="utf-8")
     for name in ("view.json", "tools.json", "policy_pages.json"):
         src = order_dir / name
-        (ws / "inputs" / name).write_text(src.read_text(encoding="utf-8") if src.is_file() else "null",
-                                          encoding="utf-8")
+        (ws / "inputs" / name).write_text(
+            src.read_text(encoding="utf-8") if src.is_file() else "null", encoding="utf-8"
+        )
     probes = order_dir / "probes.jsonl"
-    (ws / "inputs" / "samples.jsonl").write_text(probes.read_text(encoding="utf-8") if probes.is_file() else "",
-                                                 encoding="utf-8")
+    (ws / "inputs" / "samples.jsonl").write_text(
+        probes.read_text(encoding="utf-8") if probes.is_file() else "", encoding="utf-8"
+    )
     turns = []
     if conversation.is_file():
         for i, line in enumerate(conversation.read_text(encoding="utf-8").splitlines(), 1):
@@ -150,8 +153,10 @@ def check(ws: Path) -> tuple[Mold | None, list[str]]:
     except (ValidationError, ValueError) as e:
         return None, [str(e)[:6000]]
     conv = (ws / "inputs" / "conversation.jsonl").read_text(encoding="utf-8")
-    other = "".join((ws / "inputs" / n).read_text(encoding="utf-8")
-                    for n in ("request.txt", "view.json", "tools.json", "policy_pages.json", "samples.jsonl"))
+    other = "".join(
+        (ws / "inputs" / n).read_text(encoding="utf-8")
+        for n in ("request.txt", "view.json", "tools.json", "policy_pages.json", "samples.jsonl")
+    )
     errs = provenance_errors(mold, conv, other)
     try:
         build_params(mold)
@@ -160,8 +165,9 @@ def check(ws: Path) -> tuple[Mold | None, list[str]]:
     return mold, errs
 
 
-async def run_mold_stage(ws: Path, runner: Runner, *, model: str, max_rounds: int = 3,
-                         max_turns: int = 60, timeout_s: float = 1500) -> MoldResult:
+async def run_mold_stage(
+    ws: Path, runner: Runner, *, model: str, max_rounds: int = 3, max_turns: int = 60, timeout_s: float = 1500
+) -> MoldResult:
     res = MoldResult(mold=None, path=None, rounds=0)
     prompt = "Read GUIDE.md and do what it says. Write mold/mold.json and make `python3 check_mold.py` print OK."
     for rnd in range(1, max_rounds + 1):
@@ -174,8 +180,10 @@ async def run_mold_stage(ws: Path, runner: Runner, *, model: str, max_rounds: in
             res.mold, res.path = mold, ws / "mold" / "mold.json"
             return res
         log.warning("mold round %d: %d error(s)", rnd, len(errs))
-        prompt = ("mold/mold.json has these problems. Fix all of them, keep everything else, and run "
-                  "`python3 check_mold.py` until it prints OK:\n\n" + "\n".join(f"- {e}" for e in errs)[:8000])
+        prompt = (
+            "mold/mold.json has these problems. Fix all of them, keep everything else, and run "
+            "`python3 check_mold.py` until it prints OK:\n\n" + "\n".join(f"- {e}" for e in errs)[:8000]
+        )
     if mold is not None and all("source quote not found" in e for e in errs):
         res.mold, res.path = mold, ws / "mold" / "mold.json"  # usable; provenance gaps are reported, not fatal
     return res
@@ -183,8 +191,12 @@ async def run_mold_stage(ws: Path, runner: Runner, *, model: str, max_rounds: in
 
 def render_mold_md(mold: Mold) -> str:
     """Human-readable mold: rules with their sources, and every default marked with its reason."""
-    out = [f"# Mold: {mold.product.name} ({mold.product.product_id}) v{mold.product.version}", "",
-           f"Client: {mold.product.client_name}", ""]
+    out = [
+        f"# Mold: {mold.product.name} ({mold.product.product_id}) v{mold.product.version}",
+        "",
+        f"Client: {mold.product.client_name}",
+        "",
+    ]
     if mold.success:
         out += ["## Success", *[f"- {m.metric}: {m.target}" for m in mold.success], ""]
     for rs in mold.rule_sets:
@@ -194,20 +206,26 @@ def render_mold_md(mold: Mold) -> str:
             out.append(f"### {r.id} {r.title}{'  _(default)_' if r.default else ''}")
             out.append(r.text)
             if r.params:
-                out.append("Params: " + ", ".join(f"`{k}`={v.value}{' ' + v.unit if v.unit else ''}"
-                                                  for k, v in r.params.items()))
+                out.append(
+                    "Params: "
+                    + ", ".join(f"`{k}`={v.value}{' ' + v.unit if v.unit else ''}" for k, v in r.params.items())
+                )
             for s in r.source:
                 who = f" ({s.persona})" if s.persona else ""
-                out.append(f"> {s.kind} {s.ref}{who}: \"{s.quote}\"")
+                out.append(f'> {s.kind} {s.ref}{who}: "{s.quote}"')
             if r.default:
-                out.append(f"**Default:** {r.default.reason} Confirm with {r.default.confirm_with or 'the client'}: "
-                           f"{r.default.confirm_question or ''}")
+                out.append(
+                    f"**Default:** {r.default.reason} Confirm with {r.default.confirm_with or 'the client'}: "
+                    f"{r.default.confirm_question or ''}"
+                )
             out.append("")
     if mold.defaults:
         out += ["## Defaults (decided by the factory; to confirm with the client)", ""]
         for d in mold.defaults:
-            out.append(f"- **{d.id}** ({d.topic}): {d.decision}. Why: {d.reason}"
-                       + (f" Confirm with {d.confirm_with}." if d.confirm_with else ""))
+            out.append(
+                f"- **{d.id}** ({d.topic}): {d.decision}. Why: {d.reason}"
+                + (f" Confirm with {d.confirm_with}." if d.confirm_with else "")
+            )
         out.append("")
     if mold.decisions:
         out += ["## Decisions", *[f"- **{d.id}**: {d.decision}. Why: {d.reason}" for d in mold.decisions], ""]

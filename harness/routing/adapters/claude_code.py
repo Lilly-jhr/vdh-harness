@@ -51,8 +51,22 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_ALLOWED_TOOLS = ("Read", "Edit", "Write", "Glob", "Grep", "Bash")
 DISALLOWED_TOOLS = ("WebFetch", "WebSearch")
 # env names never passed into the jail even if requested through extra_env
-_FORBIDDEN_ENV_MARKERS = ("GH_", "GITHUB", "SIMHOURS", "DASHSCOPE", "WORLD", "FERNET", "VDH_", "AWS_", "OPENAI",
-                          "ANTHROPIC_API_KEY", "FREE_TIER", "TOKEN", "SECRET", "PASSWORD")
+_FORBIDDEN_ENV_MARKERS = (
+    "GH_",
+    "GITHUB",
+    "SIMHOURS",
+    "DASHSCOPE",
+    "WORLD",
+    "FERNET",
+    "VDH_",
+    "AWS_",
+    "OPENAI",
+    "ANTHROPIC_API_KEY",
+    "FREE_TIER",
+    "TOKEN",
+    "SECRET",
+    "PASSWORD",
+)
 JAIL_HOME = "/tmp/home"  # noqa: S108 - a tmpfs inside the jail
 
 
@@ -265,14 +279,24 @@ def claude_argv(
     append_system_prompt: str | None = None,
 ) -> list[str]:
     a = [
-        str(exe), "-p", prompt,
-        "--output-format", "stream-json", "--verbose",
-        "--model", model,
-        "--max-turns", str(max_turns),
-        "--permission-mode", permission_mode,
-        "--tools", ",".join(allowed_tools),
-        "--allowedTools", ",".join(allowed_tools),
-        "--disallowedTools", ",".join(DISALLOWED_TOOLS),
+        str(exe),
+        "-p",
+        prompt,
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--model",
+        model,
+        "--max-turns",
+        str(max_turns),
+        "--permission-mode",
+        permission_mode,
+        "--tools",
+        ",".join(allowed_tools),
+        "--allowedTools",
+        ",".join(allowed_tools),
+        "--disallowedTools",
+        ",".join(DISALLOWED_TOOLS),
         "--strict-mcp-config",
         "--no-session-persistence",
     ]
@@ -328,18 +352,36 @@ async def run_claude_code(
     transcript_path = Path(transcript_path)
     if transcript_path.resolve().is_relative_to(ws):
         raise JailError("the transcript must live outside the builder workspace")
-    jail = Jail(ws=ws, cc_home=cc_home, ro_binds=[exe, *(ro_binds or [])], extra_env=dict(extra_env or {}),
-                venv=default_venv() if venv is True else (venv or None))
-    argv = jail.argv(
-        claude_argv(exe, prompt, model=model, max_turns=max_turns, permission_mode=permission_mode,
-                    allowed_tools=allowed_tools, append_system_prompt=append_system_prompt)
+    jail = Jail(
+        ws=ws,
+        cc_home=cc_home,
+        ro_binds=[exe, *(ro_binds or [])],
+        extra_env=dict(extra_env or {}),
+        venv=default_venv() if venv is True else (venv or None),
     )
-    res = ClaudeCodeResult(ok=False, exit_code=None, started_at=utcnow(), latency_ms=0, model=model,
-                           transcript_path=transcript_path)
+    argv = jail.argv(
+        claude_argv(
+            exe,
+            prompt,
+            model=model,
+            max_turns=max_turns,
+            permission_mode=permission_mode,
+            allowed_tools=allowed_tools,
+            append_system_prompt=append_system_prompt,
+        )
+    )
+    res = ClaudeCodeResult(
+        ok=False, exit_code=None, started_at=utcnow(), latency_ms=0, model=model, transcript_path=transcript_path
+    )
     t0 = time.monotonic()
     proc = await asyncio.create_subprocess_exec(
-        *argv, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
-        env={}, start_new_session=True, limit=16 * 1024 * 1024,
+        *argv,
+        stdin=asyncio.subprocess.DEVNULL,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+        env={},
+        start_new_session=True,
+        limit=16 * 1024 * 1024,
     )
     stderr_chunks: list[bytes] = []
 
@@ -416,8 +458,10 @@ def to_call_result(res: ClaudeCodeResult):
     u = res.usage or {}
     if not have_usage and res.partial_usage:
         # killed before the result event: tokens from the streamed messages, cost unknown (ok=False)
-        u = {k: sum(int(m.get(k) or 0) for m in res.partial_usage.values())
-             for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")}
+        u = {
+            k: sum(int(m.get(k) or 0) for m in res.partial_usage.values())
+            for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+        }
         have_usage = True
     return CallResult(
         provider="claude_code_cli",
@@ -436,8 +480,13 @@ def to_call_result(res: ClaudeCodeResult):
         reported_cost_usd=res.total_cost_usd,
         request_id=res.session_id,
         error=res.error,
-        raw={"num_turns": res.num_turns, "subtype": res.subtype, "modelUsage": res.model_usage,
-             "timed_out": res.timed_out, "transcript": str(res.transcript_path) if res.transcript_path else None},
+        raw={
+            "num_turns": res.num_turns,
+            "subtype": res.subtype,
+            "modelUsage": res.model_usage,
+            "timed_out": res.timed_out,
+            "transcript": str(res.transcript_path) if res.transcript_path else None,
+        },
     )
 
 
@@ -471,8 +520,13 @@ async def run_claude(
         safe = "".join(ch if ch.isalnum() or ch in "-_." else "-" for ch in purpose)[:40] or "run"
         transcript_path = tdir / f"{sid}-{safe}.jsonl"
     res = await run_claude_code(
-        prompt, ws=ws, model=model, max_turns=max_turns, timeout_s=timeout_s,
-        transcript_path=transcript_path, append_system_prompt=append_system_prompt,
+        prompt,
+        ws=ws,
+        model=model,
+        max_turns=max_turns,
+        timeout_s=timeout_s,
+        transcript_path=transcript_path,
+        append_system_prompt=append_system_prompt,
     )
     cr = to_call_result(res)
     call_id = None

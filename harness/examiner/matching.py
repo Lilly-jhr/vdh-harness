@@ -66,8 +66,7 @@ def _op(spec: dict[str, Any], got: Any, path: str) -> list[str]:
                 errs.append(f"{path}: equals {arg!r}")
         elif op in ("$lt", "$lte", "$gt", "$gte"):
             g, a = _num(got), _num(arg)
-            ok = g is not None and a is not None and {
-                "$lt": g < a, "$lte": g <= a, "$gt": g > a, "$gte": g >= a}[op]
+            ok = g is not None and a is not None and {"$lt": g < a, "$lte": g <= a, "$gt": g > a, "$gte": g >= a}[op]
             if not ok:
                 errs.append(f"{path}: {got!r} not {op[1:]} {arg!r}")
         elif op == "$contains":

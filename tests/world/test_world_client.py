@@ -48,8 +48,9 @@ async def test_list_tools_respects_token(world):
 async def test_is_error_raises_world_error(world):
     async with make_client(world, world.app_token) as c:
         with pytest.raises(WorldError) as ei:
-            await c.call("payments_refund", {"amount": 999999, "reason": "x", "order_id": "O-1",
-                                             "idempotency_key": "k1"})
+            await c.call(
+                "payments_refund", {"amount": 999999, "reason": "x", "order_id": "O-1", "idempotency_key": "k1"}
+            )
     assert "exceeds_remaining" in ei.value.message
     assert ei.value.tool == "payments_refund"
 

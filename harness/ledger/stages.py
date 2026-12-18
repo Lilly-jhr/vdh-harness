@@ -57,8 +57,15 @@ def aggregate(calls: list[ModelCall]) -> dict[str, Any]:
         vals = [getattr(c, f) for c in calls]
         out[f] = None if any(v is None for v in vals) else sum(vals)
     if not calls:
-        out.update(cost_usd=Decimal(0), cost_basis="none", price_ref=None, tokens_in=0, tokens_out=0,
-                   tokens_cache_read=0, tokens_cache_write=0)
+        out.update(
+            cost_usd=Decimal(0),
+            cost_basis="none",
+            price_ref=None,
+            tokens_in=0,
+            tokens_out=0,
+            tokens_cache_read=0,
+            tokens_cache_write=0,
+        )
         return out
     bases = {c.cost_basis for c in calls}
     if "unknown" in bases:
@@ -272,8 +279,11 @@ def verify_ledger(root: Path | None = None) -> LedgerCheck:
     from harness.ledger.models import RoutingChange
 
     for rc in led.read(RoutingChange):
-        cited = [sid for m in (rc.get("evidence_before") or []) + (rc.get("evidence_after") or [])
-                 for sid in m.get("stage_run_ids", [])]
+        cited = [
+            sid
+            for m in (rc.get("evidence_before") or []) + (rc.get("evidence_after") or [])
+            for sid in m.get("stage_run_ids", [])
+        ]
         for sid in cited:
             if sid not in seen:
                 chk.problems.append(f"routing change {rc.get('change_id')}: cites unknown stage run {sid}")

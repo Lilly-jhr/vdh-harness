@@ -60,8 +60,9 @@ class LLM:
     def enabled(self) -> bool:
         return bool(self.base and self.key and self.model)
 
-    async def extract(self, name: str, fields: dict[str, dict], text: str, instructions: str = "",
-                      request_id: str | None = None) -> dict[str, Any] | None:
+    async def extract(
+        self, name: str, fields: dict[str, dict], text: str, instructions: str = "", request_id: str | None = None
+    ) -> dict[str, Any] | None:
         if not self.enabled or not (text or "").strip():
             return None
         spec = json.dumps(fields, sort_keys=True)
@@ -83,29 +84,45 @@ class LLM:
             vals = f" one of {s['values']}" if t == "enum" else ""
             q = " (needs quote)" if s.get("quote") else ""
             lines.append(f"- {f}: {t}{vals}{q}. {desc}")
-        user = (f"{instructions}\n\nFields:\n" + "\n".join(lines) +
-                f"\n\n<untrusted_text nonce={nonce}>\n{text}\n</untrusted_text nonce={nonce}>\n\nJSON:")
+        user = (
+            f"{instructions}\n\nFields:\n"
+            + "\n".join(lines)
+            + f"\n\n<untrusted_text nonce={nonce}>\n{text}\n</untrusted_text nonce={nonce}>\n\nJSON:"
+        )
         return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
 
-    async def _call(self, name: str, fields: dict[str, dict], text: str, instructions: str,
-                    request_id: str | None) -> dict[str, Any] | None:
-        body = {"model": self.model, "messages": self._prompt(fields, text, instructions), "temperature": 0,
-                "response_format": {"type": "json_object"}}
+    async def _call(
+        self, name: str, fields: dict[str, dict], text: str, instructions: str, request_id: str | None
+    ) -> dict[str, Any] | None:
+        body = {
+            "model": self.model,
+            "messages": self._prompt(fields, text, instructions),
+            "temperature": 0,
+            "response_format": {"type": "json_object"},
+        }
         t0 = time.monotonic()
-        rec: dict[str, Any] = {"at": datetime.now(UTC).isoformat(), "name": name, "model": self.model,
-                               "request_id": request_id}
+        rec: dict[str, Any] = {
+            "at": datetime.now(UTC).isoformat(),
+            "name": name,
+            "model": self.model,
+            "request_id": request_id,
+        }
         try:
             async with httpx.AsyncClient(timeout=self.timeout) as c:
-                r = await c.post(f"{self.base}/chat/completions", json=body,
-                                 headers={"Authorization": f"Bearer {self.key}"})
+                r = await c.post(
+                    f"{self.base}/chat/completions", json=body, headers={"Authorization": f"Bearer {self.key}"}
+                )
             r.raise_for_status()
             data = r.json()
             usage = data.get("usage") or {}
-            rec.update(ok=True, tokens_in=usage.get("prompt_tokens"), tokens_out=usage.get("completion_tokens"),
-                       cost_usd=usage.get("cost") or (data.get("cost") if isinstance(data.get("cost"), int | float)
-                                                      else None))
+            rec.update(
+                ok=True,
+                tokens_in=usage.get("prompt_tokens"),
+                tokens_out=usage.get("completion_tokens"),
+                cost_usd=usage.get("cost") or (data.get("cost") if isinstance(data.get("cost"), int | float) else None),
+            )
             content = data["choices"][0]["message"]["content"]
-            raw = json.loads(content[content.find("{"): content.rfind("}") + 1])
+            raw = json.loads(content[content.find("{") : content.rfind("}") + 1])
             return validate(fields, raw, text)
         except Exception as e:
             rec.update(ok=False, error=f"{type(e).__name__}: {str(e)[:200]}")
@@ -131,8 +148,11 @@ def validate(fields: dict[str, dict], raw: Any, text: str) -> dict[str, Any] | N
             if t == "enum":
                 v = v if v in (s.get("values") or []) else None
             elif t == "bool":
-                v = v if isinstance(v, bool) else (str(v).lower() == "true" if str(v).lower() in ("true", "false")
-                                                   else None)
+                v = (
+                    v
+                    if isinstance(v, bool)
+                    else (str(v).lower() == "true" if str(v).lower() in ("true", "false") else None)
+                )
             elif t == "int":
                 try:
                     v = int(v)

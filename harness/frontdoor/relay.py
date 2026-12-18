@@ -65,8 +65,11 @@ class RelayClient:
         # handshake (~0.4 s each), which pushed a 5 s health check past its deadline.
         limits = httpx.Limits(max_connections=32, max_keepalive_connections=16, keepalive_expiry=120.0)
         timeout = httpx.Timeout(wait_s + 15.0, connect=10.0)
-        self._wc._http = (httpx.AsyncClient(transport=transport, timeout=timeout) if transport is not None
-                          else httpx.AsyncClient(timeout=timeout, limits=limits))
+        self._wc._http = (
+            httpx.AsyncClient(transport=transport, timeout=timeout)
+            if transport is not None
+            else httpx.AsyncClient(timeout=timeout, limits=limits)
+        )
         self._replies: OrderedDict[str, dict[str, Any]] = OrderedDict()
         self._inflight: dict[str, asyncio.Future[dict[str, Any]]] = {}
         self._workers: list[asyncio.Task[None]] = []
@@ -105,8 +108,9 @@ class RelayClient:
         with contextlib.suppress(Exception):
             await self._wc.aclose()
 
-    async def send_webhook(self, run_id: str, webhook_id: str, type: str, data: dict[str, Any],
-                           in_reply_to: str | None = None) -> Any:
+    async def send_webhook(
+        self, run_id: str, webhook_id: str, type: str, data: dict[str, Any], in_reply_to: str | None = None
+    ) -> Any:
         args: dict[str, Any] = {"run_id": run_id, "webhook_id": webhook_id, "type": type, "data": data}
         if in_reply_to:
             args["in_reply_to"] = in_reply_to
@@ -238,8 +242,13 @@ class RelayClient:
             return {"ok": True}
         if kind == "webhook":
             env = _envelope_of(item)
-            wid = (_first_str(item, "webhook_id", "webhookId") or _first_str(env, "webhook_id", "id")
-                   or _header(item, "webhook-id") or _first_str(item, "message_id", "id") or "")
+            wid = (
+                _first_str(item, "webhook_id", "webhookId")
+                or _first_str(env, "webhook_id", "id")
+                or _header(item, "webhook-id")
+                or _first_str(item, "message_id", "id")
+                or ""
+            )
             return await self.dispatcher.webhook(webhook_id=wid, run_id=_run_id_of(item), envelope=env)
         name, args = _call_of(item)
         if kind == "call" or name:
@@ -288,9 +297,15 @@ class RelayClient:
 
     def _log(self, item: dict[str, Any], reply: dict[str, Any] | None, how: str, status: str | None) -> None:
         got = item.get("_got_at")
-        rec = {"at": iso(utcnow()), "how": how, "reply_status": status,
-               "got_lag_s": _lag(item, got), "total_s": _lag(item, time.time()), "item": _redact(item),
-               "reply": _redact(reply) if reply is not None else None}
+        rec = {
+            "at": iso(utcnow()),
+            "how": how,
+            "reply_status": status,
+            "got_lag_s": _lag(item, got),
+            "total_s": _lag(item, time.time()),
+            "item": _redact(item),
+            "reply": _redact(reply) if reply is not None else None,
+        }
         try:
             line = json.dumps(rec, default=str)
             if len(line) > 256 * 1024:
@@ -317,6 +332,7 @@ def _time_left_s(item: dict[str, Any]) -> float | None:
     d = item.get("deadline")
     if isinstance(d, str):
         from datetime import datetime
+
         try:
             return datetime.fromisoformat(d.replace("Z", "+00:00")).timestamp() - time.time()
         except ValueError:
@@ -339,6 +355,7 @@ def _lag(item: dict[str, Any], at: Any) -> float | None:
             t0 = float(sent) / 1000.0
         else:
             from datetime import datetime
+
             t0 = datetime.fromisoformat(str(sent).replace("Z", "+00:00")).timestamp()
     except (TypeError, ValueError):
         return None

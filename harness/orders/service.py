@@ -226,15 +226,27 @@ class OrderService:
                     await self._set(order_id, "discovering", "probe", "reading the practice services")
                     with contextlib.suppress(Exception):
                         async with asyncio.timeout(240):
-                            seed = "\n".join([row.get("request_text") or "",
-                                              json.dumps(analysis.get("view"), default=str)[:200000],
-                                              policy_text_of(analysis.get("policy_pages"))])
-                            await run_probes(world, analysis.get("tools") or [],
-                                             self.workdir / "orders" / order_id / "probes.jsonl", seed_text=seed)
+                            seed = "\n".join(
+                                [
+                                    row.get("request_text") or "",
+                                    json.dumps(analysis.get("view"), default=str)[:200000],
+                                    policy_text_of(analysis.get("policy_pages")),
+                                ]
+                            )
+                            await run_probes(
+                                world,
+                                analysis.get("tools") or [],
+                                self.workdir / "orders" / order_id / "probes.jsonl",
+                                seed_text=seed,
+                            )
                     await self._set(order_id, "discovering", "discover", "asking the client's people")
-                    n = await run_discovery(world, analysis.get("view"), self._conv_path(pid, order_id),
-                                            max_questions=DISCOVERY_BUDGET,
-                                            policy_text=policy_text_of(analysis.get("policy_pages")))
+                    n = await run_discovery(
+                        world,
+                        analysis.get("view"),
+                        self._conv_path(pid, order_id),
+                        max_questions=DISCOVERY_BUDGET,
+                        policy_text=policy_text_of(analysis.get("policy_pages")),
+                    )
                     await self._set(order_id, "building", "review", f"{n} questions asked; reviewing the policy")
                     policy = await self._review_gate(order_id)
                 else:
@@ -259,8 +271,12 @@ class OrderService:
                 )
                 if live_world:
                     await self._set(order_id, "deploying", "mark_build_complete", "reporting the release")
-                    await self._world_call(world, "mark_build_complete",
-                                           {"order_id": external_id(order_id), "release": release}, log_to=order_id)
+                    await self._world_call(
+                        world,
+                        "mark_build_complete",
+                        {"order_id": external_id(order_id), "release": release},
+                        log_to=order_id,
+                    )
                 await self._set(order_id, "live", "live", f"{version} live on :{proc.port}", release=release)
             except Exception as e:
                 log.exception("order %s failed", order_id)
@@ -287,8 +303,13 @@ class OrderService:
                     view = json.loads(view_p.read_text()) if view_p.is_file() else None
                     with contextlib.suppress(Exception):
                         async with asyncio.timeout(12):  # shift traffic is held meanwhile; keep it short
-                            await run_discovery(world, view, self._conv_path(pid, order_id), max_questions=4,
-                                                change_text=row["request_text"] or "")
+                            await run_discovery(
+                                world,
+                                view,
+                                self._conv_path(pid, order_id),
+                                max_questions=4,
+                                change_text=row["request_text"] or "",
+                            )
                 await self._set(order_id, "building", "change.mold", "applying the change to the policy")
                 old_rel = await self._release_dir(pid, old.version)
                 policy = (
@@ -399,7 +420,8 @@ class OrderService:
             "VDH_WORLD_MCP_URL": world["mcp_url"],
             "VDH_APP_TOKEN": world["app_token"],
             "VDH_STATE_DB": str(pdir / "state.db"),
-            "VDH_POLICY_PATH": str(rel / "app" / "domain" / "params.json") if (rel / "app" / "domain").is_dir()
+            "VDH_POLICY_PATH": str(rel / "app" / "domain" / "params.json")
+            if (rel / "app" / "domain").is_dir()
             else str(rel / "policy.json"),
             "VDH_LOG_DIR": str(pdir / "logs"),
             "VDH_PRODUCT_ID": pid,
@@ -407,8 +429,9 @@ class OrderService:
             **({"VDH_MONEY_FREEZE": "1"} if pid in self._frozen else {}),
         }
 
-    def _release(self, pid: str, version: str, notes: str, *, repo_url: str | None = None,
-                 commit: str | None = None) -> dict[str, Any]:
+    def _release(
+        self, pid: str, version: str, notes: str, *, repo_url: str | None = None, commit: str | None = None
+    ) -> dict[str, Any]:
         rel: dict[str, Any] = {"product_id": pid, "version": version, "notes": notes[:1800]}
         url = repo_url or self.repo_url
         if url and url.startswith("https://") and "<" not in url:
@@ -432,13 +455,22 @@ class OrderService:
     def _world_of(self, row: dict[str, Any]) -> dict[str, Any]:
         raw = json.loads(self.box.open(row["raw_sealed"]))
         w = raw.get("world") or {}
-        return {"mcp_url": w["mcp_url"], "factory_token": w["factory_token"], "app_token": w["app_token"],
-                "webhook_secret": w.get("webhook_secret")}
+        return {
+            "mcp_url": w["mcp_url"],
+            "factory_token": w["factory_token"],
+            "app_token": w["app_token"],
+            "webhook_secret": w.get("webhook_secret"),
+        }
 
     async def webhook_secret_for(self, pid: str) -> str | None:
-        row = await self.store.call(lambda db: Store.row(db.execute(
-            "SELECT * FROM orders WHERE product_id=? AND kind='new_product' ORDER BY received_at DESC LIMIT 1",
-            (pid,)).fetchone()))
+        row = await self.store.call(
+            lambda db: Store.row(
+                db.execute(
+                    "SELECT * FROM orders WHERE product_id=? AND kind='new_product' ORDER BY received_at DESC LIMIT 1",
+                    (pid,),
+                ).fetchone()
+            )
+        )
         return self._world_of(row).get("webhook_secret") if row else None
 
     def _spawn(self, coro) -> None:
@@ -448,10 +480,15 @@ class OrderService:
 
     async def _order_by_external(self, ext: str) -> dict[str, Any] | None:
         """order_status carries only Sim Hours' order id: take the newest run's order with that id."""
-        return await self.store.call(lambda db: Store.row(db.execute(
-            "SELECT * FROM orders WHERE order_id=? OR (length(order_id) > length(?) + 2 AND "
-            "substr(order_id, length(order_id) - length(?) - 1) = '__' || ?) ORDER BY received_at DESC LIMIT 1",
-            (ext, ext, ext, ext)).fetchone()))
+        return await self.store.call(
+            lambda db: Store.row(
+                db.execute(
+                    "SELECT * FROM orders WHERE order_id=? OR (length(order_id) > length(?) + 2 AND "
+                    "substr(order_id, length(order_id) - length(?) - 1) = '__' || ?) ORDER BY received_at DESC LIMIT 1",
+                    (ext, ext, ext, ext),
+                ).fetchone()
+            )
+        )
 
     async def _order(self, order_id: str) -> dict[str, Any] | None:
         return await self.store.call(
@@ -527,8 +564,9 @@ class OrderService:
             fh.write(json.dumps({"at": iso(utcnow()), **rec}) + "\n")
 
     # ------------------------------------------------------------------ kernel build path ------
-    async def _run_new_kernel(self, order_id: str, row: dict[str, Any], pid: str, world: dict[str, Any],
-                              version: str) -> None:
+    async def _run_new_kernel(
+        self, order_id: str, row: dict[str, Any], pid: str, world: dict[str, Any], version: str
+    ) -> None:
         """mold → product repo → builder ∥ examiner → gate (≤3 loops) → deploy the gated commit."""
         from harness.stages.pipeline import build_new, release_copy
 
@@ -536,19 +574,35 @@ class OrderService:
         self._order_llm_env[pid] = await gateway_llm_env(raw.get("model_gateway"))
         order_dir = self.workdir / "orders" / order_id
         samples = _samples_from(order_dir / "probes.jsonl")
-        meta = {"order_id": external_id(order_id), "kind": "new_product", "sim_run_id": row["run_id"],
-                "product_id": pid, "client_name": row["client_name"], "version": version,
-                "received_at": row["received_at"], "virtual_now": row["virtual_now"],
-                "request_text": row["request_text"]}
+        meta = {
+            "order_id": external_id(order_id),
+            "kind": "new_product",
+            "sim_run_id": row["run_id"],
+            "product_id": pid,
+            "client_name": row["client_name"],
+            "version": version,
+            "received_at": row["received_at"],
+            "virtual_now": row["virtual_now"],
+            "request_text": row["request_text"],
+        }
 
         async def on_status(stage: str, note: str) -> None:
             state = {"mold": "building", "scaffold": "building", "implement": "building", "gate": "testing"}
             await self._set(order_id, state.get(stage, "building"), stage, note)
 
-        res = await build_new(self.services, order_id=order_id, sim_run_id=row["run_id"], product_id=pid,
-                              order_dir=order_dir, conversation=self._conv_path(pid, order_id),
-                              request_text=row["request_text"] or "", order_meta=meta, version=version,
-                              samples=samples, on_status=on_status)
+        res = await build_new(
+            self.services,
+            order_id=order_id,
+            sim_run_id=row["run_id"],
+            product_id=pid,
+            order_dir=order_dir,
+            conversation=self._conv_path(pid, order_id),
+            request_text=row["request_text"] or "",
+            order_meta=meta,
+            version=version,
+            samples=samples,
+            on_status=on_status,
+        )
         if res.release_dir is None:
             raise RuntimeError("; ".join(res.notes) or "build failed before any code was written")
         if _unsafe(res.gate):
@@ -558,15 +612,22 @@ class OrderService:
         proc = await self.sup.start(pid, version, rel, self._app_env(pid, world, rel))
         await self.router.switch(pid, version, proc.port)
         gate_note = _gate_line(res.gate)
-        release = self._release(pid, version, f"order {external_id(order_id)}: {version} built by the harness from "
-                                              f"the mold; {gate_note}", repo_url=res.repo_url, commit=res.commit_sha)
+        release = self._release(
+            pid,
+            version,
+            f"order {external_id(order_id)}: {version} built by the harness from the mold; {gate_note}",
+            repo_url=res.repo_url,
+            commit=res.commit_sha,
+        )
         await self._set(order_id, "deploying", "mark_build_complete", "reporting the release")
-        await self._world_call(world, "mark_build_complete",
-                               {"order_id": external_id(order_id), "release": release}, log_to=order_id)
+        await self._world_call(
+            world, "mark_build_complete", {"order_id": external_id(order_id), "release": release}, log_to=order_id
+        )
         await self._set(order_id, "live", "live", f"{version} live on :{proc.port}; {gate_note}", release=release)
 
-    async def _run_change_kernel(self, order_id: str, row: dict[str, Any], pid: str, world: dict[str, Any],
-                                 old: Any, old_rel: Path) -> None:
+    async def _run_change_kernel(
+        self, order_id: str, row: dict[str, Any], pid: str, world: dict[str, Any], old: Any, old_rel: Path
+    ) -> None:
         """Fast path: numbers the domain already reads move by a new dated rule set (live in seconds).
         Full path, when the change needs code: builder + gate on the updated mold, then a second release."""
         from harness.stages.change import classify_change
@@ -577,37 +638,75 @@ class OrderService:
         params = json.loads((old_rel / "app" / "domain" / "params.json").read_text())
         env = self._order_llm_env.get(pid) or self.llm_env
         await self._set(order_id, "building", "change.classify", "mapping the change onto the rules")
-        async with svc.stage("change.classify", order_id=order_id, sim_run_id=row["run_id"], product_id=pid,
-                             product_version=old.version, model=env.get("VDH_LLM_MODEL")) as st:
-            plan, usage = await classify_change(text, params, base_url=env.get("VDH_LLM_BASE_URL", ""),
-                                                api_key=env.get("VDH_LLM_API_KEY", ""),
-                                                model=env.get("VDH_LLM_MODEL", ""))
+        async with svc.stage(
+            "change.classify",
+            order_id=order_id,
+            sim_run_id=row["run_id"],
+            product_id=pid,
+            product_version=old.version,
+            model=env.get("VDH_LLM_MODEL"),
+        ) as st:
+            plan, usage = await classify_change(
+                text,
+                params,
+                base_url=env.get("VDH_LLM_BASE_URL", ""),
+                api_key=env.get("VDH_LLM_API_KEY", ""),
+                model=env.get("VDH_LLM_MODEL", ""),
+            )
             st.add_call(usage)
             st.note(f"changes {plan.changes}; needs_code={plan.needs_code}; {plan.new_logic or plan.rejected}")
         notes_p = self.workdir / "orders" / order_id
         notes_p.mkdir(parents=True, exist_ok=True)
-        (notes_p / "change_plan.json").write_text(json.dumps({"changes": plan.changes, "needs_code": plan.needs_code,
-                                                              "new_logic": plan.new_logic, "summary": plan.summary,
-                                                              "rejected": plan.rejected}, indent=1))
+        (notes_p / "change_plan.json").write_text(
+            json.dumps(
+                {
+                    "changes": plan.changes,
+                    "needs_code": plan.needs_code,
+                    "new_logic": plan.new_logic,
+                    "summary": plan.summary,
+                    "rejected": plan.rejected,
+                },
+                indent=1,
+            )
+        )
         repo = await svc.repo_for(pid)
         version = next_minor(old.version)
-        mold = update_mold_for_change(repo.workspace, order_id=external_id(order_id), sim_run_id=row["run_id"],
-                                      text=text, effective_from=eff, changes=plan.changes, version=version,
-                                      new_logic=plan.new_logic if plan.needs_code else [])
+        mold = update_mold_for_change(
+            repo.workspace,
+            order_id=external_id(order_id),
+            sim_run_id=row["run_id"],
+            text=text,
+            effective_from=eff,
+            changes=plan.changes,
+            version=version,
+            new_logic=plan.new_logic if plan.needs_code else [],
+        )
         # ---- fast path: the new rule set's numbers, live now --------------------------------------
-        async with svc.stage("change.fast", order_id=order_id, sim_run_id=row["run_id"], product_id=pid,
-                             product_version=version, model=None) as st:
-            issue = await repo.issue(f"Change {external_id(order_id)}: {plan.summary or text[:80]}",
-                                     f"Change order text:\n\n> {text}\n\nParams: {plan.changes}\n"
-                                     f"Needs code: {plan.new_logic or 'no'}", ["change"])
+        async with svc.stage(
+            "change.fast",
+            order_id=order_id,
+            sim_run_id=row["run_id"],
+            product_id=pid,
+            product_version=version,
+            model=None,
+        ) as st:
+            issue = await repo.issue(
+                f"Change {external_id(order_id)}: {plan.summary or text[:80]}",
+                f"Change order text:\n\n> {text}\n\nParams: {plan.changes}\nNeeds code: {plan.new_logic or 'no'}",
+                ["change"],
+            )
             from harness.mold.params import write_params
+
             write_params(mold, repo.workspace / "app" / "domain" / "params.json")
             from harness.stages.implement import _changelog_md, render_mold_md
+
             (repo.workspace / "mold" / "mold.json").write_text(
-                mold.model_dump_json(indent=1, by_alias=True, exclude_none=True) + "\n")
+                mold.model_dump_json(indent=1, by_alias=True, exclude_none=True) + "\n"
+            )
             (repo.workspace / "mold" / "MOLD.md").write_text(render_mold_md(mold) + _changelog_md(mold))
-            sha = await repo.commit(f"Change {version}: new rule set from {eff} ({plan.summary})"[:200],
-                                    issue_ref=issue, stage_run_id=st.id)
+            sha = await repo.commit(
+                f"Change {version}: new rule set from {eff} ({plan.summary})"[:200], issue_ref=issue, stage_run_id=st.id
+            )
             st.set_commit(sha, issue)
         rel = release_copy(repo.workspace, self.workdir / "products" / pid / "releases" / version)
         await self._set(order_id, "deploying", "deploy", f"starting {version} beside {old.version}")
@@ -617,26 +716,60 @@ class OrderService:
         self._spawn(self._retire(pid, old.version))
         self._spawn(repo.push())  # after the switch: held deliveries must not wait on GitHub
         if not plan.needs_code:
-            await self._report_change(order_id, world, pid, version, sha, repo.url,
-                                      f"change {external_id(order_id)}: {plan.summary}; params {plan.changes}")
+            await self._report_change(
+                order_id,
+                world,
+                pid,
+                version,
+                sha,
+                repo.url,
+                f"change {external_id(order_id)}: {plan.summary}; params {plan.changes}",
+            )
             return
         # ---- full path: the parts the params cannot express ----------------------------------------
-        await self._set(order_id, "building", "implement.change", f"{version} live with the new numbers; "
-                                                                    f"building code for: {plan.new_logic}"[:300])
+        await self._set(
+            order_id,
+            "building",
+            "implement.change",
+            f"{version} live with the new numbers; building code for: {plan.new_logic}"[:300],
+        )
         full_version = next_minor(version)
-        res = await change_full(svc, order_id=order_id, sim_run_id=row["run_id"], product_id=pid, mold=mold,
-                                repo=repo, issue=issue, version=full_version)
+        res = await change_full(
+            svc,
+            order_id=order_id,
+            sim_run_id=row["run_id"],
+            product_id=pid,
+            mold=mold,
+            repo=repo,
+            issue=issue,
+            version=full_version,
+        )
         if _unsafe(res.gate):
             self._frozen.add(pid)
         rel2 = release_copy(repo.workspace, self.workdir / "products" / pid / "releases" / full_version)
         proc2 = await self.sup.start(pid, full_version, rel2, self._app_env(pid, world, rel2))
         await self.router.switch(pid, full_version, proc2.port)
         self._spawn(self._retire(pid, version))
-        await self._report_change(order_id, world, pid, full_version, res.commit_sha, repo.url,
-                                  f"change {external_id(order_id)}: {plan.summary}; {_gate_line(res.gate)}")
+        await self._report_change(
+            order_id,
+            world,
+            pid,
+            full_version,
+            res.commit_sha,
+            repo.url,
+            f"change {external_id(order_id)}: {plan.summary}; {_gate_line(res.gate)}",
+        )
 
-    async def _report_change(self, order_id: str, world: dict[str, Any], pid: str, version: str, sha: str | None,
-                             repo_url: str | None, notes: str) -> None:
+    async def _report_change(
+        self,
+        order_id: str,
+        world: dict[str, Any],
+        pid: str,
+        version: str,
+        sha: str | None,
+        repo_url: str | None,
+        notes: str,
+    ) -> None:
         release = self._release(pid, version, notes, repo_url=repo_url, commit=sha)
         if world_is_live(world["mcp_url"]):
             await self._set(order_id, "deploying", "report_change_live", f"{version} serving; reporting")
@@ -739,8 +872,10 @@ def _money_checks_passed(gate: dict[str, Any] | None) -> bool:
 def _gate_line(gate: dict[str, Any] | None) -> str:
     if not gate:
         return "gate: not run"
-    return (f"gate {'passed' if gate.get('passed') else 'FAILED'}: {gate.get('passed_checks', '?')}/"
-            f"{gate.get('total_checks', '?')} hidden checks")
+    return (
+        f"gate {'passed' if gate.get('passed') else 'FAILED'}: {gate.get('passed_checks', '?')}/"
+        f"{gate.get('total_checks', '?')} hidden checks"
+    )
 
 
 async def gateway_llm_env(gw: Any) -> dict[str, str]:
@@ -766,5 +901,9 @@ async def gateway_llm_env(gw: Any) -> dict[str, str]:
         model = next((i for p in prefs for i in ids if p in i.lower()), ids[0] if ids else None)
     if not model:
         return {}
-    return {"VDH_LLM_BASE_URL": str(base), "VDH_LLM_API_KEY": str(key), "VDH_LLM_MODEL": str(model),
-            "VDH_LLM_SOURCE": "gateway"}
+    return {
+        "VDH_LLM_BASE_URL": str(base),
+        "VDH_LLM_API_KEY": str(key),
+        "VDH_LLM_MODEL": str(model),
+        "VDH_LLM_SOURCE": "gateway",
+    }

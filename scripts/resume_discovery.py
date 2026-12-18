@@ -49,12 +49,14 @@ def main() -> None:
     done = [json.loads(line) for line in conv.read_text().splitlines() if line.strip()]
     asked = {(r["persona_id"], r["question"]) for r in done}
     asked_q = {q for _, q in asked}
-    queues = {pid: [q for q in qs if q not in asked_q]
-              for pid, qs in plan_queues(view, None, policy_text_of(pages)).items()}
+    queues = {
+        pid: [q for q in qs if q not in asked_q] for pid, qs in plan_queues(view, None, policy_text_of(pages)).items()
+    }
     queues = {pid: qs for pid, qs in queues.items() if qs}
     budget = min(a.budget, ASK_LIMIT - len(done) - 3)
-    print(f"{len(done)} asked so far; {sum(map(len, queues.values()))} planned questions not yet asked; "
-          f"budget {budget}")
+    print(
+        f"{len(done)} asked so far; {sum(map(len, queues.values()))} planned questions not yet asked; budget {budget}"
+    )
     for pid, qs in queues.items():
         for q in qs:
             print(f"  {pid}: {q[:150]}")
@@ -69,8 +71,10 @@ def main() -> None:
             fh.write(json.dumps({"at_utc": iso(utcnow()), **rec}, default=str) + "\n")
         ans = rec["answer"]
         reply = ans.get("reply") if isinstance(ans, dict) else ans
-        print(f"[{rec['turn']}] {rec['persona_id']}: {rec['question'][:90]}\n     → {str(reply or rec['error'])[:200]}"
-              + (f"  ({rec['note']})" if rec.get("note") else ""))
+        print(
+            f"[{rec['turn']}] {rec['persona_id']}: {rec['question'][:90]}\n     → {str(reply or rec['error'])[:200]}"
+            + (f"  ({rec['note']})" if rec.get("note") else "")
+        )
 
     async def run() -> int:
         async with WorldClient(world["mcp_url"], world["factory_token"], timeout_s=60, max_attempts=1) as wc:

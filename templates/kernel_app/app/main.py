@@ -42,15 +42,26 @@ def build_engine(client=None, *, domain=None) -> Engine:
     if client is None:
         from harness.world.client import WorldClient
 
-        client = WorldClient(os.environ["VDH_WORLD_MCP_URL"], os.environ["VDH_APP_TOKEN"],
-                             timeout_s=float(os.environ.get("VDH_WORLD_TIMEOUT_S", "90")), max_attempts=2)
+        client = WorldClient(
+            os.environ["VDH_WORLD_MCP_URL"],
+            os.environ["VDH_APP_TOKEN"],
+            timeout_s=float(os.environ.get("VDH_WORLD_TIMEOUT_S", "90")),
+            max_attempts=2,
+        )
     params = load_params()
     domain = domain or importlib.import_module("app.domain.handlers")
     state = State(os.environ.get("VDH_STATE_DB") or HERE / "state.db")
     world = World(client, extra_mutating=(params.get("_kernel") or {}).get("mutating_tools"))
-    return Engine(world, state, params, domain, product_id=os.environ.get("VDH_PRODUCT_ID", ""),
-                  version=os.environ.get("VDH_VERSION", "0.0.0"), log_dir=os.environ.get("VDH_LOG_DIR") or None,
-                  response_budget_s=float(os.environ.get("VDH_RESPONSE_BUDGET_S", "75")))
+    return Engine(
+        world,
+        state,
+        params,
+        domain,
+        product_id=os.environ.get("VDH_PRODUCT_ID", ""),
+        version=os.environ.get("VDH_VERSION", "0.0.0"),
+        log_dir=os.environ.get("VDH_LOG_DIR") or None,
+        response_budget_s=float(os.environ.get("VDH_RESPONSE_BUDGET_S", "75")),
+    )
 
 
 def create_app(engine: Engine) -> Starlette:
@@ -90,9 +101,15 @@ def create_app(engine: Engine) -> Starlette:
         engine.draining = True
         return JSONResponse({"draining": True})
 
-    return Starlette(routes=[Route("/deliver", deliver, methods=["POST"]), Route("/healthz", healthz),
-                             Route("/readyz", readyz), Route("/admin/drain", drain, methods=["POST"])],
-                     lifespan=lifespan)
+    return Starlette(
+        routes=[
+            Route("/deliver", deliver, methods=["POST"]),
+            Route("/healthz", healthz),
+            Route("/readyz", readyz),
+            Route("/admin/drain", drain, methods=["POST"]),
+        ],
+        lifespan=lifespan,
+    )
 
 
 def main() -> None:

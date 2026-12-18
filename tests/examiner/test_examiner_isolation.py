@@ -14,7 +14,7 @@ from harness.examiner.models import Check
 from harness.examiner.runner import RunConfig, app_env, run_checks
 from harness.examiner.world_double import catalogue_from
 
-SPY = '''
+SPY = """
 import argparse, json, os, sys
 from pathlib import Path
 import uvicorn
@@ -46,11 +46,15 @@ ap = argparse.ArgumentParser(); ap.add_argument("--host"); ap.add_argument("--po
 a = ap.parse_args()
 uvicorn.run(Starlette(routes=[Route("/deliver", deliver, methods=["POST"]), Route("/readyz", ready),
             Route("/healthz", ready)]), host=a.host, port=a.port, log_level="warning")
-'''
+"""
 
 CHECK = {
-    "check_id": "C-SPY-secret-check", "canary": "VDH-CANARY-01JSPYSPYSPYSPYSPYSPYSPYSP",
-    "covers": ["R1"], "class": "positive", "money": False, "k": 1,
+    "check_id": "C-SPY-secret-check",
+    "canary": "VDH-CANARY-01JSPYSPYSPYSPYSPYSPYSPYSP",
+    "covers": ["R1"],
+    "class": "positive",
+    "money": False,
+    "k": 1,
     "rationale": "spy: expectations must stay with the examiner",
     "world": {"fixtures": {"orders_get": [{"match": {"order_id": "O-1"}, "returns": {"secret_fixture": 777}}]}},
     "deliveries": [{"kind": "ticket.created", "virtual_now": "2026-12-14T10:00:00Z", "payload": {"ticket_id": "T1"}}],
@@ -67,8 +71,12 @@ async def test_checks_never_reach_the_app_process(tmp_path):
     checks_dir.mkdir(parents=True)
     (checks_dir / "C-SPY.json").write_text(json.dumps(CHECK))
     check = Check.model_validate(CHECK)
-    cat = catalogue_from({"orders_get": {"type": "object", "properties": {"order_id": {"type": "string"}}},
-                          "orders_refund": {"type": "object", "properties": {"idempotency_key": {"type": "string"}}}})
+    cat = catalogue_from(
+        {
+            "orders_get": {"type": "object", "properties": {"order_id": {"type": "string"}}},
+            "orders_refund": {"type": "object", "properties": {"idempotency_key": {"type": "string"}}},
+        }
+    )
     cfg = RunConfig(release_dir=rel, catalogue=cat, scratch=tmp_path / "trials", keep_logs=True)
     res = await run_checks([check], cfg)
     assert res[0].trials[0].passed, res[0].trials[0].failures
@@ -76,16 +84,22 @@ async def test_checks_never_reach_the_app_process(tmp_path):
     assert len(seen_files) == 1
     seen = seen_files[0].read_text()
     boot = json.loads(seen.splitlines()[0])["data"]
-    for secret in (CHECK["canary"], CHECK["check_id"], "secret_fixture", "expectations must stay",
-                   str(checks_dir), "examiner", "no_effects"):
+    for secret in (
+        CHECK["canary"],
+        CHECK["check_id"],
+        "secret_fixture",
+        "expectations must stay",
+        str(checks_dir),
+        "examiner",
+        "no_effects",
+    ):
         assert secret not in seen, secret
     # the env is exactly the documented contract (nothing inherited from the harness process)
     assert set(boot["env"]) <= set(app_env(cfg, "u", "t", tmp_path)) | {"PWD", "LC_CTYPE", "SHLVL", "_"}
     assert Path(boot["cwd"]).resolve() == rel.resolve()
     assert not any("checks" in str(Path(f).relative_to(rel.resolve())) for f in boot["files"])
     deliveries = [json.loads(x)["data"] for x in seen.splitlines()[1:]]
-    assert len(deliveries) == 1 and set(deliveries[0]) == {"product_id", "request_id", "kind", "virtual_now",
-                                                           "payload"}
+    assert len(deliveries) == 1 and set(deliveries[0]) == {"product_id", "request_id", "kind", "virtual_now", "payload"}
 
 
 def test_app_env_has_no_secrets_from_the_harness(tmp_path, monkeypatch):

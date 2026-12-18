@@ -38,7 +38,7 @@ ID_KEY = re.compile(r"(^|_)(id|ids)$|^customer$|^email$|^sku$")
 
 def _is_read(tool: dict[str, Any]) -> bool:
     name = tool.get("name", "")
-    props = ((tool.get("inputSchema") or {}).get("properties") or {})
+    props = (tool.get("inputSchema") or {}).get("properties") or {}
     return name not in SKIP and "idempotency_key" not in props and bool(READ_VERBS.search(name))
 
 
@@ -100,9 +100,18 @@ def synthetic_ids(param: str) -> list[str]:
     if not stem or stem in ("query", "day", "amount"):
         return []
     cons = [c for c in stem[1:] if c not in "aeiou"]
-    prefixes = list(dict.fromkeys([stem[0].upper(), (stem[0] + (cons[1] if len(cons) > 1 else stem[1:2])).upper(),
-                                   (stem[0] + "".join(cons[:2])).upper(), stem[:3].upper(), stem[:4].lower(),
-                                   stem.lower()]))
+    prefixes = list(
+        dict.fromkeys(
+            [
+                stem[0].upper(),
+                (stem[0] + (cons[1] if len(cons) > 1 else stem[1:2])).upper(),
+                (stem[0] + "".join(cons[:2])).upper(),
+                stem[:3].upper(),
+                stem[:4].lower(),
+                stem.lower(),
+            ]
+        )
+    )
     return [f"{p}-{n}" for n in NUMBERS for p in prefixes]
 
 
@@ -142,8 +151,12 @@ async def run_probes(world: dict[str, Any], tools: list[dict[str, Any]], out: Pa
             if _nonempty(_inner(res)):
                 answered.add(name)
             with open(out, "a", encoding="utf-8") as fh:
-                fh.write(json.dumps({"at": iso(utcnow()), "tool": name, "args": args, "result": res, "error": err},
-                                    default=str) + "\n")
+                fh.write(
+                    json.dumps(
+                        {"at": iso(utcnow()), "tool": name, "args": args, "result": res, "error": err}, default=str
+                    )
+                    + "\n"
+                )
 
         async def probe_guess(name: str, args: dict[str, Any]) -> None:
             """A guessed id: logged like a probe, not counted against MAX_CALLS."""
@@ -164,8 +177,13 @@ async def run_probes(world: dict[str, Any], tools: list[dict[str, Any]], out: Pa
             elif err:  # "unknown ticket; ids look like TK-101" teaches the format
                 tokens[:0] = [x for x in text_tokens(err) if x not in tokens]
             with open(out, "a", encoding="utf-8") as fh:
-                fh.write(json.dumps({"at": iso(utcnow()), "tool": name, "args": args, "result": res, "error": err,
-                                     "guess": True}, default=str) + "\n")
+                fh.write(
+                    json.dumps(
+                        {"at": iso(utcnow()), "tool": name, "args": args, "result": res, "error": err, "guess": True},
+                        default=str,
+                    )
+                    + "\n"
+                )
 
         def required(t: dict[str, Any]) -> list[str]:
             return list((t.get("inputSchema") or {}).get("required") or [])

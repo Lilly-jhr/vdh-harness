@@ -27,32 +27,86 @@ def db(tmp_path):
         c.execute("INSERT INTO versions VALUES('acme-1',?,1,1,'running','/r',NULL,?,NULL)", (ver, start))
     for oid, kind, ver in ((f"{RUN}__o1", "new_product", "1.0.0"), (f"{RUN}__c1", "change", "1.1.0")):
         rel = json.dumps({"commit_sha": "b" * 40, "product_id": "acme-1", "version": ver})
-        c.execute("INSERT INTO orders(order_id, run_id, kind, product_id, received_at, state, response_json, "
-                  "raw_sealed, updated_at, release_json) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                  (oid, RUN, kind, "acme-1", "2026-12-16T09:00:00Z", "live", "{}", b"x", "t", rel))
+        c.execute(
+            "INSERT INTO orders(order_id, run_id, kind, product_id, received_at, state, response_json, "
+            "raw_sealed, updated_at, release_json) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (oid, RUN, kind, "acme-1", "2026-12-16T09:00:00Z", "live", "{}", b"x", "t", rel),
+        )
     rows = [
-        ("acme-1|TK-1", "ticket.created", "2026-12-16T09:10:00Z", "2026-12-16T09:10:02Z", 2000, "handled", "1.0.0", None, 0),  # noqa: E501
-        ("acme-1|TK-2", "ticket.created", "2026-12-16T09:11:00Z", "2026-12-16T09:11:05Z", 5000, "deferred", "1.0.0", "1.1.0", 1),  # noqa: E501
-        ("acme-1|wh:msg_evt_1", "approval.decided", "2026-12-16T09:12:00Z", "2026-12-16T09:12:00Z", 30, "handled", "1.1.0", None, 0),  # noqa: E501
+        (
+            "acme-1|TK-1",
+            "ticket.created",
+            "2026-12-16T09:10:00Z",
+            "2026-12-16T09:10:02Z",
+            2000,
+            "handled",
+            "1.0.0",
+            None,
+            0,
+        ),
+        (
+            "acme-1|TK-2",
+            "ticket.created",
+            "2026-12-16T09:11:00Z",
+            "2026-12-16T09:11:05Z",
+            5000,
+            "deferred",
+            "1.0.0",
+            "1.1.0",
+            1,
+        ),
+        (
+            "acme-1|wh:msg_evt_1",
+            "approval.decided",
+            "2026-12-16T09:12:00Z",
+            "2026-12-16T09:12:00Z",
+            30,
+            "handled",
+            "1.1.0",
+            None,
+            0,
+        ),
     ]
     for rid, kind, rec, ans, lat, st, sv, cv, dup in rows:
-        c.execute("INSERT INTO deliveries(request_id, product_id, kind, virtual_now, received_at, answered_at, latency_ms,"  # noqa: E501
-                  " state, status, served_by_version, completed_by_version, summary, attempts, duplicates, sim_run_id)"
-                  " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                  (rid, "acme-1", kind, "2026-12-14T10:00:00Z", rec, ans, lat, "final", st, sv, cv, "s|x", 1, dup, RUN))
-    c.execute("INSERT INTO deliveries(request_id, product_id, received_at, state, sim_run_id) "
-              "VALUES('other|X','other','2026-12-16T09:00:00Z','final','other-run')")
+        c.execute(
+            "INSERT INTO deliveries(request_id, product_id, kind, virtual_now, received_at, answered_at, latency_ms,"
+            " state, status, served_by_version, completed_by_version, summary, attempts, duplicates, sim_run_id)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (rid, "acme-1", kind, "2026-12-14T10:00:00Z", rec, ans, lat, "final", st, sv, cv, "s|x", 1, dup, RUN),
+        )
+    c.execute(
+        "INSERT INTO deliveries(request_id, product_id, received_at, state, sim_run_id) "
+        "VALUES('other|X','other','2026-12-16T09:00:00Z','final','other-run')"
+    )
     c.commit()
     c.close()
     log = tmp_path / "relay_items.jsonl"
     items = [
-        {"at": "2026-12-16T09:10:03Z", "reply_status": "accepted", "total_s": 3.5,
-         "item": {"run_id": RUN, "kind": "call", "tool": "deliver", "sent_at": "2026-12-16T09:09:59Z",
-                  "deadline": "2026-12-16T09:11:59Z", "args": {"request_id": "TK-1"}}},
-        {"at": "2026-12-16T09:12:01Z", "reply_status": "expired", "total_s": 11.0,
-         "item": {"run_id": RUN, "kind": "webhook", "webhook_id": "msg_evt_1", "sent_at": "2026-12-16T09:11:50Z"}},
-        {"at": "2026-12-16T09:12:02Z", "reply_status": "accepted", "total_s": 1.0,
-         "item": {"run_id": "another", "kind": "call", "tool": "deliver", "args": {"request_id": "TK-1"}}},
+        {
+            "at": "2026-12-16T09:10:03Z",
+            "reply_status": "accepted",
+            "total_s": 3.5,
+            "item": {
+                "run_id": RUN,
+                "kind": "call",
+                "tool": "deliver",
+                "sent_at": "2026-12-16T09:09:59Z",
+                "deadline": "2026-12-16T09:11:59Z",
+                "args": {"request_id": "TK-1"},
+            },
+        },
+        {
+            "at": "2026-12-16T09:12:01Z",
+            "reply_status": "expired",
+            "total_s": 11.0,
+            "item": {"run_id": RUN, "kind": "webhook", "webhook_id": "msg_evt_1", "sent_at": "2026-12-16T09:11:50Z"},
+        },
+        {
+            "at": "2026-12-16T09:12:02Z",
+            "reply_status": "accepted",
+            "total_s": 1.0,
+            "item": {"run_id": "another", "kind": "call", "tool": "deliver", "args": {"request_id": "TK-1"}},
+        },
     ]
     log.write_text("".join(json.dumps(i) + "\n" for i in items))
     return p, log
@@ -86,8 +140,15 @@ def test_releases_from_db_and_ledger(db, tmp_path):
     import asyncio
 
     async def deploy():
-        async with stage_run("deploy", harness_run_id="hr", product_id="acme-2", product_version="1.0.0",
-                             sim_run_id=RUN, order_id="o2", ledger=led) as sr:
+        async with stage_run(
+            "deploy",
+            harness_run_id="hr",
+            product_id="acme-2",
+            product_version="1.0.0",
+            sim_run_id=RUN,
+            order_id="o2",
+            ledger=led,
+        ) as sr:
             sr.commit_sha = "c" * 40
             sr.artifacts.append("repo:https://github.com/acme/acme-2")
 
@@ -102,21 +163,67 @@ async def test_results_md_figures_from_ledger(tmp_path, db):
     led = tmp_path / "ledger"
     dd = tmp_path / "deliveries"
     export_deliveries(RUN, db_path=p, relay_log=log, out_dir=dd)
-    async with stage_run("implement", harness_run_id="hr", order_id="c1", order_kind="change", product_id="acme-1",
-                         product_version="1.1.0", ledger=led) as sr:
-        sr.record(ModelCall(call_id=new_id("mc"), scope="build", stage_run_id=sr.stage_run_id, harness="claude_code",
-                            provider="claude_code_cli", model="sonnet", base_url_kind="claude_code_cli",
-                            started_at=utcnow(), latency_ms=1, ok=True, tokens_in=1, tokens_out=2,
-                            tokens_cache_read=0, tokens_cache_write=0, cost_usd=Decimal("0.25"),
-                            cost_basis="subscription_notional"))
-    Ledger(led).append(ModelCall(call_id=new_id("mc"), scope="runtime", delivery_request_id="acme-1|TK-1",
-                                 harness="direct", provider="free_openai_compat", model="m",
-                                 base_url_kind="openai_compat", started_at=utcnow(), latency_ms=1, ok=True,
-                                 tokens_in=5, tokens_out=5, cost_usd=Decimal("0.03"), cost_basis="gateway_reported"))
-    Ledger(led).append(RoutingChange(change_id="rc_1", at=utcnow(), from_version=1, to_version=2,
-                                     route="runtime.extract", before={"model": "a"}, after={"model": "b"},
-                                     reason="cheaper model with equal accuracy", trigger="experiment",
-                                     measured_effect="-40% cost"))
+    async with stage_run(
+        "implement",
+        harness_run_id="hr",
+        order_id="c1",
+        order_kind="change",
+        product_id="acme-1",
+        product_version="1.1.0",
+        ledger=led,
+    ) as sr:
+        sr.record(
+            ModelCall(
+                call_id=new_id("mc"),
+                scope="build",
+                stage_run_id=sr.stage_run_id,
+                harness="claude_code",
+                provider="claude_code_cli",
+                model="sonnet",
+                base_url_kind="claude_code_cli",
+                started_at=utcnow(),
+                latency_ms=1,
+                ok=True,
+                tokens_in=1,
+                tokens_out=2,
+                tokens_cache_read=0,
+                tokens_cache_write=0,
+                cost_usd=Decimal("0.25"),
+                cost_basis="subscription_notional",
+            )
+        )
+    Ledger(led).append(
+        ModelCall(
+            call_id=new_id("mc"),
+            scope="runtime",
+            delivery_request_id="acme-1|TK-1",
+            harness="direct",
+            provider="free_openai_compat",
+            model="m",
+            base_url_kind="openai_compat",
+            started_at=utcnow(),
+            latency_ms=1,
+            ok=True,
+            tokens_in=5,
+            tokens_out=5,
+            cost_usd=Decimal("0.03"),
+            cost_basis="gateway_reported",
+        )
+    )
+    Ledger(led).append(
+        RoutingChange(
+            change_id="rc_1",
+            at=utcnow(),
+            from_version=1,
+            to_version=2,
+            route="runtime.extract",
+            before={"model": "a"},
+            after={"model": "b"},
+            reason="cheaper model with equal accuracy",
+            trigger="experiment",
+            measured_effect="-40% cost",
+        )
+    )
     md = results_md(ledger_root=led, deliveries_dir=dd)
     assert "<!-- fig:stage.acme-1.implement -->" in md and "$0.250000" in md
     assert "<!-- fig:order.c1 --> `c1` | change" in md
@@ -138,8 +245,9 @@ def test_real_halden_runs_export(tmp_path):
     before = REAL_DB.stat().st_mtime_ns
     for run, (pid, n) in HALDEN.items():
         try:
-            out = export_deliveries(run, db_path=REAL_DB, relay_log=REAL_DB.parent / "logs" / "relay_items.jsonl",
-                                    out_dir=tmp_path)
+            out = export_deliveries(
+                run, db_path=REAL_DB, relay_log=REAL_DB.parent / "logs" / "relay_items.jsonl", out_dir=tmp_path
+            )
         except LookupError:
             pytest.skip("Halden runs not in this harness.db")
         rows = [json.loads(x) for x in out.read_text().splitlines()]

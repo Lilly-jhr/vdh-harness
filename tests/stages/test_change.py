@@ -7,16 +7,24 @@ LATEST = {"window_days": 30, "approval_limit_cents": 25000, "late_credit_bonus_p
 
 
 def test_numbers_only_change_takes_fast_path():
-    p = check_plan({"changes": {"approval_limit_cents": 15000, "late_credit_bonus_pct": 10}, "needs_code": False,
-                    "new_logic": [], "summary": "limit and bonus"}, LATEST)
+    p = check_plan(
+        {
+            "changes": {"approval_limit_cents": 15000, "late_credit_bonus_pct": 10},
+            "needs_code": False,
+            "new_logic": [],
+            "summary": "limit and bonus",
+        },
+        LATEST,
+    )
     assert p.changes == {"approval_limit_cents": 15000, "late_credit_bonus_pct": 10} and not p.needs_code
 
 
 def test_unknown_param_wrong_type_or_new_logic_needs_code():
     assert check_plan({"changes": {"holiday_window": [1, 2]}, "needs_code": False}, LATEST).needs_code
     assert check_plan({"changes": {"window_days": "45"}, "needs_code": False}, LATEST).needs_code
-    p = check_plan({"changes": {"window_days": 45}, "needs_code": False, "new_logic": ["45 days only for Nov 15+"]},
-                   LATEST)
+    p = check_plan(
+        {"changes": {"window_days": 45}, "needs_code": False, "new_logic": ["45 days only for Nov 15+"]}, LATEST
+    )
     assert p.needs_code and p.changes == {"window_days": 45}
     assert check_plan("nope", LATEST).needs_code
 

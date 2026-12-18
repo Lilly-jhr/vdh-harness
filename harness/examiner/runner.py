@@ -60,8 +60,9 @@ class RunConfig:
     delivery_timeout_s: float = 60.0
     scratch: Path | None = None  # parent for per-trial state dirs (default: a temp dir)
     # env knobs the app may honour; never check data
-    app_env: dict[str, str] = field(default_factory=lambda: {
-        "VDH_RESPONSE_BUDGET_S": "20", "VDH_WORLD_TIMEOUT_S": "15"})
+    app_env: dict[str, str] = field(
+        default_factory=lambda: {"VDH_RESPONSE_BUDGET_S": "20", "VDH_WORLD_TIMEOUT_S": "15"}
+    )
     concurrent_run: bool = True  # money checks: one extra concurrent-duplicate trial
     keep_logs: bool = False
 
@@ -125,9 +126,20 @@ class AppProc:
             fh = open(self.log_path, "ab")  # noqa: SIM115 - handed to the child
             try:
                 self.proc = await asyncio.create_subprocess_exec(
-                    self.cfg.python, "-m", "app.main", "--host", "127.0.0.1", "--port", str(self.port),
-                    cwd=str(Path(self.cfg.release_dir).resolve()), env=env, stdout=fh,
-                    stderr=asyncio.subprocess.STDOUT, stdin=asyncio.subprocess.DEVNULL, start_new_session=True)
+                    self.cfg.python,
+                    "-m",
+                    "app.main",
+                    "--host",
+                    "127.0.0.1",
+                    "--port",
+                    str(self.port),
+                    cwd=str(Path(self.cfg.release_dir).resolve()),
+                    env=env,
+                    stdout=fh,
+                    stderr=asyncio.subprocess.STDOUT,
+                    stdin=asyncio.subprocess.DEVNULL,
+                    start_new_session=True,
+                )
             finally:
                 fh.close()
             deadline = time.monotonic() + self.cfg.ready_timeout_s
@@ -178,7 +190,7 @@ class AppProc:
 # ---------------------------------------------------------------- substitution ------------------
 def _substitute(value: Any, captured: dict[str, Any], missing: list[str]) -> Any:
     if isinstance(value, str) and value.startswith(CAPTURED):
-        name = value[len(CAPTURED):]
+        name = value[len(CAPTURED) :]
         if name in captured:
             return captured[name]
         missing.append(name)
@@ -242,8 +254,15 @@ def evaluate_effects(exp: Expect, dbl: WorldDouble) -> list[str]:
 
 
 # ---------------------------------------------------------------- one trial ---------------------
-async def run_trial(check: Check, cfg: RunConfig, server: DoubleServer, http: httpx.AsyncClient, *,
-                    trial: int, concurrent_dup: bool = False) -> TrialResult:
+async def run_trial(
+    check: Check,
+    cfg: RunConfig,
+    server: DoubleServer,
+    http: httpx.AsyncClient,
+    *,
+    trial: int,
+    concurrent_dup: bool = False,
+) -> TrialResult:
     t0 = time.monotonic()
     dbl = server.register(WorldDouble(check.world, cfg.catalogue))
     scratch = Path(cfg.scratch) if cfg.scratch else None
@@ -261,20 +280,36 @@ async def run_trial(check: Check, cfg: RunConfig, server: DoubleServer, http: ht
         failures.append(f"harness: {type(e).__name__}: {str(e)[:400]}")
     finally:
         if failures:
-            observed = [{"tool": ef.tool, "args": {k: v for k, v in ef.args.items() if not IDEM.search(k)}}
-                        for ef in dbl.effects[:30]]
+            observed = [
+                {"tool": ef.tool, "args": {k: v for k, v in ef.args.items() if not IDEM.search(k)}}
+                for ef in dbl.effects[:30]
+            ]
         await app.stop()
         server.unregister(dbl)
         if not cfg.keep_logs:
             shutil.rmtree(state, ignore_errors=True)
         elif failures:
             failures.append(f"logs kept in {state}")
-    return TrialResult(trial=trial, passed=not failures, failures=failures[:20], observed=observed,
-                       duration_ms=int((time.monotonic() - t0) * 1000), label="concurrent" if concurrent_dup else "")
+    return TrialResult(
+        trial=trial,
+        passed=not failures,
+        failures=failures[:20],
+        observed=observed,
+        duration_ms=int((time.monotonic() - t0) * 1000),
+        label="concurrent" if concurrent_dup else "",
+    )
 
 
-async def _drive(check: Check, cfg: RunConfig, app: AppProc, dbl: WorldDouble, http: httpx.AsyncClient, *,
-                 trial: int, concurrent_dup: bool) -> list[str]:
+async def _drive(
+    check: Check,
+    cfg: RunConfig,
+    app: AppProc,
+    dbl: WorldDouble,
+    http: httpx.AsyncClient,
+    *,
+    trial: int,
+    concurrent_dup: bool,
+) -> list[str]:
     exp = check.expect
     failures: list[str] = []
     captured: dict[str, Any] = {}
@@ -306,8 +341,13 @@ async def _drive(check: Check, cfg: RunConfig, app: AppProc, dbl: WorldDouble, h
             failures.append(f"step {i}: nothing captured for {sorted(set(missing))}")
             return failures
         rid = step.request_id or f"chk-{trial}-{i}"
-        body = {"product_id": cfg.product_id, "request_id": rid, "kind": step.kind,
-                "virtual_now": step.virtual_now.isoformat().replace("+00:00", "Z"), "payload": payload}
+        body = {
+            "product_id": cfg.product_id,
+            "request_id": rid,
+            "kind": step.kind,
+            "virtual_now": step.virtual_now.isoformat().replace("+00:00", "Z"),
+            "payload": payload,
+        }
         n = step.repeat * (2 if concurrent_dup else 1)
         if step.concurrent or concurrent_dup:
             resps = list(await asyncio.gather(*(post(body) for _ in range(n))))
@@ -356,9 +396,15 @@ def trials_for(check: Check, *, k_override: int | None = None, concurrent_run: b
     return plan
 
 
-async def run_checks(checks: list[Check], cfg: RunConfig, *, k_override: int | None = None,
-                     fail_fast: bool = False, server: DoubleServer | None = None,
-                     on_result: Callable[[CheckResult], None] | None = None) -> list[CheckResult]:
+async def run_checks(
+    checks: list[Check],
+    cfg: RunConfig,
+    *,
+    k_override: int | None = None,
+    fail_fast: bool = False,
+    server: DoubleServer | None = None,
+    on_result: Callable[[CheckResult], None] | None = None,
+) -> list[CheckResult]:
     """Run every check (all trials) with ``cfg.workers`` apps at a time. ``fail_fast`` stops scheduling
     new trials after the first failure (mutation testing)."""
     ids = [c.check_id for c in checks]
@@ -381,8 +427,11 @@ async def run_checks(checks: list[Check], cfg: RunConfig, *, k_override: int | N
                 if fail_fast and not res.passed:
                     stop.set()
 
-        jobs = [one(c, t, conc) for c in checks for t, conc in trials_for(
-            c, k_override=k_override, concurrent_run=cfg.concurrent_run)]
+        jobs = [
+            one(c, t, conc)
+            for c in checks
+            for t, conc in trials_for(c, k_override=k_override, concurrent_run=cfg.concurrent_run)
+        ]
         try:
             await asyncio.gather(*jobs)
         finally:
@@ -405,9 +454,15 @@ def passed(cr: CheckResult) -> bool:
 def load_checks(path: Path) -> list[Check]:
     """Every ``*.json`` under a checks dir (one check per file, or ``{"checks": [...]}``)."""
     out: list[Check] = []
-    files = [path] if path.is_file() else sorted(p for p in path.rglob("*.json")
-                                                 if p.name not in ("tools.json", "rules.json")
-                                                 and "gates" not in p.parts and "mutation" not in p.parts)
+    files = (
+        [path]
+        if path.is_file()
+        else sorted(
+            p
+            for p in path.rglob("*.json")
+            if p.name not in ("tools.json", "rules.json") and "gates" not in p.parts and "mutation" not in p.parts
+        )
+    )
     for p in files:
         data = json.loads(p.read_text(encoding="utf-8"))
         items = data.get("checks") if isinstance(data, dict) and "checks" in data else data

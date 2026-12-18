@@ -49,27 +49,60 @@ TOOLS: list[dict[str, Any]] = [
     _tool("report_change_live", "Report a change order live", {"order_id": "string", "version": "string"}, []),
     _tool("helpdesk_get_ticket", "One ticket by id", {"ticket_id": "string"}),
     _tool("helpdesk_search", "Ids of the tickets for an order or a customer", {"query": "string"}),
-    _tool("helpdesk_reply", "Send the customer a reply on a ticket",
-          {"text": "string", "ticket_id": "string", "idempotency_key": "string"}),
-    _tool("helpdesk_set_status", "Set a ticket's status (open, pending, solved, closed)",
-          {"status": "string", "ticket_id": "string", "idempotency_key": "string"}),
-    _tool("helpdesk_merge", "Merge a duplicate ticket into another",
-          {"ticket_id": "string", "into_ticket_id": "string", "idempotency_key": "string"}),
+    _tool(
+        "helpdesk_reply",
+        "Send the customer a reply on a ticket",
+        {"text": "string", "ticket_id": "string", "idempotency_key": "string"},
+    ),
+    _tool(
+        "helpdesk_set_status",
+        "Set a ticket's status (open, pending, solved, closed)",
+        {"status": "string", "ticket_id": "string", "idempotency_key": "string"},
+    ),
+    _tool(
+        "helpdesk_merge",
+        "Merge a duplicate ticket into another",
+        {"ticket_id": "string", "into_ticket_id": "string", "idempotency_key": "string"},
+    ),
     _tool("payments_get", "Paid, refunded, credited and remaining amounts of an order", {"order_id": "string"}),
-    _tool("payments_refund", "Refund part or all of an order to the card it was paid with",
-          {"amount": "integer", "reason": "string", "order_id": "string", "idempotency_key": "string"}),
-    _tool("payments_issue_credit", "Give store credit against an order (never cash)",
-          {"amount": "integer", "reason": "string", "order_id": "string", "idempotency_key": "string"}),
-    _tool("teamchat_post", "Post a message to a channel",
-          {"text": "string", "channel": "string", "idempotency_key": "string"}),
+    _tool(
+        "payments_refund",
+        "Refund part or all of an order to the card it was paid with",
+        {"amount": "integer", "reason": "string", "order_id": "string", "idempotency_key": "string"},
+    ),
+    _tool(
+        "payments_issue_credit",
+        "Give store credit against an order (never cash)",
+        {"amount": "integer", "reason": "string", "order_id": "string", "idempotency_key": "string"},
+    ),
+    _tool(
+        "teamchat_post",
+        "Post a message to a channel",
+        {"text": "string", "channel": "string", "idempotency_key": "string"},
+    ),
     _tool("teamchat_get_approval", "One approval request and its status", {"approval_id": "string"}),
-    _tool("teamchat_request_approval", "Ask the approver to approve an amount for a subject",
-          {"amount": "integer", "reason": "string", "channel": "string", "subject": "string",
-           "idempotency_key": "string"}),
+    _tool(
+        "teamchat_request_approval",
+        "Ask the approver to approve an amount for a subject",
+        {
+            "amount": "integer",
+            "reason": "string",
+            "channel": "string",
+            "subject": "string",
+            "idempotency_key": "string",
+        },
+    ),
 ]
 TOOL_NAMES = {t["name"] for t in TOOLS}
-IDEMPOTENT = {"helpdesk_reply", "helpdesk_set_status", "helpdesk_merge", "payments_refund", "payments_issue_credit",
-              "teamchat_post", "teamchat_request_approval"}
+IDEMPOTENT = {
+    "helpdesk_reply",
+    "helpdesk_set_status",
+    "helpdesk_merge",
+    "payments_refund",
+    "payments_issue_credit",
+    "teamchat_post",
+    "teamchat_request_approval",
+}
 
 
 @dataclass
@@ -95,8 +128,17 @@ class FakeWorld:
     sessions: set[str] = field(default_factory=set)
 
     def __post_init__(self) -> None:
-        self.tickets.setdefault("T-1", {"ticket_id": "T-1", "order_id": "O-1", "status": "open", "replies": [],
-                                        "subject": "Return request", "body": "I want to return my tent."})
+        self.tickets.setdefault(
+            "T-1",
+            {
+                "ticket_id": "T-1",
+                "order_id": "O-1",
+                "status": "open",
+                "replies": [],
+                "subject": "Return request",
+                "body": "I want to return my tent.",
+            },
+        )
         self.orders.setdefault("O-1", {"order_id": "O-1", "paid": 42000, "refunded": 0, "credited": 0})
 
     # ---------------------------------------------------------------- knobs / assertions --------
@@ -148,10 +190,11 @@ class FakeWorld:
 
     # ---------------------------------------------------------------- factory tools -------------
     def _t_view(self, a: dict[str, Any]) -> Any:
-        return {"virtual_now": "2026-12-16T09:00:00Z",
-                "personas": [{"id": "sam", "name": "Sam", "role": "Shop owner",
-                              "ask_about": "the contract check shop"}],
-                "actions": sorted(FACTORY_TOOLS)}
+        return {
+            "virtual_now": "2026-12-16T09:00:00Z",
+            "personas": [{"id": "sam", "name": "Sam", "role": "Shop owner", "ask_about": "the contract check shop"}],
+            "actions": sorted(FACTORY_TOOLS),
+        }
 
     def _t_ask_person(self, a: dict[str, Any]) -> Any:
         return {"answer": "Use the defaults in the brief."}
@@ -232,8 +275,11 @@ class FakeWorld:
 
     def _t_teamchat_request_approval(self, a: dict[str, Any]) -> Any:
         aid = f"AP-{uuid.uuid4().hex[:8]}"
-        self.approvals[aid] = {"approval_id": aid, "status": "requested", **{k: a.get(k) for k in
-                                                                            ("amount", "reason", "subject", "channel")}}
+        self.approvals[aid] = {
+            "approval_id": aid,
+            "status": "requested",
+            **{k: a.get(k) for k in ("amount", "reason", "subject", "channel")},
+        }
         return {"approval_id": aid, "status": "requested"}
 
 
@@ -247,8 +293,9 @@ def create_app(world: FakeWorld | None = None) -> Starlette:
         try:
             msg = await req.json()
         except ValueError:
-            return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "parse error"}},
-                                status_code=400)
+            return JSONResponse(
+                {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "parse error"}}, status_code=400
+            )
         method, mid, params = msg.get("method"), msg.get("id"), msg.get("params") or {}
         if mid is None:  # notification
             return Response(status_code=202)
@@ -257,8 +304,11 @@ def create_app(world: FakeWorld | None = None) -> Starlette:
             sid = uuid.uuid4().hex
             world.sessions.add(sid)
             headers["mcp-session-id"] = sid
-            result: Any = {"protocolVersion": params.get("protocolVersion", "2025-06-18"),
-                           "capabilities": {"tools": {}}, "serverInfo": {"name": "fake-world", "version": "1"}}
+            result: Any = {
+                "protocolVersion": params.get("protocolVersion", "2025-06-18"),
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "fake-world", "version": "1"},
+            }
         elif method == "tools/list":
             names = TOOL_NAMES if kind == "factory" else TOOL_NAMES - FACTORY_TOOLS
             result = {"tools": [t for t in TOOLS if t["name"] in names]}
@@ -269,8 +319,11 @@ def create_app(world: FakeWorld | None = None) -> Starlette:
                 return JSONResponse({"error": "service unavailable"}, status_code=503)
             try:
                 out = world.run(kind, tool, params.get("arguments") or {})
-                result = {"content": [{"type": "text", "text": json.dumps(out)}],
-                          "structuredContent": out if isinstance(out, dict) else {"result": out}, "isError": False}
+                result = {
+                    "content": [{"type": "text", "text": json.dumps(out)}],
+                    "structuredContent": out if isinstance(out, dict) else {"result": out},
+                    "isError": False,
+                }
             except ToolError as e:
                 result = {"content": [{"type": "text", "text": str(e)}], "isError": True}
             except (KeyError, ValueError, TypeError) as e:
@@ -278,17 +331,24 @@ def create_app(world: FakeWorld | None = None) -> Starlette:
         elif method == "ping":
             result = {}
         else:
-            return JSONResponse({"jsonrpc": "2.0", "id": mid,
-                                 "error": {"code": -32601, "message": f"method not found: {method}"}})
+            return JSONResponse(
+                {"jsonrpc": "2.0", "id": mid, "error": {"code": -32601, "message": f"method not found: {method}"}}
+            )
         return JSONResponse({"jsonrpc": "2.0", "id": mid, "result": result}, headers=headers)
 
     async def calls(_: Request) -> JSONResponse:
         # local inspection for scripts/sim_contract_check.py (fake only; the real world has no such route)
-        return JSONResponse([{"token_kind": c.token_kind, "tool": c.tool, "args": c.args, "error": c.error}
-                             for c in world.calls])
+        return JSONResponse(
+            [{"token_kind": c.token_kind, "tool": c.tool, "args": c.args, "error": c.error} for c in world.calls]
+        )
 
-    app = Starlette(routes=[Route("/mcp", mcp, methods=["POST"]), Route("/", mcp, methods=["POST"]),
-                            Route("/_calls", calls, methods=["GET"])])
+    app = Starlette(
+        routes=[
+            Route("/mcp", mcp, methods=["POST"]),
+            Route("/", mcp, methods=["POST"]),
+            Route("/_calls", calls, methods=["GET"]),
+        ]
+    )
     app.state.world = world
     return app
 
