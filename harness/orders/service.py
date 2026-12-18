@@ -238,15 +238,12 @@ class OrderService:
                                 analysis.get("tools") or [],
                                 self.workdir / "orders" / order_id / "probes.jsonl",
                                 seed_text=seed,
+                                query_text=(row.get("request_text") or "")
+                                + "\n"
+                                + policy_text_of(analysis.get("policy_pages")),
                             )
                     await self._set(order_id, "discovering", "discover", "asking the client's people")
-                    n = await run_discovery(
-                        world,
-                        analysis.get("view"),
-                        self._conv_path(pid, order_id),
-                        max_questions=DISCOVERY_BUDGET,
-                        policy_text=policy_text_of(analysis.get("policy_pages")),
-                    )
+                    n = await self._discover(order_id, row, pid, world, analysis)
                     await self._set(order_id, "building", "review", f"{n} questions asked; reviewing the policy")
                     policy = await self._review_gate(order_id)
                 else:
@@ -375,6 +372,44 @@ class OrderService:
         for name, val in got.items():
             (out / f"{name}.json").write_text(json.dumps(val, indent=1, default=str))
         return got
+
+    async def _discover(
+        self, order_id: str, row: dict[str, Any], pid: str, world: dict[str, Any], analysis: dict[str, Any]
+    ) -> int:
+        """Interview the client's people. A model (the order's gateway, else the harness's DashScope Qwen;
+        VDH_INTERVIEW_MODEL picks the DashScope model, "static" turns the model off) plans each person's
+        questions from this order and writes follow-ups; its calls go to the ledger as stage "discover"."""
+        from harness.discovery.interviewer import InterviewModel
+
+        env: dict[str, str] = {}
+        with contextlib.suppress(Exception):
+            raw = json.loads(self.box.open(row["raw_sealed"]))
+            env = await gateway_llm_env(raw.get("model_gateway"))
+        env = env or self.llm_env
+        choice = os.environ.get("VDH_INTERVIEW_MODEL", "qwen3.6-plus")
+        model = None if choice == "static" else InterviewModel.from_llm_env(env, choice)
+        kwargs = {
+            "max_questions": DISCOVERY_BUDGET,
+            "policy_text": policy_text_of(analysis.get("policy_pages")),
+            "model": model,
+            "request_text": row.get("request_text") or "",
+            "tools": analysis.get("tools") or [],
+        }
+        conv, view = self._conv_path(pid, order_id), analysis.get("view")
+        if self.services is None or model is None:
+            return await run_discovery(world, view, conv, **kwargs)
+        provider = "sim_gateway" if model.source == "gateway" else "dashscope"
+        async with self.services.stage(
+            "discover",
+            order_id=order_id,
+            sim_run_id=row["run_id"],
+            product_id=pid,
+            product_version="1.0.0",
+            model=None,
+        ) as st:
+            n = await run_discovery(world, view, conv, **kwargs, on_call=lambda u: st.add_call(u, provider=provider))
+            st.note(f"{n} answers; questions planned by {model.name} ({model.source or 'env'})")
+            return n
 
     async def _review_gate(self, order_id: str) -> dict[str, Any] | None:
         """Optional human review between discovery and build (VDH_REVIEW_GATE=1).

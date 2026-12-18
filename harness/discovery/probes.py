@@ -27,7 +27,31 @@ log = logging.getLogger("vdh.probes")
 
 READ_VERBS = re.compile(r"(^|_)(get|list|find|search|read|lookup|show|history|returns|status)(_|$)")
 SKIP = {"view", "ask_person", "practice_reset", "mark_build_complete", "report_change_live"}
-QUERIES = ["", "refund", "return", "order", "@"]
+QUERIES = ["", "@"]  # always tried; the client's own words are added by ``query_words``
+_STOP_WORDS = (
+    "about above after again against also because been before being below between both but could does doing "
+    "down during each every from further have having here into itself just more most must never only other "
+    "over same should some such than that their them then there these they this those through under until "
+    "very want were what when where which while will with would your yours ours please thanks software "
+    "customer customers request requests rule rules policy http https json true false null none"
+)
+STOP = set(_STOP_WORDS.split())
+
+
+def query_words(text: str, n: int = 4) -> list[str]:
+    """The client's most frequent content words (request, view, policy): what its search tools likely
+    index. Replaces a fixed list tuned on one business (refund, return, order)."""
+    counts: dict[str, int] = {}
+    text = re.sub(r'"[A-Za-z_][\w.-]*"\s*:', " ", text or "")  # JSON keys are structure, not the business
+    for w in re.findall(r"[a-z][a-z-]{3,}", text.lower()):
+        w = w.strip("-")
+        if len(w) < 4 or w in STOP:
+            continue
+        stem = w[:-1] if w.endswith("s") and not w.endswith("ss") else w
+        counts[stem] = counts.get(stem, 0) + 1
+    return [w for w, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:n]]
+
+
 MAX_CALLS = 30
 MAX_GUESS_CALLS = 48
 TOKEN = re.compile(r"\b[A-Za-z]{1,8}[-_]\d{1,7}[A-Za-z]?\b")
@@ -124,7 +148,9 @@ def _guess_order(param: str, tokens: list[str]) -> list[str]:
     return first + [t for t in tokens if t not in first and "@" not in t]
 
 
-async def run_probes(world: dict[str, Any], tools: list[dict[str, Any]], out: Path, *, seed_text: str = "") -> int:
+async def run_probes(
+    world: dict[str, Any], tools: list[dict[str, Any]], out: Path, *, seed_text: str = "", query_text: str = ""
+) -> int:
     reads = [t for t in tools if _is_read(t)]
     if not reads:
         return 0
@@ -198,7 +224,7 @@ async def run_probes(world: dict[str, Any], tools: list[dict[str, Any]], out: Pa
                 await probe(t["name"], defaults(t))
         for t in reads:
             if required(t) == ["query"]:
-                for q in QUERIES:
+                for q in QUERIES + query_words(query_text or seed_text):
                     await probe(t["name"], {"query": q})
         # 2. id-driven reads, two passes so ids found in pass 1 feed pass 2
         for _ in range(2):

@@ -113,7 +113,7 @@ def test_rule_and_gap_questions_go_to_the_right_people():
     assert who("R10 Approval") == {"tomas"}
     assert who("R11 Hand to a person") == {"rosa"}
     assert who("R3 Defects") == {"ivy"}
-    assert who("refund above the approval limit is rejected") == {"tomas"}
+    assert who("needs approval is rejected") == {"tomas"}
     assert who("who receives the store credit") == {"ivy"}
     assert who("one part of a kit") == {"tomas"}
     assert q["rosa"][0] == "How do you measure success?"  # suggested questions first

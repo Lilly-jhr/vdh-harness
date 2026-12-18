@@ -136,15 +136,15 @@ CHECKLIST: list[tuple[tuple[str, ...], list[str]]] = [
         ("support", "agent", "desk", "service"),
         [
             "How should replies to customers look: tone, length, what they must cite, a signature?",
-            "What should happen with gifts, kits or bundles, final-sale items, items returned with missing "
-            "parts, and customers with many recent returns?",
+            "Which cases do you handle differently from the standard rule: special kinds of customers, "
+            "bundles or partial requests, items or requests the written rules do not mention, repeat requests?",
         ],
     ),
     (
         ("it", "engineer", "system", "tech", "integration"),
         [
-            "Which quirks of the help desk, payments and chat systems should the software know about: "
-            "errors, outages, retries, duplicate events, idempotency keys, units of money?",
+            "Which quirks of the systems the software will use should it know about: errors, outages, "
+            "retries, duplicate events, idempotency keys, units of money?",
             "Which events or webhooks will the software receive (approvals, settlements, schedules), with what "
             "fields, and can they arrive twice or out of order?",
             "Is everything in test mode, and are there any limits on access or on which tools the software may use?",
@@ -155,10 +155,10 @@ CHECKLIST: list[tuple[tuple[str, ...], list[str]]] = [
 # (policy words that make the gap relevant, owner role words, question)
 GAPS: list[tuple[tuple[str, ...], tuple[str, ...], str]] = [
     (
-        ("approval",),
+        ("approval", "approve"),
         ("finance",),
-        "If a refund above the approval limit is rejected, what should happen next: what do we tell the "
-        "customer, do we offer anything instead (credit, exchange), and which status should the ticket end in?",
+        "If a request that needs approval is rejected, what should happen next: what do we tell the "
+        "customer, do we offer anything instead, and which status should the request end in?",
     ),
     (
         ("gift",),
@@ -185,22 +185,22 @@ GAPS: list[tuple[tuple[str, ...], tuple[str, ...], str]] = [
         "and does the original shipping fee come back too?",
     ),
     (
-        ("refund",),
+        ("refund", "payment", "payout", "reimburse"),
         ("finance",),
-        "A few refunds went out twice this month. What must the software check before paying a refund, and "
-        "can one return ever be paid in several parts or to a different card?",
+        "What must the software check before it moves money, so nothing is ever paid twice? Can one "
+        "request ever be paid in several parts or to a different account or card?",
     ),
     (
         ("day", "window"),
         ("support",),
-        "Which date and time zone decide the day count: delivery date, order date or when the customer wrote? "
-        "If a customer writes late in the evening, which day is it?",
+        "Which date and time zone decide a deadline or day count (for example the order, the delivery or "
+        "when the customer wrote)? If someone writes late in the evening, which day is it?",
     ),
     (
         ("person", "hand"),
         ("head", "operations"),
-        "For each outcome (refund, credit offer, decline, waiting for the customer, handed to your team), "
-        "which ticket status should it end in, and should the customer always get a reply?",
+        "For each possible outcome (money paid, an offer made, declined, waiting for the customer, handed "
+        "to your team), which status should the request end in, and should the customer always get a reply?",
     ),
     (
         ("final sale",),
@@ -272,8 +272,76 @@ def _subject(question: str) -> str:
 
 
 def policy_clauses(policy_text: str) -> list[str]:
-    """Numbered rules of a policy page ("R3 Defects. An item ...") as one line each."""
-    return [f"{m.group(1)} {m.group(2).strip()}: {m.group(3).strip()}" for m in CLAUSE_RE.finditer(policy_text or "")]
+    """Rules of a policy page as one line each: numbered rules ("R3 Defects. An item ...") when the page
+    numbers them, else its bullet lines, paragraphs or sentences (``loose_clauses``)."""
+    numbered = [
+        f"{m.group(1)} {m.group(2).strip()}: {m.group(3).strip()}" for m in CLAUSE_RE.finditer(policy_text or "")
+    ]
+    return numbered if len(numbered) >= 2 else numbered + loose_clauses(policy_text, skip=numbered)
+
+
+def rule_ids(policy_text: str) -> list[tuple[str, str]]:
+    """The policy's rules with an id each: their own number ("R3") when numbered, else C1, C2, ..."""
+    out = []
+    for i, c in enumerate(policy_clauses(policy_text), 1):
+        m = re.match(r"((?:R|§|Rule\s*)?\d{1,2}) ", c)
+        out.append((m.group(1).replace(" ", "") if m else f"C{i}", c))
+    return out
+
+
+def fill_uncovered(
+    plan: Any, clauses: list[tuple[str, str]], people: list[dict[str, Any]], opening: str = OPENING
+) -> list[str]:
+    """Every written rule gets a question: the ones the model's plan left out are asked in the proven
+    "The written policy says ..." form, to the person whose topics fit best, right after their opening."""
+    topics = {_pid(p): role_topics(p) | plan.topics.get(_pid(p), set()) for p in people}
+    added = []
+    for cid, text in clauses:
+        if cid in plan.covered:
+            continue
+        q = clause_question(text)
+        pid = best_person(q, people, topics)
+        if pid is None:
+            continue
+        qs = plan.queues.setdefault(pid, [])
+        at = next((i + 1 for i, x in enumerate(qs) if x == opening), 0)
+        while at < len(qs) and qs[at].startswith("The written policy says"):
+            at += 1
+        qs.insert(at, q)
+        plan.specific.add(q)
+        plan.covered.add(cid)
+        added.append(cid)
+    return added
+
+
+BULLET_RE = re.compile(r"^\s*(?:[-*•·]|\(?[a-z0-9]{1,3}[.)])\s+(.{12,})$", re.M | re.I)
+HEADING_RE = re.compile(r"^\s*(#+\s|[A-Z][A-Za-z /&-]{0,40}:?\s*$)")
+MAX_LOOSE_CLAUSES = 24
+
+
+def loose_clauses(policy_text: str, skip: list[str] | tuple[str, ...] = ()) -> list[str]:
+    """Rules of a policy that does not number them: its bullet lines; else its paragraphs; else its
+    sentences. Headings and very short lines are dropped; each rule is kept whole (cut at 400 chars)."""
+    text = policy_text or ""
+    lines = [m.group(1).strip() for m in BULLET_RE.finditer(text)]
+    if len(lines) < 2:
+        paras = [
+            " ".join(p.split())
+            for p in re.split(r"\n\s*\n", text)
+            if len(p.strip()) > 30 and not HEADING_RE.match(p.strip())
+        ]
+        if len(paras) >= 2:
+            lines = paras
+        else:
+            lines = [x.strip() for x in re.split(r"(?<=[.!?])\s+", " ".join(text.split())) if len(x.strip()) > 30]
+    done = " ".join(skip).lower()
+    out: list[str] = []
+    for line in lines:
+        line = line if len(line) <= 400 else line[:397] + "..."
+        if line.lower()[:60] in done or line in out:
+            continue
+        out.append(line)
+    return out[:MAX_LOOSE_CLAUSES]
 
 
 def clause_question(clause: str) -> str:
@@ -372,6 +440,7 @@ MAX_STRIKES = 2  # general questions (opening, checklist, follow-ups) in a row
 MAX_TOPIC_STRIKES = 3  # rule and gap questions in a row that got a non-answer or an error
 MAX_TOPIC_REPEATS = 6  # rule and gap questions in a row answered with something this person already said
 MAX_FOLLOWUPS = 1  # per person: a second "you said ..." rarely adds a fact
+MAX_MODEL_FOLLOWUPS = 4  # per person, when a model writes follow-ups on what each answer left open
 # sentences not worth a follow-up: error codes, clock-stamped notices, the "ask me about ..." line
 NO_FOLLOWUP = re.compile(r"(\berror\b|\b[45]\d\d\b|status code|outage|\bask me about\b|^at \d{1,2}:\d{2})", re.I)
 ASK_ME_ABOUT = re.compile(r"ask me (?:about|on)\s+([^.?!]+)", re.I)
@@ -467,8 +536,22 @@ def plan_queues(view: Any, change_text: str | None = None, policy_text: str | No
     return queues
 
 
-async def interview(ask, queues: dict[str, list[str]], people: list[dict[str, Any]], budget: int, on_record) -> int:
-    """Adaptive interview. ``ask(pid, q) -> (answer, error)``; ``on_record(rec)`` logs each turn."""
+async def interview(
+    ask,
+    queues: dict[str, list[str]],
+    people: list[dict[str, Any]],
+    budget: int,
+    on_record,
+    *,
+    specific: set[str] | None = None,
+    extra_topics: dict[str, set[str]] | None = None,
+    followup=None,
+) -> int:
+    """Adaptive interview. ``ask(pid, q) -> (answer, error)``; ``on_record(rec)`` logs each turn.
+
+    With a model plan, ``specific`` names its rule and gap questions and ``extra_topics`` its routing words;
+    ``followup(pid, question, answer, history, room) -> list[str] | None`` writes follow-ups from each answer
+    (``None`` = the model failed: the regex follow-ups are used for that answer)."""
     pending = {pid: list(qs) for pid, qs in queues.items()}
     strikes: dict[str, int] = {}  # general questions
     tstrikes: dict[str, int] = {}  # rule and gap questions
@@ -480,10 +563,13 @@ async def interview(ask, queues: dict[str, list[str]], people: list[dict[str, An
     derived: set[str] = set()  # follow-ups and referrals: never followed up or moved again
     moved: dict[str, int] = {}  # how often each rule or gap question was handed on
     said: dict[str, str] = {}  # every answer so far -> who said it first
-    topics = {_pid(p): role_topics(p) for p in people}
+    topics = {_pid(p): role_topics(p) | (extra_topics or {}).get(_pid(p), set()) for p in people}
+    history: dict[str, list[tuple[str, str]]] = {}
     movable = set(topic_questions_from(queues))
     gaps = {g for _, _, g in GAPS}
-    specific = {q for q in movable if q.startswith("The written policy says") or q in gaps}
+    specific = set(specific or ()) | {q for q in movable if q.startswith("The written policy says") or q in gaps}
+    movable |= specific
+    max_follow = MAX_MODEL_FOLLOWUPS if followup is not None else MAX_FOLLOWUPS
     sem = asyncio.Semaphore(MAX_PARALLEL)
     state = {"left": budget, "turn": 0, "answered": 0}
     wake = asyncio.Event()
@@ -584,8 +670,16 @@ async def interview(ask, queues: dict[str, list[str]], people: list[dict[str, An
                     (tstrikes if q in specific else strikes)[pid] = 0
                     trepeats[pid] = 0
                     fus: list[str] = []
-                    if q not in derived and n_follow.get(pid, 0) < MAX_FOLLOWUPS:
-                        fus = followups(text, facts_seen, MAX_FOLLOWUPS - n_follow.get(pid, 0))
+                    room = min(2, max_follow - n_follow.get(pid, 0))
+                    if room > 0 and followup is not None:
+                        got = await followup(pid, q, text, history.get(pid, []), room)
+                        fus = (
+                            [f for f in got if (pid, f) not in asked_q]
+                            if got is not None
+                            else (followups(text, facts_seen, room) if q not in derived else [])
+                        )
+                    elif room > 0 and q not in derived:
+                        fus = followups(text, facts_seen, room)
                     n_follow[pid] = n_follow.get(pid, 0) + len(fus)
                     derived.update(fus)
                     pending[pid][:0] = fus  # follow up first, while it is fresh
@@ -600,6 +694,8 @@ async def interview(ask, queues: dict[str, list[str]], people: list[dict[str, An
                         note = f"{len(fus)} follow-up(s) queued"
             if err is not None:
                 note = "error " + strike(pid, q)
+            elif text:
+                history.setdefault(pid, []).append((q, text))
             on_record(
                 {"turn": state["turn"], "persona_id": pid, "question": q, "answer": ans, "error": err, "note": note}
             )
@@ -641,11 +737,63 @@ async def run_discovery(
     max_questions: int,
     change_text: str | None = None,
     policy_text: str | None = None,
+    model=None,
+    request_text: str = "",
+    tools: list[dict[str, Any]] | None = None,
+    on_call=None,
 ) -> int:
-    queues = plan_queues(view, change_text, policy_text)
+    """Interview the client's people. With ``model`` (an ``InterviewModel``) the questions are planned
+    from this order's scenario and each person's role, and follow-ups are written from each answer; the
+    plan is saved next to the conversation (``<order>.plan.json``). Without one, or when the model's
+    plan is unusable, the static plan is used."""
+    from harness.discovery import interviewer as iv
+
+    people = _people(view)
+    conv_path.parent.mkdir(parents=True, exist_ok=True)
+    plan = None
+    clauses = [] if change_text else rule_ids(policy_text or "")
+    if model is not None:
+        plan = await iv.plan_with_model(
+            model,
+            people=people,
+            request_text=request_text,
+            policy_text=policy_text or "",
+            view=view,
+            tools=tools,
+            budget=max_questions,
+            opening=None if change_text else OPENING,
+            change_text=change_text,
+            on_call=on_call,
+            clauses=clauses,
+        )
+    if plan is not None:
+        fill_uncovered(plan, clauses, people)
+        queues = plan.queues
+        conv_path.with_suffix(".plan.json").write_text(
+            json.dumps({"model": model.name, "source": model.source, "plan": plan.raw}, indent=1, default=str),
+            encoding="utf-8",
+        )
+    else:
+        queues = plan_queues(view, change_text, policy_text)
     if not queues:
         return 0
-    conv_path.parent.mkdir(parents=True, exist_ok=True)
+    context = (
+        "\n".join(x for x in (request_text, change_text or "", (policy_text or "")[:3000]) if x)
+        or json.dumps(view, default=str)[:3000]
+    )
+    by_id = {_pid(p): p for p in people}
+
+    async def follow(pid: str, q: str, text: str, hist: list[tuple[str, str]], room: int) -> list[str] | None:
+        return await iv.followup_with_model(
+            model,
+            person=by_id.get(pid, {"id": pid}),
+            question=q,
+            answer=text,
+            history=hist,
+            context=context,
+            room=room,
+            on_call=on_call,
+        )
 
     def record(rec: dict[str, Any]) -> None:
         with open(conv_path, "a", encoding="utf-8") as fh:
@@ -667,7 +815,16 @@ async def run_discovery(
                 ans = ans["data"]
             return ans, None
 
-        answered = await interview(ask, queues, _people(view), max_questions, record)
+        answered = await interview(
+            ask,
+            queues,
+            people,
+            max_questions,
+            record,
+            specific=plan.specific if plan else None,
+            extra_topics=plan.topics if plan else None,
+            followup=follow if model is not None else None,
+        )
     _render_md(conv_path)
     log.info("discovery: %d questions answered → %s", answered, conv_path)
     return answered
