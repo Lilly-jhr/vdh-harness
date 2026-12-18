@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import contextvars
+import logging
 import os
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -19,6 +20,8 @@ from pathlib import Path
 from typing import Any
 
 from harness.stages.pipeline import Services
+
+log = logging.getLogger("vdh.stages")
 
 current_stage: contextvars.ContextVar[Any] = contextvars.ContextVar("vdh_stage", default=None)
 
@@ -170,7 +173,10 @@ def make_services(
                 yield ad
             finally:
                 current_stage.reset(token)
-                svc.spent[order_id] = svc.spent.get(order_id, Decimal(0)) + sr.cost_so_far()
+                try:  # bookkeeping for the spend cap must never fail a stage
+                    svc.spent[order_id] = svc.spent.get(order_id, Decimal(0)) + (sr.cost_so_far or Decimal(0))
+                except Exception:
+                    log.exception("spend bookkeeping failed for %s", order_id)
 
     async def no_examiner(**_: Any) -> dict[str, Any]:
         raise RuntimeError("examiner not wired")

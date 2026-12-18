@@ -142,3 +142,22 @@ def test_make_services_reads_the_cap(monkeypatch):
     assert make_services(harness_run_id="t", rehearsal=True).max_order_usd == Decimal("12.5")
     monkeypatch.setenv("VDH_MAX_ORDER_USD", "none")
     assert make_services(harness_run_id="t", rehearsal=True).max_order_usd is None
+
+
+@pytest.mark.asyncio
+async def test_real_stage_adds_its_model_cost_to_the_order_spend(tmp_path, monkeypatch):
+    """The live check run crashed here: the stage context must count spend without failing the stage."""
+    from harness.stages.services import make_services
+
+    monkeypatch.setenv("VDH_MAX_ORDER_USD", "30")
+    svc = make_services(harness_run_id="hr_test", rehearsal=True, ledger=tmp_path / "ledger")
+    for _ in range(2):
+        async with svc.stage(
+            "discover", order_id="o1", sim_run_id="s1", product_id="p1", product_version="1.0.0", model=None
+        ) as st:
+            st.add_call(
+                {"model": "qwen3.6-plus", "ok": True, "tokens_in": 1_000_000, "tokens_out": 0, "latency_ms": 5},
+                provider="dashscope",
+            )
+    assert svc.spent["o1"] == Decimal("1.00")  # 2 x 1M input tokens at $0.50
+    assert not svc.over_budget("o1")
