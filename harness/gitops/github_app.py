@@ -13,6 +13,7 @@ repo). Builders never receive either token.
 
 from __future__ import annotations
 
+import logging
 import os
 import stat
 import subprocess
@@ -29,6 +30,8 @@ import jwt
 
 API = "https://api.github.com"
 HEADERS = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+
+log = logging.getLogger("vdh.github")
 
 
 class GitHubError(RuntimeError):
@@ -73,13 +76,33 @@ class GitHubApp:
         self._lock = threading.Lock()
         self._http = httpx.Client(timeout=30.0, headers=HEADERS)
 
+    # -------------------------------------------------------------------- transport ------------
+    def _send(self, method: str, url: str, **kw: Any) -> httpx.Response:
+        """One HTTP call that survives network blips. A failed connect never reached GitHub, so it is
+        retried for any method; a lost response (read timeout, dropped connection) only for GET, so a
+        POST that may have landed is never sent twice."""
+        for attempt in range(5):
+            try:
+                return self._http.request(method, url, **kw)
+            except (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout) as e:
+                err: Exception = e
+            except (httpx.ReadTimeout, httpx.RemoteProtocolError, httpx.ReadError) as e:
+                if method.upper() != "GET":
+                    raise
+                err = e
+            log.warning(
+                "github %s %s: %s; retry %d", method, url.removeprefix(self.api), type(err).__name__, attempt + 1
+            )
+            time.sleep(min(20, 2 * 2**attempt))
+        raise err
+
     # -------------------------------------------------------------------- auth ------------------
     def _jwt(self) -> str:
         now = int(time.time())
         return jwt.encode({"iat": now - 60, "exp": now + 540, "iss": self.app_id}, self._key, algorithm="RS256")
 
     def _app_get(self, path: str) -> Any:
-        r = self._http.get(self.api + path, headers={"Authorization": f"Bearer {self._jwt()}"})
+        r = self._send("GET", self.api + path, headers={"Authorization": f"Bearer {self._jwt()}"})
         if r.status_code >= 400:
             raise GitHubError(f"GET {path}: {r.status_code} {r.text[:300]}", status=r.status_code)
         return r.json()
@@ -104,7 +127,8 @@ class GitHubApp:
         with self._lock:
             if self._token and time.time() < self._token_exp - 600:
                 return self._token
-            r = self._http.post(
+            r = self._send(
+                "POST",
                 f"{self.api}/app/installations/{self.installation_id()}/access_tokens",
                 headers={"Authorization": f"Bearer {self._jwt()}"},
             )
@@ -118,9 +142,7 @@ class GitHubApp:
     # -------------------------------------------------------------------- REST ------------------
     def request(self, method: str, path: str, *, json: Any = None, ok: tuple[int, ...] = (200, 201, 204)) -> Any:
         for attempt in range(4):
-            r = self._http.request(
-                method, self.api + path, json=json, headers={"Authorization": f"Bearer {self.token()}"}
-            )
+            r = self._send(method, self.api + path, json=json, headers={"Authorization": f"Bearer {self.token()}"})
             if r.status_code in ok:
                 return r.json() if r.content else None
             if r.status_code >= 500 or r.status_code == 429:

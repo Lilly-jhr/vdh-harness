@@ -26,9 +26,11 @@ and ``Stage-Run:``; ``commit`` refuses to run without them (PLAN.md D5 invariant
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import shutil
+import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -37,6 +39,8 @@ from typing import Literal, Protocol
 from harness.config import Settings, get_settings
 from harness.gitops.github_app import BotIdentity, GitHubApp, GitHubError, commit_env, git
 from harness.jsonutil import iso, utcnow
+
+log = logging.getLogger("vdh.github")
 
 BackendName = Literal["github", "local", "plain"]
 REQUIRED_TRAILERS = ("Issue", "Harness-Run", "Stage-Run")
@@ -232,11 +236,18 @@ class ProductRepo:
 
     # .................................................................... git plumbing ........
     def _git(self, args: list[str], *, net: bool = False, check: bool = True, env: dict[str, str] | None = None):
-        tok = self.backend.token() if net else None
-        try:
-            return git(args, self.ws, token=tok, env=env, check=check)
-        except GitHubError as e:
-            raise GitHubError(_redact(str(e)), status=e.status) from None
+        tries = 4 if net else 1  # push/fetch are safe to repeat; a network blip must not fail an order
+        for attempt in range(tries):
+            tok = self.backend.token() if net else None
+            try:
+                return git(args, self.ws, token=tok, env=env, check=check)
+            except GitHubError as e:
+                err = GitHubError(_redact(str(e)), status=e.status)
+                if attempt + 1 == tries:
+                    raise err from None
+                log.warning("git %s failed (%s); retry %d", args[0], str(err)[:200], attempt + 1)
+                time.sleep(5 * 2**attempt)
+        raise AssertionError("unreachable")
 
     def head(self) -> str | None:
         p = self._git(["rev-parse", "--verify", "-q", "HEAD"], check=False)

@@ -169,3 +169,24 @@ def test_publish_checks_local_as_examiner(tmp_path, monkeypatch):
     assert (tmp_path / "work" / "examiner").stat().st_mode & 0o777 == 0o700
     again = publish_checks("acme-desk-1", [src / "C-X.json"], base=src, repo=repo)
     assert again.commit_sha is None  # unchanged
+
+
+def test_push_is_retried_after_a_network_failure(local, monkeypatch):
+    import harness.gitops.products as products
+
+    backend, wd = local
+    repo = ensure_product_repo("acme-desk-net", rehearsal=True, backend=backend, workdir=wd)
+    (repo.ws / "README.md").write_text("hello\n")
+    sha = repo.commit("feat: scaffold", issue_ref="issues/0001", harness_run_id="hr_1", stage_run_id="sr_1")
+    real, calls = products.git, []
+
+    def flaky(args, cwd, **kw):
+        calls.append(args[0])
+        if args[0] == "push" and calls.count("push") == 1:
+            raise GitHubError("git push: Could not resolve host: github.com")
+        return real(args, cwd, **kw)
+
+    monkeypatch.setattr(products, "git", flaky)
+    monkeypatch.setattr(products.time, "sleep", lambda s: None)
+    assert repo.push() == sha
+    assert calls.count("push") == 2

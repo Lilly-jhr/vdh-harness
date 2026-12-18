@@ -79,3 +79,44 @@ def test_git_error_redacts_token(tmp_path):
     with pytest.raises(GitHubError) as e:
         git(["push", "-q", "https://x-access-token@127.0.0.1:1/nope.git", "main"], tmp_path, token="ghs_secret")
     assert "ghs_secret" not in str(e.value)
+
+
+def _flaky(a: GitHubApp, exc: type[Exception], fails: int) -> list[str]:
+    """Wrap the app's transport so the first `fails` calls raise `exc` (a network blip)."""
+    inner, calls = a._http, []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        calls.append(f"{req.method} {req.url.path}")
+        if len(calls) <= fails:
+            raise exc("blip", request=req)
+        return inner.send(httpx.Request(req.method, req.url, headers=req.headers, content=req.content))
+
+    a._http = httpx.Client(transport=httpx.MockTransport(handler), headers={})
+    return calls
+
+
+def test_connect_timeout_is_retried_so_a_blip_does_not_fail_the_order(app, monkeypatch):
+    # The Friday check run failed an order on one ConnectTimeout while creating the product repo.
+    monkeypatch.setattr("harness.gitops.github_app.time.sleep", lambda s: None)
+    a, _ = app
+    calls = _flaky(a, httpx.ConnectTimeout, fails=2)
+    assert a.create_repo("p1") == {"name": "x"}
+    assert calls[:2] == ["GET /orgs/acme/installation"] * 2
+
+
+def test_lost_response_to_a_post_is_not_resent(app, monkeypatch):
+    monkeypatch.setattr("harness.gitops.github_app.time.sleep", lambda s: None)
+    a, _ = app
+    a.token()  # token already minted, so the next call is the POST itself
+    calls = _flaky(a, httpx.ReadTimeout, fails=1)
+    with pytest.raises(httpx.ReadTimeout):
+        a.create_repo("p1")
+    assert calls == ["POST /orgs/acme/repos"]  # the repo may exist now; do not create it twice
+
+
+def test_lost_response_to_a_get_is_retried(app, monkeypatch):
+    monkeypatch.setattr("harness.gitops.github_app.time.sleep", lambda s: None)
+    a, _ = app
+    calls = _flaky(a, httpx.ReadTimeout, fails=1)
+    assert a.slug == "vdh-harness"
+    assert calls == ["GET /app", "GET /app"]
