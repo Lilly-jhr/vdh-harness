@@ -174,6 +174,13 @@ async def test_examiner_disputes_its_own_failing_checks(tmp_path, verdict):
         assert out.record.verdict == "release", out.record.reasons
         assert sum("quarantined" in r for r in out.record.reasons) == 1 + len(derived)
         assert out.record.feedback_to_builder == []
-    else:
-        assert out.record.verdict == "reject"
+    else:  # advisory by default: the release goes out degraded and the builder gets the details
+        assert out.record.verdict == "release_degraded", out.record.reasons
         assert any(f.startswith("R10") for f in out.record.feedback_to_builder)
+        assert any("expected:" in f for f in out.record.feedback_to_builder)
+        judge2 = _Judge(verdict)
+        cfg2 = gate_cfg(tmp_path / "strict", APP, [*hand, wrong, *derived], max_mutants=0)
+        cfg2.rules, cfg2.examiner_model, cfg2.model_checks_advisory = rules, judge2, False
+        cfg2.run = RunConfig(release_dir=APP, catalogue=CAT, concurrent_run=False)
+        out2 = await run_gate(cfg2)
+        assert out2.record.verdict == "reject"

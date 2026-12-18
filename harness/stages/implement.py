@@ -156,6 +156,10 @@ def build_prompt(feedback: list[str] | None = None, *, change: bool = False) -> 
     base = CHANGE_PROMPT if change else BUILD_PROMPT
     if not feedback:
         return base
-    return (base + "\n\nThe release gate rejected the previous build. Hidden checks failed on these rules "
-            "(you cannot see the checks; re-read each rule in the mold and fix the domain code, then rerun your "
-            "tests):\n" + "\n".join(f"- {f}" for f in feedback))
+    return (base + "\n\nThe release gate's hidden checks failed on the lines below. They were written by a "
+            "separate examiner model from the same mold, and that model makes mistakes (it forgets fees, expects "
+            "the wrong answer status, or forbids harmless calls). For each line: re-read the rule in the mold. "
+            "If the mold supports the examiner, fix the domain code and add a test for that scenario. If the mold "
+            "contradicts the examiner, keep the code and write one line in NOTES.md saying why (rule id + "
+            "quote). Never change behaviour the mold decides just to satisfy a check. Then rerun your tests.\n"
+            + "\n".join(f"- {f}" for f in feedback))

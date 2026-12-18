@@ -199,7 +199,7 @@ def _retire_old_checks(out_dir: Path, new: list[Any], changed_rules: list[str] |
         stage.note(f"{moved} earlier checks moved to {dest.name}")
 
 
-def make_examiner(*, model: Any = None, max_calls: int | None = 12):
+def make_examiner(*, model: Any = None, max_calls: int | None = 16):
     """examine(mold_path, product_id, out_dir, conversation, tools, samples, stage, change=False) -> {"checks"}.
 
     A non-Claude model writes black-box checks per rule from the mold alone (never the code); cross-cutting
@@ -219,7 +219,7 @@ def make_examiner(*, model: Any = None, max_calls: int | None = 12):
         if change:  # re-examine only the rules of the newest rule set; earlier checks stay
             only = sorted({r.id for r in mold.rule_sets[-1].rules if r.status == "active"}) or None
         rep = await asyncio.to_thread(ex.examine, mold, catalogue, m, conversations=conv[:60000],
-                                      max_calls=max_calls, only_rules=only)
+                                      rules_per_call=2, max_calls=max_calls, only_rules=only)
         for call in rep.calls:
             if stage is not None:
                 stage.add_call({**call, "ok": True})
@@ -276,7 +276,14 @@ def make_gate(*, model: Any = None):
             stage.sr.artifacts.append(str(out.record_path))
             for reason in rec.reasons[:6]:
                 stage.note(reason[:300])
-        return {"passed": rec.verdict in ("release", "release_degraded"), "verdict": rec.verdict,
+        by_id = {c.check_id: c for c in checks}
+        ok_ids = {r.check_id for r in rec.results if r.passed_all}
+        # money freezes only on evidence the app can pay twice or lose work: a failing exactly-once /
+        # outage check derived from a base check the app passes
+        unsafe = [r.check_id for r in rec.results if not r.passed_all and r.check_id in by_id
+                  and by_id[r.check_id].origin == "template" and by_id[r.check_id].derived_from in ok_ids]
+        return {"passed": rec.verdict in ("release", "release_degraded"), "clean": rec.verdict == "release",
+                "verdict": rec.verdict, "unsafe": unsafe,
                 "feedback": list(rec.feedback_to_builder), "passed_checks": passed_checks,
                 "total_checks": len(rec.results),
                 "mutation_score": float(rec.mutation_score) if rec.mutation_score is not None else None,

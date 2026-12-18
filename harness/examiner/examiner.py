@@ -358,7 +358,7 @@ class OpenAICompatModel(ExaminerModel):
                 return cls(url, key, model)
         raise RuntimeError("no examiner model configured (VDH_EXAMINE_*, DASHSCOPE_* or FREE_TIER_*)")
 
-    def complete(self, prompt: str, *, max_tokens: int = 8000) -> tuple[str, dict[str, Any]]:
+    def complete(self, prompt: str, *, max_tokens: int = 16000) -> tuple[str, dict[str, Any]]:
         import openai
 
         client = openai.OpenAI(base_url=self.base_url, api_key=self._key, timeout=self.timeout_s, max_retries=1)
@@ -436,6 +436,15 @@ def build_prompt(mold: Any, rule_ids: list[str], catalogue: dict[str, ToolSpec],
         "after that instant. Keep every fixture self-consistent (ids, emails, dates, amounts).",
         "ALL RULES (context; every check's expected values must respect ALL of them, e.g. fees and caps):\n"
         + _rule_block(mold, neighbours),
+        "CONTRACT FACTS (true for every app): an answer is 'handled' when the work is finished now, 'deferred' "
+        "when it is accepted and finishes later (waiting for an approval decision, or a service outage), "
+        "'rejected' only for a malformed request. A delivery payload carries only ids; the app reads the "
+        "details with the read tools, so every read the app needs must have a fixture in the exact shape of "
+        "that tool's sample_response (same keys, same nesting, same units).",
+        "EXPECTED VALUES: compute every amount with ALL rules that apply to the scenario (fees, deductions, "
+        "caps, bonuses, rounding) and write the arithmetic in 'rationale' (e.g. '30000 paid - 800 label fee = "
+        "29200'). Assert only what the rules decide: do not forbid incidental calls (notes, replies, status "
+        "changes) unless a rule forbids them, and do not require reply wording beyond what a rule states.",
         f"WRITE CHECKS NOW FOR THESE RULES ONLY: {rule_ids}",
         "DELIVERY KINDS:\n" + json.dumps(kinds, default=str),
         "WORLD TOOLS:\n" + json.dumps(tools, default=str)[:30000],

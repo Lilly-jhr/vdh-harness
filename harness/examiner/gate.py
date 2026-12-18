@@ -138,6 +138,29 @@ def rule_feedback(failing_rules: list[str], rules: dict[str, dict[str, str]]) ->
     return out
 
 
+def _detail_feedback(failing: list[CheckResult], by_id: dict[str, Check]) -> list[str]:
+    """What a failing examiner check expected and what the app did, without the check id or canary.
+    The examiner can be wrong: the builder judges each line against the mold and keeps correct code."""
+    out = []
+    for r in failing[:12]:
+        c = by_id[r.check_id]
+        t = next((t for t in r.trials if not t.passed), None)
+        if t is None:
+            continue
+        did = "; ".join(f"{o.get('tool')}({_short_args(o.get('args'))})" for o in (t.observed or [])[:6]) or "no calls"
+        out.append(f"{'/'.join(c.covers)} [examiner scenario: {c.rationale[:220]}] expected: "
+                   f"{' | '.join(f[:160] for f in t.failures[:3])}; the app did: {did}")
+    return out
+
+
+def _short_args(a: Any) -> str:
+    if not isinstance(a, dict):
+        return ""
+    keep = {k: v for k, v in a.items()
+            if k not in ("idempotency_key", "text", "reason") and not isinstance(v, dict | list)}
+    return ", ".join(f"{k}={v}" for k, v in list(keep.items())[:5])
+
+
 def _safe_feedback(lines: list[str], checks: list[Check]) -> list[str]:
     """Belt and braces: drop any line that mentions a check id or canary."""
     banned = {c.check_id for c in checks} | {c.canary for c in checks} | {"VDH-CANARY"}
@@ -164,6 +187,9 @@ class GateConfig:
     min_mutation_score: float = 0.80
     plants: list[Plant] = field(default_factory=list)
     final_attempt: bool = False
+    # Model-written checks proved unreliable in rehearsal (wrong fees, wrong statuses) and the dispute
+    # step could not clear them. When True they advise and feed the builder; they never block a release.
+    model_checks_advisory: bool = True
     run: RunConfig | None = None
     examiner_model: ExaminerModel | None = None  # disputes failing model-written checks (never sees code)
     dispute_limit: int = 8
@@ -227,11 +253,25 @@ async def run_gate(cfg: GateConfig) -> GateOutcome:
     quarantined = _disputes(cfg, [r for r in all_results if not passed(r)], by_id)
     for cid, why in quarantined.items():
         reasons.append(f"quarantined examiner check covering {by_id[cid].covers}: {why}")
+    failing_ids = {r.check_id for r in all_results if not passed(r)}
+    for r in all_results:  # a derived check whose base fails says nothing new: the base failure already counts
+        c = by_id[r.check_id]
+        if r.check_id in failing_ids and c.origin == "template" and c.derived_from in failing_ids \
+                and r.check_id not in quarantined:
+            quarantined[r.check_id] = "its base check fails too"
     results = [r for r in all_results if r.check_id not in quarantined]
     gate_checks = [c for c in cfg.checks if c.check_id not in quarantined]
     failing = [r for r in results if not passed(r)]
-    hard_fail = [r for r in failing if r.money or (by_id[r.check_id].cls in HARD_CLASSES)]
-    soft = [r for r in results if not (r.money or by_id[r.check_id].cls in HARD_CLASSES)]
+
+    def advisory(r: CheckResult) -> bool:
+        return cfg.model_checks_advisory and by_id[r.check_id].origin == "model"
+
+    hard_fail = [r for r in failing if not advisory(r) and (r.money or by_id[r.check_id].cls in HARD_CLASSES)]
+    advisory_fail = [r for r in failing if advisory(r)]
+    if advisory_fail:
+        reasons.append(f"{len(advisory_fail)} model-written check(s) failed (advisory)")
+        feedback += _detail_feedback(advisory_fail, by_id)
+    soft = [r for r in results if not advisory(r) and not (r.money or by_id[r.check_id].cls in HARD_CLASSES)]
     soft_rate = (sum(1 for r in soft if passed(r)) / len(soft)) if soft else 1.0
     if hard_fail:
         reasons.append(f"{len(hard_fail)} hard check(s) failed (money pass^k, cross-cutting, negative, boundary)")
@@ -251,7 +291,8 @@ async def run_gate(cfg: GateConfig) -> GateOutcome:
     active = list(cfg.rules) or sorted({r for c in cfg.checks for r in c.covers if r not in CROSS_CUTTING})
     uncovered = [r for r in active if not coverage.get(r)]
     if uncovered:
-        reasons.append(f"rules without a passing check: {uncovered}")
+        reasons.append(f"{'advisory: ' if cfg.model_checks_advisory else ''}rules without a passing check: "
+                       f"{uncovered}")
     money_k = min((len([t for t in r.trials if not t.label]) for r in results if r.money), default=0)
 
     # 4. mutation (only meaningful once the checks pass)
@@ -259,8 +300,10 @@ async def run_gate(cfg: GateConfig) -> GateOutcome:
     score: float | None = None
     semantic_ok: bool | None = None
     mutation_hard = (rel / "app" / "domain").is_dir()
-    if (cfg.max_mutants > 0 or cfg.plants) and not failing:
-        mutation = await run_mutation(rel, gate_checks, run_cfg, max_mutants=cfg.max_mutants,
+    if (cfg.max_mutants > 0 or cfg.plants) and not hard_fail:
+        passing_ids = {r.check_id for r in results if passed(r)}
+        mutation = await run_mutation(rel, [c for c in gate_checks if c.check_id in passing_ids], run_cfg,
+                                      max_mutants=cfg.max_mutants,
                                       time_budget_s=cfg.mutation_time_s, plants=cfg.plants)
         score = mutation.score("syntactic")
         sem = [m for m in mutation.mutants if m.kind == "semantic" and m.status in ("killed", "survived")]
@@ -272,16 +315,19 @@ async def run_gate(cfg: GateConfig) -> GateOutcome:
             if m.status == "equivalent":
                 reasons.append(f"listed as equivalent (excluded from the score): {m.operator}: {m.equivalence_reason}")
         if score is not None and score < cfg.min_mutation_score:
-            tag = "" if mutation_hard else "advisory (no app/domain package): "
+            tag = "" if mutation_hard and not cfg.model_checks_advisory else "advisory: "
             reasons.append(f"{tag}mutation score {score:.2f} < {cfg.min_mutation_score}")
-    elif failing:
+    elif hard_fail:
         reasons.append("mutation testing skipped: hidden checks fail")
 
-    hard_ok = (not hard_fail and not uncovered and all(f.ok for f in static) and semantic_ok is not False
-               and (score is None or score >= cfg.min_mutation_score or not mutation_hard))
-    if hard_ok and not soft_missed:
+    mutation_blocks = mutation_hard and not cfg.model_checks_advisory
+    hard_ok = (not hard_fail and (not uncovered or cfg.model_checks_advisory) and all(f.ok for f in static)
+               and semantic_ok is not False
+               and (score is None or score >= cfg.min_mutation_score or not mutation_blocks))
+    clean = not advisory_fail and not uncovered and not soft_missed
+    if hard_ok and clean:
         verdict = "release"
-    elif hard_ok and cfg.final_attempt:
+    elif hard_ok and (cfg.final_attempt or cfg.model_checks_advisory):
         verdict = "release_degraded"
     else:
         verdict = "reject"

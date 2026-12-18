@@ -551,8 +551,8 @@ class OrderService:
                               samples=samples, on_status=on_status)
         if res.release_dir is None:
             raise RuntimeError("; ".join(res.notes) or "build failed before any code was written")
-        if not res.ok and not _money_checks_passed(res.gate):
-            self._frozen.add(pid)  # ship, but no money moves until a release passes its money checks
+        if _unsafe(res.gate):
+            self._frozen.add(pid)  # ship, but no money moves: the gate saw a double effect or lost work
         rel = release_copy(res.release_dir, self.workdir / "products" / pid / "releases" / version)
         await self._set(order_id, "deploying", "deploy", f"starting {version}")
         proc = await self.sup.start(pid, version, rel, self._app_env(pid, world, rel))
@@ -626,7 +626,7 @@ class OrderService:
         full_version = next_minor(version)
         res = await change_full(svc, order_id=order_id, sim_run_id=row["run_id"], product_id=pid, mold=mold,
                                 repo=repo, issue=issue, version=full_version)
-        if not res.ok and not _money_checks_passed(res.gate):
+        if _unsafe(res.gate):
             self._frozen.add(pid)
         rel2 = release_copy(repo.workspace, self.workdir / "products" / pid / "releases" / full_version)
         proc2 = await self.sup.start(pid, full_version, rel2, self._app_env(pid, world, rel2))
@@ -715,6 +715,17 @@ def _samples_from(probes: Path) -> list[dict[str, Any]]:
         if r.get("result") and not r.get("error"):
             out.append({"tool": r.get("tool"), "args": r.get("args"), "response": _inner(r["result"])})
     return out[:40]
+
+
+def _unsafe(gate: dict[str, Any] | None) -> bool:
+    """Freeze money only on deterministic evidence (a failing exactly-once/outage check whose base the app
+    passes). Model-written checks are advisory and never freeze money; with no gate result the kernel's own
+    guards (approval limit, idempotency keys, one plan per entity) still hold."""
+    if not gate:
+        return False
+    if "unsafe" in gate:
+        return bool(gate["unsafe"])
+    return not _money_checks_passed(gate)
 
 
 def _money_checks_passed(gate: dict[str, Any] | None) -> bool:

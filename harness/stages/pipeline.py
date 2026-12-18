@@ -154,7 +154,7 @@ async def build_new(svc: Services, *, order_id: str, sim_run_id: str, product_id
             st.note(_gate_note(gate_res))
             if not gate_res.get("passed"):
                 st.fail(_gate_note(gate_res))
-        if gate_res.get("passed"):
+        if gate_res.get("clean", gate_res.get("passed")):
             break
         feedback = list(gate_res.get("feedback") or [])
     await repo.push()
@@ -314,7 +314,7 @@ async def change_full(svc: Services, *, order_id: str, sim_run_id: str, product_
             st.note(_gate_note(gate_res))
             if not gate_res.get("passed"):
                 st.fail(_gate_note(gate_res))
-        if gate_res.get("passed"):
+        if gate_res.get("clean", gate_res.get("passed")):
             break
         feedback = list(gate_res.get("feedback") or [])
     await repo.push()
