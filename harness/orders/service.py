@@ -86,6 +86,31 @@ def debrief_feedback(client_name: str | None, root: Path | None = None) -> list[
     return sorted(d.glob("*.md")) if d.is_dir() else []
 
 
+def green_seed(ws: Path, cache: Path, product_id: str, depth: int = 15) -> Path:
+    """The newest commit of a product's repo whose own tests all pass, exported to
+    ``<cache>/<product>@<sha>/ws``: client memory never starts a build from a red one (run 3's last change
+    attempt went live after the shift with 4 failing tests). Falls back to the workspace itself."""
+    from harness.stages.implement import run_visible_tests
+
+    out = subprocess.run(
+        ["git", "-C", str(ws), "rev-list", f"--max-count={depth}", "HEAD"], capture_output=True, text=True
+    )
+    for sha in out.stdout.split():
+        dest = cache / f"{product_id}@{sha[:10]}" / "ws"
+        if not (dest / "app" / "domain" / "handlers.py").is_file():
+            shutil.rmtree(dest, ignore_errors=True)
+            dest.mkdir(parents=True, exist_ok=True)
+            tar = subprocess.run(["git", "-C", str(ws), "archive", sha], capture_output=True, check=False)
+            if tar.returncode != 0:
+                continue
+            subprocess.run(["tar", "-x", "-C", str(dest)], input=tar.stdout, check=False)
+        if not (dest / "app" / "domain" / "handlers.py").is_file():
+            continue
+        if run_visible_tests(dest).get("ok"):
+            return dest
+    return ws
+
+
 def next_patch(version: str) -> str:
     major, minor, patch, *_ = ([*version.split("."), "0", "0"])[:3]
     return f"{int(major)}.{int(minor)}.{int(patch) + 1}"
@@ -535,8 +560,9 @@ class OrderService:
         for r in rows:
             ws = self.workdir / "products" / r["product_id"] / "ws"
             if (ws / "app" / "domain" / "handlers.py").is_file():
-                log.warning("client memory: %s seeds from %s", pid, r["product_id"])
-                return ws
+                seed = await asyncio.to_thread(green_seed, ws, self.workdir / "seeds", r["product_id"])
+                log.warning("client memory: %s seeds from %s", pid, seed.parent.name)
+                return seed
         return None
 
     async def _prior_conversations(self, client_name: str, pid: str, seed: Path | None) -> list[Path]:
