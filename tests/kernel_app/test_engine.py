@@ -250,3 +250,25 @@ def test_run_ended_drops_every_queued_job(kapp, tmp_path):
     assert run(e.run_due_jobs()) == 0
     assert e.s.db.execute("SELECT count(*) FROM jobs WHERE done=0").fetchone()[0] == 0
     assert kapp.engine.run_over("HTTP 401: expired") and not kapp.engine.run_over("HTTP 500")
+
+
+def test_decision_on_a_failed_read_is_deferred_not_trusted(kapp, tmp_path):
+    """Domain code that swallows an outage ("ticket unknown") must not answer: the kernel defers and re-drives."""
+    c = kapp.contract
+    w = FakeWorld()
+    w.fail["get_case"] = 1
+    base = make_domain(kapp)
+
+    async def swallowing(d, ctx):
+        try:
+            await ctx.world.read("get_case", {"case_id": d.payload["case_id"]})
+        except Exception:
+            return c.Outcome("handled", "case unknown; no action")
+        return await base.decide(d, ctx)
+
+    e = engine(kapp, w, tmp_path, domain=SimpleNamespace(entity_of=base.entity_of, decide=swallowing))
+    r = run(e.handle(deliv("r1", "C1")))
+    assert r["status"] == "deferred" and not w.writes("pay")
+    e.s.db.execute("UPDATE jobs SET next_at=0")
+    assert run(e.run_due_jobs()) == 1
+    assert len(w.writes("pay")) == 1  # decided again once the read worked, and paid once

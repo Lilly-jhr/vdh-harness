@@ -30,7 +30,7 @@ from app.kernel.contract import Approval, Delivery, Outcome, Plan, Step
 from app.kernel.llm import LLM
 from app.kernel.state import State
 from app.kernel.util import effect_key, first, select_rule_set
-from app.kernel.world import ReadOnlyWorld, World
+from app.kernel.world import ReadOnlyWorld, World, WorldError
 
 log = logging.getLogger("kernel.engine")
 current_request: contextvars.ContextVar[str | None] = contextvars.ContextVar("kernel_request", default=None)
@@ -237,7 +237,17 @@ class Engine:
                 existing = self.s.plan(entity)
                 if existing is not None:  # resume after an outage, a crash or on another version
                     return await self._run_plan(entity, Plan.from_json(existing["plan"]), existing["phase"])
-                res = await self.domain.decide(d, Ctx(self, d))
+                ctx = Ctx(self, d)
+                res = await self.domain.decide(d, ctx)
+                if ctx.world.failed_reads and self._may_retry(d.request_id):
+                    # a decision taken while a read was failing for a passing reason (outage, timeout) is not
+                    # trusted, even if the domain caught the error: nothing has run yet, so defer and re-drive
+                    self.trace("decision_discarded_failed_read", reads=ctx.world.failed_reads[:5])
+                    raise WorldError(
+                        "read",
+                        "a read failed during the decision: " + "; ".join(ctx.world.failed_reads[:3]),
+                        retryable=True,
+                    )
                 if isinstance(res, Outcome) or res is None:
                     out = {"status": (res or Outcome()).status, "summary": (res or Outcome()).summary}
                     self.s.finish_entity(entity, "done", out, None, None)
@@ -254,6 +264,11 @@ class Engine:
             except BaseException:
                 self.s.release_entity(entity)
                 raise
+
+    def _may_retry(self, request_id: str) -> bool:
+        """Re-drive a delivery whose reads failed at most ``VDH_FAILED_READ_RETRIES`` times (default 6)."""
+        row = self.s.db.execute("SELECT attempts FROM jobs WHERE request_id=?", (request_id,)).fetchone()
+        return (row[0] if row else 0) < int(os.environ.get("VDH_FAILED_READ_RETRIES", "6"))
 
     # ------------------------------------------------------------------ plans -----------------
     async def _run_plan(self, entity: str, plan: Plan, phase: str) -> dict:

@@ -125,11 +125,17 @@ class ReadOnlyWorld:
 
     def __init__(self, world: World):
         self._w = world
+        self.failed_reads: list[str] = []  # reads that failed for a passing reason (outage, timeout, empty error)
 
     async def read(self, tool: str, args: dict[str, Any] | None = None) -> Any:
         if await self._w.is_mutating(tool):
             raise PermissionError(f"{tool} changes the world; return it as a Step in a Plan instead")
-        return await self._w.call(tool, args)
+        try:
+            return await self._w.call(tool, args)
+        except WorldError as e:
+            if e.retryable:
+                self.failed_reads.append(f"{tool}: {e.message[:120]}")
+            raise
 
     async def tools(self) -> dict[str, dict]:
         return dict(await self._w.schemas())
