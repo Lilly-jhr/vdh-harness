@@ -19,3 +19,8 @@ build/
 *.db-shm
 .claude/worktrees/
 .rehearsal/
+
+# Sim Hours replay exports: kept local, not in the repo
+docs/run-*.atif.json
+docs/run-*.otel.json
+docs/*.docx
