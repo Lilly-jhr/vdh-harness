@@ -4,7 +4,7 @@ POST /admin/drain.
 Env (set by the harness supervisor): VDH_WORLD_MCP_URL, VDH_APP_TOKEN, VDH_STATE_DB, VDH_POLICY_PATH
 (params.json; default app/domain/params.json), VDH_VERSION, VDH_PRODUCT_ID, VDH_LOG_DIR; optional
 VDH_LLM_BASE_URL / VDH_LLM_API_KEY / VDH_LLM_MODEL (runtime reading), VDH_RESPONSE_BUDGET_S (default 75),
-VDH_WORLD_TIMEOUT_S (default 90).
+VDH_WORLD_TIMEOUT_S (default 30).
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ def build_engine(client=None, *, domain=None) -> Engine:
         client = WorldClient(
             os.environ["VDH_WORLD_MCP_URL"],
             os.environ["VDH_APP_TOKEN"],
-            timeout_s=float(os.environ.get("VDH_WORLD_TIMEOUT_S", "90")),
+            timeout_s=float(os.environ.get("VDH_WORLD_TIMEOUT_S", "30")),
             max_attempts=2,
         )
     params = load_params()

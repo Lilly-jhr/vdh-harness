@@ -356,14 +356,14 @@ class OrderService:
         budget = float(os.environ.get("VDH_WORLD_WAIT_S") or 5400)
         start, attempt = time.monotonic(), 1
         got = await self._analyse(order_id, world)
-        while not (got.get("tools") or got.get("view")) and time.monotonic() - start < budget:
+        while not (got.get("tools") or got.get("view") or got.get("run_ended")) and time.monotonic() - start < budget:
             pause = min(300.0, 30.0 * 2 ** (attempt - 1))
             attempt += 1
             note = f"Sim Hours world not answering; waiting {pause:.0f}s before read attempt {attempt}"
             log.warning("order %s: %s", order_id, note)
             await self._set(order_id, "discovering", "analyse", note)
             await asyncio.sleep(pause)
-            got = await self._analyse(order_id, world, timeout_s=150)
+            got = await self._analyse(order_id, world, timeout_s=30)
         if not (got.get("tools") or got.get("view")):
             log.error("order %s: world unreadable after %.0fs; building from the request only", order_id, budget)
         return got
@@ -379,6 +379,9 @@ class OrderService:
                     got[name] = await coro
                 except WorldError as e:
                     log.warning("analyse %s: %s failed: %s", order_id, name, e)
+                    if "HTTP 401" in str(e):  # run token expired or revoked: the run is over, stop calling
+                        got["run_ended"] = True
+                        break
             names = {t.get("name") for t in got.get("tools") or []}
             if {"policy_list", "policy_read"} <= names:
                 pages: list[Any] = []
@@ -391,6 +394,8 @@ class OrderService:
                             pages.append(_inner(await wc.call("policy_read", {"page_id": pid})))
                 got["policy_pages"] = pages
         for name, val in got.items():
+            if name == "run_ended":
+                continue
             (out / f"{name}.json").write_text(json.dumps(val, indent=1, default=str))
         return got
 
@@ -460,7 +465,7 @@ class OrderService:
         while True:
             attempt += 1
             try:
-                async with WorldClient(world["mcp_url"], world["factory_token"], timeout_s=150, max_attempts=2) as wc:
+                async with WorldClient(world["mcp_url"], world["factory_token"], timeout_s=30, max_attempts=4) as wc:
                     log.info("factory %s(%s) attempt %d", tool, sorted(args), attempt)
                     res = await wc.call(tool, args)
             except WorldError as e:

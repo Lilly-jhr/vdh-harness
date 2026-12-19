@@ -474,6 +474,9 @@ class Engine:
             except Exception as e:
                 self.s.job_failed(job["request_id"], job["attempts"] + 1, f"{type(e).__name__}: {e}")
                 self.trace("job_failed", error=str(e), attempts=job["attempts"] + 1)
+                if "HTTP 401" in str(e):  # the run ended (token expired or revoked): stop calling with it
+                    self.s.job_done(job["request_id"])
+                    self.trace("job_dropped_run_ended")
             finally:
                 current_request.reset(token)
         return done

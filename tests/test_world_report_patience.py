@@ -109,7 +109,7 @@ async def test_order_waits_for_an_unreachable_world_before_discovery():
     s._analyse_patiently = OrderService._analyse_patiently.__get__(s)
     got = await s._analyse_patiently("o", WORLD)
     assert got["view"] == {"x": 1}
-    assert s.timeouts == [20, 150, 150]
+    assert s.timeouts == [20, 30, 30]
     assert len(s.states) == 2 and "not answering" in s.states[0]
 
 

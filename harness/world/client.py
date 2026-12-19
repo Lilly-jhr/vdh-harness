@@ -134,7 +134,7 @@ class WorldClient:
                     raise
                 last = e
                 if attempt < self.max_attempts:
-                    await asyncio.sleep(min(8.0, 0.5 * 2 ** (attempt - 1)) + random.random() * 0.25)  # noqa: S311
+                    await asyncio.sleep(min(8.0, 2.0 * 2 ** (attempt - 1)) + random.random() * 0.25)  # noqa: S311  # 2, 4, 8 s
         raise WorldError(label, f"gave up after {self.max_attempts} attempts: {last}", retryable=True)
 
 
