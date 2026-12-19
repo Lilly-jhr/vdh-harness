@@ -866,6 +866,72 @@ class OrderService:
         await self._set(order_id, "live", "live", f"{version} live", release=release)
 
     # ------------------------------------------------------------------ restart ----------------
+    async def operator_release(self, pid: str, note: str, report_order_id: str | None = None) -> dict[str, Any]:
+        """Ship an operator's hand fix, already written in the product workspace, as the next patch version.
+
+        Same path as a change release: commit (ledger stage "doctor", the commit message says it is an operator
+        fix), start the new version beside the live one, switch the route atomically, retire the old version and
+        push. With ``report_order_id`` the release is reported to Sim Hours as that change order's release."""
+        from harness.stages.pipeline import release_copy
+
+        lock = self._product_locks.setdefault(pid, asyncio.Lock())
+        async with lock:
+            old = self.router.snapshot(pid)
+            if old is None:
+                raise RuntimeError(f"{pid} has no live version")
+            order = await self.store.call(
+                lambda db: Store.row(
+                    db.execute(
+                        "SELECT * FROM orders WHERE product_id=? AND state='live' ORDER BY received_at DESC LIMIT 1",
+                        (pid,),
+                    ).fetchone()
+                )
+            )
+            if order is None:
+                raise RuntimeError(f"{pid} has no live order")
+            world = self._world_of(order)
+            major, minor, patch = ([*old.version.split("."), "0", "0"])[:3]
+            version = f"{int(major)}.{int(minor)}.{int(patch) + 1}"
+            repo = await self.services.repo_for(pid)
+            async with self.services.stage(
+                "doctor",
+                order_id=order["order_id"],
+                sim_run_id=order["run_id"],
+                product_id=pid,
+                product_version=version,
+                model=None,
+            ) as st:
+                issue = await repo.issue(
+                    f"Operator hotfix {version}: {note}"[:200],
+                    f"A hand fix by the operator, not built by the factory.\n\n{note}\n\n"
+                    f"Shipped as {version} beside {old.version} through the harness release path.",
+                    ["operator"],
+                )
+                sha = await repo.commit(
+                    f"Operator hotfix {version} (by hand, not by the factory): {note}"[:200],
+                    issue_ref=issue,
+                    stage_run_id=st.id,
+                )
+                st.set_commit(sha, issue)
+                st.note(f"operator hand fix {old.version} -> {version}: {note}"[:300])
+            rel = release_copy(repo.workspace, self.workdir / "products" / pid / "releases" / version)
+            proc = await self.sup.start(pid, version, rel, self._app_env(pid, world, rel))
+            await self.router.switch(pid, version, proc.port)
+            self._spawn(self._retire(pid, old.version))
+            self._spawn(repo.push())
+            log.warning("operator hotfix %s %s -> %s live on :%d (%s)", pid, old.version, version, proc.port, sha)
+            if report_order_id:
+                await self._report_change(
+                    report_order_id,
+                    world,
+                    pid,
+                    version,
+                    sha,
+                    repo.url,
+                    f"operator hand fix (not built by the factory): {note}"[:500],
+                )
+            return {"product_id": pid, "from": old.version, "version": version, "commit_sha": sha, "port": proc.port}
+
     async def resume(self) -> None:
         """After a harness restart: re-spawn each product's live version and re-point its route. Orders named in
         VDH_RERUN_ORDERS (comma-separated order ids) that never went live are run again from the start; nothing

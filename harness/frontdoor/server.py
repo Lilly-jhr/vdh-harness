@@ -314,6 +314,19 @@ def build_app(settings: Settings):
         res = await h.dispatcher.webhook(webhook_id=wid, run_id=None, envelope=env, product_id=pid)
         return JSONResponse(res)
 
+    async def operator_release(request: Request) -> JSONResponse:
+        """Operator hand fix: ship the product workspace as the next patch version. Localhost only."""
+        if (request.client.host if request.client else "") not in ("127.0.0.1", "::1"):
+            return JSONResponse({"error": "localhost only"}, status_code=403)
+        body = await request.json()
+        try:
+            res = await h.orders.operator_release(
+                body["product_id"], body.get("note") or "operator fix", body.get("report_order_id")
+            )
+        except Exception as e:  # report the failure to the operator; nothing was switched
+            return JSONResponse({"error": f"{type(e).__name__}: {e}"}, status_code=500)
+        return JSONResponse(res)
+
     @contextlib.asynccontextmanager
     async def lifespan(_app: Starlette) -> AsyncIterator[None]:
         async with mcp_app.router.lifespan_context(mcp_app):  # runs the MCP session manager
@@ -324,11 +337,18 @@ def build_app(settings: Settings):
                 await h.stop()
 
     plain = Starlette(
-        routes=[Route("/healthz", healthz), Route("/hooks/{product_id}", hooks, methods=["POST"])], lifespan=lifespan
+        routes=[
+            Route("/healthz", healthz),
+            Route("/hooks/{product_id}", hooks, methods=["POST"]),
+            Route("/operator/release", operator_release, methods=["POST"]),
+        ],
+        lifespan=lifespan,
     )
 
     async def app(scope, receive, send):
-        if scope["type"] == "http" and not (scope["path"] == "/healthz" or scope["path"].startswith("/hooks/")):
+        if scope["type"] == "http" and not (
+            scope["path"] in ("/healthz", "/operator/release") or scope["path"].startswith("/hooks/")
+        ):
             if authed is None:
                 await JSONResponse({"error": "https transport not configured"}, status_code=404)(scope, receive, send)
                 return
