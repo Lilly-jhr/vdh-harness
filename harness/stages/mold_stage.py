@@ -169,10 +169,21 @@ def _turns(path: Path, *, order_id: str) -> list[dict[str, Any]]:
     return out
 
 
+def _unescaped(text: str) -> str:
+    """JSON records as their text: ``\\u20ac`` back to the euro sign, so verbatim quotes with non-ASCII match."""
+    out = []
+    for line in text.splitlines():
+        try:
+            out.append(json.dumps(json.loads(line), ensure_ascii=False))
+        except ValueError:
+            out.append(line)
+    return "\n".join(out)
+
+
 def provenance_errors(mold: Mold, conversation_text: str, other_text: str) -> list[str]:
     """Quotes that are not verbatim in the record they cite."""
-    norm = " ".join(conversation_text.split()).lower()
-    other = " ".join(other_text.split()).lower()
+    norm = " ".join(_unescaped(conversation_text).split()).lower()
+    other = " ".join((other_text + "\n" + _unescaped(other_text)).split()).lower()
     errs = []
     for src in mold._all_sources():
         q = " ".join(src.quote.split()).lower()
