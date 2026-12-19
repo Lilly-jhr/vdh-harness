@@ -462,24 +462,38 @@ class Engine:
                 self.trace("orphan_resume_failed", entity=p["entity"], error=str(e))
 
     async def run_due_jobs(self) -> int:
-        done = 0
-        for job in self.s.due_jobs():
-            raw = json.loads(job["request_json"])
-            token = current_request.set(str(raw.get("request_id")))
-            try:
-                await self.process(raw)
-                self.s.job_done(job["request_id"])
-                self.trace("job_done")
-                done += 1
-            except Exception as e:
-                self.s.job_failed(job["request_id"], job["attempts"] + 1, f"{type(e).__name__}: {e}")
-                self.trace("job_failed", error=str(e), attempts=job["attempts"] + 1)
-                if "HTTP 401" in str(e):  # the run ended (token expired or revoked): stop calling with it
+        """Re-drive due jobs, several at once (``VDH_JOB_WORKERS``, default 8).
+
+        One at a time, a stalled world (each failing call waits for its timeout) left 169 tickets queued for
+        20 minutes in the Larkspur run of 2026-12-19. Jobs are distinct request ids; the per-entity lock in
+        ``process`` and the idempotency keys keep two jobs on one entity safe, as for live deliveries.
+        """
+        workers = max(1, int(os.environ.get("VDH_JOB_WORKERS", "8")))
+        jobs = self.s.due_jobs(limit=workers * 4)
+        if not jobs:
+            return 0
+        sem = asyncio.Semaphore(workers)
+
+        async def one(job: dict) -> int:
+            async with sem:
+                raw = json.loads(job["request_json"])
+                token = current_request.set(str(raw.get("request_id")))
+                try:
+                    await self.process(raw)
                     self.s.job_done(job["request_id"])
-                    self.trace("job_dropped_run_ended")
-            finally:
-                current_request.reset(token)
-        return done
+                    self.trace("job_done")
+                    return 1
+                except Exception as e:
+                    self.s.job_failed(job["request_id"], job["attempts"] + 1, f"{type(e).__name__}: {e}")
+                    self.trace("job_failed", error=str(e), attempts=job["attempts"] + 1)
+                    if "HTTP 401" in str(e):  # the run ended (token expired or revoked): stop calling with it
+                        self.s.job_done(job["request_id"])
+                        self.trace("job_dropped_run_ended")
+                    return 0
+                finally:
+                    current_request.reset(token)
+
+        return sum(await asyncio.gather(*(one(j) for j in jobs)))
 
 
 def _find_id(res: Any, field: str) -> str | None:

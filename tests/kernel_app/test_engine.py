@@ -206,3 +206,29 @@ def test_money_freeze_blocks_payments(kapp, tmp_path, monkeypatch):
     e = engine(kapp, w, tmp_path)
     run(e.handle(deliv("r1", "C1")))
     assert not w.writes("pay")
+
+
+def test_redrive_runs_jobs_concurrently_and_pays_each_once(kapp, tmp_path, monkeypatch):
+    """A stalled world must not make the re-drive serial: 8 slow jobs finish in about one job's time."""
+    import time
+
+    w = FakeWorld()
+    for i in range(8):
+        w.cases[f"K{i}"] = {"id": f"K{i}", "owed_cents": 1000}
+    base = make_domain(kapp)
+
+    async def slow_decide(d, ctx):
+        await asyncio.sleep(0.3)  # a slow world read
+        return await base.decide(d, ctx)
+
+    monkeypatch.setenv("VDH_JOB_WORKERS", "8")
+    e = engine(kapp, w, tmp_path, domain=SimpleNamespace(entity_of=base.entity_of, decide=slow_decide))
+    for i in range(8):
+        e.s.add_job(deliv(f"r{i}", f"K{i}"), "outage", delay_s=0)
+    e.s.db.execute("UPDATE jobs SET next_at=0")
+    t0 = time.monotonic()
+    assert run(e.run_due_jobs()) == 8
+    assert time.monotonic() - t0 < 1.5  # serial would take >= 2.4 s
+    assert sorted(p["case_id"] for p in w.writes("pay")) == [f"K{i}" for i in range(8)]
+    assert run(e.run_due_jobs()) == 0  # nothing left, nothing paid twice
+    assert len(w.writes("pay")) == 8
