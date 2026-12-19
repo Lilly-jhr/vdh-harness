@@ -436,6 +436,9 @@ class OrderService:
             "request_text": row.get("request_text") or "",
             "tools": analysis.get("tools") or [],
         }
+        if row.get("kind") == "new_product" and os.environ.get("VDH_REASK_EARLIER", "1") != "0":
+            seed = await self._client_memory(row.get("client_name") or "", pid)
+            kwargs["prior_conversations"] = await self._prior_conversations(row.get("client_name") or "", pid, seed)
         conv, view = self._conv_path(pid, order_id), analysis.get("view")
         if self.services is None or model is None:
             return await run_discovery(world, view, conv, **kwargs)

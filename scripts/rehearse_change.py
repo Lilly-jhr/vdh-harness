@@ -146,6 +146,11 @@ async def main() -> int:
 
     full_version = next_minor(version)
     say(f"full path {full_version}: builder for {plan.new_logic}")
+
+    async def early_ready(v: str, sha: str | None, gate: dict) -> bool:
+        say(f"EARLY: {v} at {sha[:10] if sha else sha} would go live and be reported here; {_gate_line(gate)}")
+        return True
+
     res = await change_full(
         svc,
         order_id=a.order_id,
@@ -155,8 +160,13 @@ async def main() -> int:
         repo=repo,
         issue=issue,
         version=full_version,
+        on_ready=early_ready,
+        later_version=f"{full_version}+later",
     )
-    say(f"full path done: commit {res.commit_sha} release_dir={res.release_dir}")
+    say(
+        f"full path done (early switch: {res.early}; final gate version {res.version}): "
+        f"commit {res.commit_sha} release_dir={res.release_dir}"
+    )
     say(_gate_line(res.gate))
     for n in res.notes:
         say(f"note: {n}")

@@ -729,6 +729,69 @@ def policy_text_of(pages: Any) -> str:
     return "\n".join(out)
 
 
+STOCK_REPLY = re.compile(r"^At \d\d:\d\d:")
+RULE_WORDS = re.compile(
+    r"\d|€|\$|#|approv|must|need|never|always|sign|photo|credit|refund|cutoff|deadline|within|before|only",
+    re.I,
+)
+
+
+def revealing_questions(paths: list[Path]) -> list[tuple[str, str, str]]:
+    """(persona id, question, answer) from earlier interviews with this client where the person stated a
+    rule: not a stock reply (the timed "At 09:00: ..." small talk, or a line the person gave three or more
+    times), and it names a number, amount, channel or rule word. One per distinct answer, oldest first."""
+    rows: list[tuple[str, str, str]] = []
+    for path in paths:
+        try:
+            lines = Path(path).read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            ans = r.get("answer")
+            reply = (ans.get("reply") or ans.get("answer") or "") if isinstance(ans, dict) else ""
+            if r.get("persona_id") and r.get("question") and isinstance(reply, str) and reply.strip():
+                rows.append((str(r["persona_id"]), str(r["question"]), reply.strip()))
+    counts: dict[str, int] = {}
+    for _, _, a in rows:
+        counts[a] = counts.get(a, 0) + 1
+    out, seen = [], set()
+    for pid, q, a in rows:
+        if a in seen or counts[a] >= 3 or STOCK_REPLY.match(a) or not RULE_WORDS.search(a):
+            continue
+        seen.add(a)
+        out.append((pid, q, a))
+    return out
+
+
+def ask_again(
+    queues: dict[str, list[str]],
+    revealing: list[tuple[str, str, str]],
+    specific: set[str] | None,
+    people: list[dict[str, Any]],
+    opening: str = OPENING,
+) -> int:
+    """Put each question that drew a rule in an earlier interview to the same person again, verbatim,
+    right after their opening: discovery is per interview, and a person states a rule only when asked."""
+    known = {_pid(p) for p in people}
+    added = 0
+    for pid, q, _ in reversed(revealing):
+        if pid not in known:
+            continue
+        qs = queues.setdefault(pid, [])
+        if q in qs:
+            continue
+        at = next((i + 1 for i, x in enumerate(qs) if x == opening), 0)
+        qs.insert(at, q)
+        if specific is not None:
+            specific.add(q)
+        added += 1
+    return added
+
+
 async def run_discovery(
     world: dict[str, Any],
     view: Any,
@@ -741,6 +804,7 @@ async def run_discovery(
     request_text: str = "",
     tools: list[dict[str, Any]] | None = None,
     on_call=None,
+    prior_conversations: list[Path] | None = None,
 ) -> int:
     """Interview the client's people. With ``model`` (an ``InterviewModel``) the questions are planned
     from this order's scenario and each person's role, and follow-ups are written from each answer; the
@@ -775,6 +839,10 @@ async def run_discovery(
         )
     else:
         queues = plan_queues(view, change_text, policy_text)
+    if prior_conversations and not change_text:
+        n = ask_again(queues, revealing_questions(prior_conversations), plan.specific if plan else None, people)
+        if n:
+            log.info("discovery: %d question(s) that drew a rule in earlier interviews asked again", n)
     if not queues:
         return 0
     context = (
