@@ -192,6 +192,14 @@ def _llm_env(settings: Settings) -> dict[str, str]:
     )
     if base and key and model:
         return {"VDH_LLM_BASE_URL": base, "VDH_LLM_API_KEY": key, "VDH_LLM_MODEL": model, "VDH_LLM_SOURCE": "env"}
+    if os.environ.get("VDH_READER_PROVIDER") == "openrouter" and settings.openrouter_api_key:
+        # routing change 2026-12-19: OpenRouter reports the cost of every call, so cost per delivery is measured
+        return {
+            "VDH_LLM_BASE_URL": "https://openrouter.ai/api/v1",
+            "VDH_LLM_API_KEY": settings.openrouter_api_key.get_secret_value(),
+            "VDH_LLM_MODEL": os.environ.get("VDH_READER_MODEL", "openai/gpt-4o-mini"),
+            "VDH_LLM_SOURCE": "openrouter",
+        }
     if settings.dashscope_base_url and settings.dashscope_api_key and settings.dashscope_model:
         return {
             "VDH_LLM_BASE_URL": settings.dashscope_base_url,

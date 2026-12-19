@@ -86,6 +86,7 @@ async def build_new(
     samples: list[dict] | None = None,
     timezone: str | None = None,
     on_status: Callable[[str, str], Awaitable[None]] | None = None,
+    seed: Path | None = None,
 ) -> BuildResult:
     async def status(stage: str, note: str) -> None:
         if on_status:
@@ -131,6 +132,15 @@ async def build_new(
         impl.scaffold(repo.workspace, mold, tools=tools, samples=samples, timezone=timezone)
         sha = await repo.commit(f"Scaffold {version}: kernel, mold and params", issue_ref=issue, stage_run_id=st.id)
         st.set_commit(sha, issue)
+        seeded = _seed_domain(repo.workspace, seed) if seed is not None else []
+        if seeded:
+            sha = await repo.commit(
+                f"Seed domain code and tests from {seed.parent.name} (client memory: this client's live product)",
+                issue_ref=issue,
+                stage_run_id=st.id,
+            )
+            st.set_commit(sha, issue)
+            st.note(f"client memory: seeded {len(seeded)} file(s) from {seed.parent.name}")
 
     # ---- examine (in parallel with the first implement) --------------------------------------------
     checks_dir = Path(os.environ.get("SIMHOURS_WORKDIR", str(Path.home() / ".vdh" / "work"))) / "examiner" / product_id
@@ -161,9 +171,12 @@ async def build_new(
         bmodel, bturns = _route(svc, "implement", "sonnet", 40)
         async with svc.stage("implement", **ctx, model=bmodel, attempt=attempt) as st:
             guarded = impl.snapshot_protected(repo.workspace)
+            prompt = impl.build_prompt(feedback)
+            if attempt == 1 and seeded:
+                prompt += SEED_NOTE
             run = await svc.claude(
                 repo.workspace,
-                impl.build_prompt(feedback),
+                prompt,
                 model=bmodel,
                 max_turns=bturns,
                 timeout_s=2400,
@@ -201,6 +214,33 @@ async def build_new(
         feedback = list(gate_res.get("feedback") or [])
     await repo.push()
     return BuildResult(bool(gate_res and gate_res.get("passed")), version, sha, repo.url, repo.workspace, gate_res)
+
+
+SEED_NOTE = """
+
+Client memory: app/domain and tests/ already hold the domain code of this client's previous product, which
+ran live against this client's real systems (see its tests, e.g. tests/test_operator_hotfix.py, for the
+record shapes it met: ids, field names, money formats). Start from that code instead of from scratch: keep
+everything that handles the live record shapes, and change it where this mold's rules or params differ
+(params.json was rewritten from this mold; param names may have changed). Run the tests and keep them green."""
+
+
+def _seed_domain(ws: Path, seed: Path) -> list[str]:
+    """Copy the domain code and tests of a previous product's workspace into ``ws`` (params.json stays the
+    new mold's). Returns the files copied."""
+    copied: list[str] = []
+    for sub, pattern in (("app/domain", "*.py"), ("tests", "*.py"), (".", "NOTES.md")):
+        src_dir = seed / sub
+        if not src_dir.is_dir():
+            continue
+        for src in sorted(src_dir.glob(pattern)):
+            if src.name in ("params.json", "__init__.py") and sub != "tests":
+                continue
+            dst = ws / sub / src.name
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+            copied.append(f"{sub}/{src.name}")
+    return copied
 
 
 def _fill_samples(mold: Mold, samples: list[dict] | None) -> int:

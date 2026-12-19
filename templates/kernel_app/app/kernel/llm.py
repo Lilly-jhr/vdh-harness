@@ -100,6 +100,8 @@ class LLM:
             "temperature": 0,
             "response_format": {"type": "json_object"},
         }
+        if "openrouter.ai" in self.base:
+            body["usage"] = {"include": True}  # OpenRouter reports each call's cost in usage.cost
         if self.model.lower().startswith("qwen3"):
             body["enable_thinking"] = False  # thinking is on by default and costs seconds per ticket
         t0 = time.monotonic()

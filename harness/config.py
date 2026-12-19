@@ -92,6 +92,7 @@ class Settings(BaseSettings):
     free_tier_base_url: str | None = None
     dashscope_base_url: str | None = None
     dashscope_api_key: SecretStr | None = None
+    openrouter_api_key: SecretStr | None = None
     dashscope_model: str | None = None
     free_tier_api_key: SecretStr | None = None
 

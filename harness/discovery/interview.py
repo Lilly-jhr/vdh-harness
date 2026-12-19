@@ -37,7 +37,7 @@ from harness.world.client import WorldClient, WorldError
 
 log = logging.getLogger("vdh.discovery")
 
-DISCOVERY_BUDGET = 50  # of 60 per order (a change order has its own budget)
+DISCOVERY_BUDGET = 56  # of 60 per order (a change order has its own budget)
 MAX_PARALLEL = 2
 
 OPENING = (

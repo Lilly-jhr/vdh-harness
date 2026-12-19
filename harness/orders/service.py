@@ -499,6 +499,28 @@ class OrderService:
             (rel / "policy.json").write_text(json.dumps(policy, indent=1))
         return rel
 
+    async def _client_memory(self, client_name: str, pid: str) -> Path | None:
+        """The workspace of this client's most recent product that went live (VDH_CLIENT_MEMORY=0 turns it off)."""
+        if os.environ.get("VDH_CLIENT_MEMORY", "1") == "0" or not client_name:
+            return None
+        rows = await self.store.call(
+            lambda db: [
+                dict(r)
+                for r in db.execute(
+                    "SELECT p.product_id FROM products p JOIN orders o ON o.product_id = p.product_id "
+                    "WHERE p.client_name=? AND p.product_id<>? AND o.state='live' "
+                    "ORDER BY o.received_at DESC",
+                    (client_name, pid),
+                )
+            ]
+        )
+        for r in rows:
+            ws = self.workdir / "products" / r["product_id"] / "ws"
+            if (ws / "app" / "domain" / "handlers.py").is_file():
+                log.warning("client memory: %s seeds from %s", pid, r["product_id"])
+                return ws
+        return None
+
     def _app_env(self, pid: str, world: dict[str, Any], rel: Path) -> dict[str, str]:
         pdir = self.workdir / "products" / pid
         (pdir / "logs").mkdir(parents=True, exist_ok=True)
@@ -688,6 +710,7 @@ class OrderService:
             version=version,
             samples=samples,
             on_status=on_status,
+            seed=await self._client_memory(row["client_name"], pid),
         )
         if res.release_dir is None:
             raise RuntimeError("; ".join(res.notes) or "build failed before any code was written")

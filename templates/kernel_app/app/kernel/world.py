@@ -112,7 +112,7 @@ class World:
             raise WorldError(
                 tool,
                 msg[:500],
-                retryable=bool(retry) if retry is not None else _looks_retryable(msg),
+                retryable=bool(retry) if retry is not None else (not msg.strip() or _looks_retryable(msg)),
                 data=getattr(e, "data", None),
             ) from e
         finally:
