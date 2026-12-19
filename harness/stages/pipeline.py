@@ -65,6 +65,7 @@ class BuildResult:
     release_dir: Path | None
     gate: dict[str, Any] | None
     notes: list[str] = field(default_factory=list)
+    early: bool = False  # change path: ``version`` went live before the full re-examination
 
 
 def _route(svc: Services, stage: str, default_model: str, default_turns: int = 40) -> tuple[str, int]:
@@ -88,6 +89,7 @@ async def build_new(
     on_status: Callable[[str, str], Awaitable[None]] | None = None,
     seed: Path | None = None,
     prior_conversations: list[Path] | None = None,
+    feedback: list[Path] | None = None,
 ) -> BuildResult:
     async def status(stage: str, note: str) -> None:
         if on_status:
@@ -147,6 +149,15 @@ async def build_new(
             )
             st.set_commit(sha, issue)
             st.note(f"client memory: seeded {len(seeded)} file(s) from {seed.parent.name}")
+        fed = _write_feedback(repo.workspace, feedback or [])
+        if fed:
+            sha = await repo.commit(
+                f"Debrief feedback from {fed} earlier run(s) of this client (FEEDBACK.md)",
+                issue_ref=issue,
+                stage_run_id=st.id,
+            )
+            st.set_commit(sha, issue)
+            st.note(f"client memory: FEEDBACK.md from {fed} debrief(s)")
 
     # ---- examine (in parallel with the first implement) --------------------------------------------
     checks_dir = Path(os.environ.get("SIMHOURS_WORKDIR", str(Path.home() / ".vdh" / "work"))) / "examiner" / product_id
@@ -169,7 +180,7 @@ async def build_new(
     exam_task = asyncio.create_task(examine())
 
     # ---- implement ⇄ gate --------------------------------------------------------------------------
-    feedback: list[str] | None = None
+    gate_feedback: list[str] | None = None
     gate_res: dict[str, Any] | None = None
     sha = None
     for attempt in range(1, MAX_BUILD_LOOPS + 1):
@@ -177,9 +188,11 @@ async def build_new(
         bmodel, bturns = _route(svc, "implement", "sonnet", 40)
         async with svc.stage("implement", **ctx, model=bmodel, attempt=attempt) as st:
             guarded = impl.snapshot_protected(repo.workspace)
-            prompt = impl.build_prompt(feedback)
+            prompt = impl.build_prompt(gate_feedback)
             if attempt == 1 and seeded:
                 prompt += SEED_NOTE
+            if attempt == 1 and fed:
+                prompt += FEEDBACK_NOTE
             run = await svc.claude(
                 repo.workspace,
                 prompt,
@@ -217,9 +230,27 @@ async def build_new(
                 st.fail(_gate_note(gate_res))
         if last or gate_res.get("clean", gate_res.get("passed")):
             break
-        feedback = list(gate_res.get("feedback") or [])
+        gate_feedback = list(gate_res.get("feedback") or [])
     await repo.push()
     return BuildResult(bool(gate_res and gate_res.get("passed")), version, sha, repo.url, repo.workspace, gate_res)
+
+
+FEEDBACK_NOTE = """
+
+Debrief feedback: FEEDBACK.md lists tickets that this client's previous product handled and that the
+grader marked as a wrong outcome, with the ticket text, the records the app read and every call it made.
+It does not say what the right outcome was. Before anything else, for each case: find the mold rule that
+decides it, compare it with what the code does, and if the code breaks the rule, fix it and add a test that
+replays that ticket (tests/test_feedback.py). If the mold's rules do not decide a case, leave the
+behaviour as it is and say so in NOTES.md. The "Operator's reading" lines are a person's guess, not rules."""
+
+
+def _write_feedback(ws: Path, files: list[Path]) -> int:
+    parts = [f.read_text(encoding="utf-8") for f in sorted(files) if f.is_file()]
+    if not parts:
+        return 0
+    (ws / "FEEDBACK.md").write_text("\n\n".join(parts), encoding="utf-8")
+    return len(parts)
 
 
 SEED_NOTE = """
@@ -416,11 +447,35 @@ def update_mold_for_change(
 
 
 async def change_full(
-    svc: Services, *, order_id: str, sim_run_id: str, product_id: str, mold: Mold, repo: Repo, issue: str, version: str
+    svc: Services,
+    *,
+    order_id: str,
+    sim_run_id: str,
+    product_id: str,
+    mold: Mold,
+    repo: Repo,
+    issue: str,
+    version: str,
+    on_ready: Callable[[str, str | None, dict[str, Any]], Awaitable[bool]] | None = None,
+    later_version: str | None = None,
 ) -> BuildResult:
+    """Code for the parts of a change the params cannot express.
+
+    With ``on_ready``, the first build is gated at once against the checks that already exist (a snapshot
+    taken before the examiner re-writes the changed rules' checks; no mutation run) and, unless that gate
+    finds money unsafe, handed to ``on_ready(version, sha, gate)`` to go live: a shift is short and the
+    full re-examination takes far longer than the code. The examine ⇄ gate loop then runs as before for
+    ``later_version``; ``BuildResult.early`` tells the caller whether ``version`` already went live."""
+    import shutil
+
     ctx = {"order_id": order_id, "sim_run_id": sim_run_id, "product_id": product_id, "product_version": version}
     checks_dir = Path(os.environ.get("SIMHOURS_WORKDIR", str(Path.home() / ".vdh" / "work"))) / "examiner" / product_id
     mold_path = repo.workspace / "mold" / "mold.json"
+    quick_dir: Path | None = None
+    if on_ready is not None and (checks_dir / "checks").is_dir():
+        quick_dir = checks_dir.parent / f"{product_id}__prechange"
+        shutil.rmtree(quick_dir, ignore_errors=True)
+        shutil.copytree(checks_dir, quick_dir, ignore=shutil.ignore_patterns("superseded", ".git"))
 
     async def examine() -> dict[str, Any]:
         emodel, _ = _route(svc, "examine", "", 1)
@@ -442,6 +497,8 @@ async def change_full(
     feedback: list[str] | None = None
     gate_res: dict[str, Any] | None = None
     sha = None
+    early = False
+    gate_version = version
     for attempt in range(1, MAX_CHANGE_LOOPS + 1):
         bmodel, bturns = _route(svc, "implement.change", "sonnet", 20)
         async with svc.stage("implement.change", **ctx, model=bmodel, attempt=attempt) as st:
@@ -458,9 +515,20 @@ async def change_full(
             _guard_builder(repo.workspace, guarded, st)
             vis = impl.run_visible_tests(repo.workspace)
             sha = await repo.commit(
-                f"Change {version} (attempt {attempt}): {vis['summary']}"[:200], issue_ref=issue, stage_run_id=st.id
+                f"Change {gate_version} (attempt {attempt}): {vis['summary']}"[:200],
+                issue_ref=issue,
+                stage_run_id=st.id,
             )
             st.set_commit(sha, issue)
+        if attempt == 1 and quick_dir is not None and on_ready is not None:
+            try:
+                early = await _quick_switch(svc, ctx, repo, mold, quick_dir, version, sha, attempt, on_ready)
+            except Exception as e:  # the early switch is an optimisation: the full path still runs
+                log.warning("change %s: early switch skipped: %s", version, e)
+                early = False
+            if early:
+                gate_version = later_version or version
+                ctx["product_version"] = gate_version
         if not exam_task.done():
             await exam_task
         budget_stop = svc.over_budget(order_id)
@@ -471,7 +539,7 @@ async def change_full(
                 checks_dir=checks_dir,
                 mold=mold,
                 stage=st,
-                version=version,
+                version=gate_version,
                 final=last,
             )
             st.note(_gate_note(gate_res))
@@ -483,4 +551,41 @@ async def change_full(
             break
         feedback = list(gate_res.get("feedback") or [])
     await repo.push()
-    return BuildResult(bool(gate_res and gate_res.get("passed")), version, sha, repo.url, repo.workspace, gate_res)
+    return BuildResult(
+        bool(gate_res and gate_res.get("passed")),
+        gate_version,
+        sha,
+        repo.url,
+        repo.workspace,
+        gate_res,
+        early=early,
+    )
+
+
+async def _quick_switch(
+    svc: Services,
+    ctx: dict[str, Any],
+    repo: Repo,
+    mold: Mold,
+    quick_dir: Path,
+    version: str,
+    sha: str | None,
+    attempt: int,
+    on_ready: Callable[[str, str | None, dict[str, Any]], Awaitable[bool]],
+) -> bool:
+    async with svc.stage("gate.change.quick", **ctx, model=None, attempt=attempt) as st:
+        quick = await svc.gate(
+            release_dir=repo.workspace,
+            checks_dir=quick_dir,
+            mold=mold,
+            stage=st,
+            version=version,
+            final=True,
+            quick=True,
+        )
+        st.note("pre-switch gate on the checks written before this change; " + _gate_note(quick))
+        if quick.get("unsafe"):
+            st.fail(f"money unsafe: {quick['unsafe'][:5]}; not switching early")
+            return False
+    await repo.push()
+    return bool(await on_ready(version, sha, quick))

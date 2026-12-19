@@ -380,8 +380,10 @@ def make_gate(*, model: Any = None):
         stage: Any = None,
         version: str = "candidate",
         final: bool = False,
+        quick: bool = False,
         **_: Any,
     ) -> dict[str, Any]:
+        """``quick``: the pre-switch gate of a change (hidden checks only: no mutation run, no disputes)."""
         mold = _load_mold(mold)
         checks = load_checks(Path(checks_dir) / "checks")
         if not checks:
@@ -393,7 +395,7 @@ def make_gate(*, model: Any = None):
                 "mutation_score": None,
             }
         try:
-            m = model or examiner_model()
+            m = None if quick else (model or examiner_model())
         except RuntimeError:
             m = None
         cfg = GateConfig(
@@ -409,8 +411,9 @@ def make_gate(*, model: Any = None):
             stage_run_id=getattr(stage, "id", None),
             min_mutation_score=float(os.environ.get("VDH_MIN_MUTATION", "0.80")),
             mutation_time_s=float(os.environ.get("VDH_MUTATION_TIME_S", "300")),
-            final_attempt=final,
+            final_attempt=final or quick,
             examiner_model=m,
+            **({"max_mutants": 0} if quick else {}),
         )
         out = await run_gate(cfg)
         rec = out.record

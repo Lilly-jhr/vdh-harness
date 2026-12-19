@@ -169,6 +169,7 @@ async def test_real_stage_adds_its_model_cost_to_the_order_spend(tmp_path, monke
         ("implement.change", "implement", "change"),
         ("examine.change", "examine", "change"),
         ("gate.change", "gate", "change"),
+        ("gate.change.quick", "gate", "change"),
         ("change.classify", "change", "change"),
         ("change.fast", "change", "change"),
         ("discover", "discover", "new_product"),
@@ -183,3 +184,138 @@ async def test_every_step_name_the_pipeline_uses_is_accepted_by_the_ledger(tmp_p
         pass
     rows = [json.loads(x) for x in (tmp_path / "ledger" / "stage_runs.jsonl").read_text().splitlines()]
     assert (rows[-1]["stage"], rows[-1]["order_kind"]) == (stage, kind)
+
+
+# ---------------------------------------------------------------- change: early switch -----------
+def _change_svc(tmp_path, *, quick_unsafe=False):
+    svc, repo, _notes, _, _ = make_svc(
+        tmp_path, cost_per_builder_run=Decimal("0"), cap=None, gate_passes_when=lambda n, f: True
+    )
+    gates: list[dict] = []
+    order: list[str] = []
+
+    async def examine(**kw):
+        order.append("examine")
+        return {"checks": []}
+
+    async def gate(*, release_dir, checks_dir, mold, stage, version, final, quick=False):
+        gates.append({"dir": Path(checks_dir).name, "version": version, "quick": quick})
+        order.append("gate.quick" if quick else "gate")
+        unsafe = ["X-dup"] if quick and quick_unsafe else []
+        return {"passed": True, "clean": not quick, "verdict": "release", "unsafe": unsafe, "feedback": []}
+
+    svc.examine, svc.gate = examine, gate
+    return svc, repo, gates, order
+
+
+async def _change(svc, repo, tmp_path, on_ready):
+    ck = tmp_path / "work" / "examiner" / "acme-desk-a1b2c3" / "checks"
+    ck.mkdir(parents=True, exist_ok=True)
+    (ck / "C-1.json").write_text("{}")
+    mold = pl.Mold.model_validate(yaml.safe_load((FIX / "mold_min.yaml").read_text()))
+    return await pl.change_full(
+        svc,
+        order_id="o1",
+        sim_run_id="run",
+        product_id="acme-desk-a1b2c3",
+        mold=mold,
+        repo=repo,
+        issue="#1",
+        version="1.2.0",
+        on_ready=on_ready,
+        later_version="1.2.1",
+    )
+
+
+async def test_change_goes_live_after_the_quick_gate_before_the_full_examination(tmp_path):
+    svc, repo, _ = make_svc(tmp_path, cost_per_builder_run=Decimal("0"), cap=None, gate_passes_when=lambda n, f: True)[
+        :3
+    ]
+    await _build(svc, tmp_path)
+    svc, repo, gates, order = _change_svc(tmp_path)
+    ready: list[tuple] = []
+
+    async def on_ready(v, sha, gate):
+        order.append("live")
+        ready.append((v, sha))
+        return True
+
+    res = await _change(svc, repo, tmp_path, on_ready)
+    assert ready == [("1.2.0", res.commit_sha)] and res.early
+    assert gates[0] == {"dir": "acme-desk-a1b2c3__prechange", "version": "1.2.0", "quick": True}
+    assert gates[1]["dir"] == "acme-desk-a1b2c3" and gates[1]["version"] == "1.2.1" and not gates[1]["quick"]
+    assert order.index("live") < order.index("gate")  # live before the full gate
+
+
+async def test_change_does_not_go_live_early_when_the_quick_gate_finds_money_unsafe(tmp_path):
+    svc, repo, _ = make_svc(tmp_path, cost_per_builder_run=Decimal("0"), cap=None, gate_passes_when=lambda n, f: True)[
+        :3
+    ]
+    await _build(svc, tmp_path)
+    svc, repo, gates, _ = _change_svc(tmp_path, quick_unsafe=True)
+    called: list[str] = []
+
+    async def on_ready(v, sha, gate):
+        called.append(v)
+        return True
+
+    res = await _change(svc, repo, tmp_path, on_ready)
+    assert not called and not res.early and res.version == "1.2.0"
+    assert [g["version"] for g in gates if not g["quick"]] == ["1.2.0"]
+
+
+async def test_a_failing_early_switch_falls_back_to_the_full_path(tmp_path):
+    svc, repo, _ = make_svc(tmp_path, cost_per_builder_run=Decimal("0"), cap=None, gate_passes_when=lambda n, f: True)[
+        :3
+    ]
+    await _build(svc, tmp_path)
+    svc, repo, _gates, _ = _change_svc(tmp_path)
+
+    async def on_ready(v, sha, gate):
+        raise RuntimeError("supervisor down")
+
+    res = await _change(svc, repo, tmp_path, on_ready)
+    assert not res.early and res.version == "1.2.0" and res.ok
+
+
+async def test_debrief_feedback_reaches_the_first_builder_attempt(tmp_path):
+    svc, repo, notes, _, _ = make_svc(
+        tmp_path, cost_per_builder_run=Decimal("0"), cap=None, gate_passes_when=lambda n, f: True
+    )
+    prompts: list[str] = []
+    inner = svc.claude
+
+    async def claude(ws, prompt, **kw):
+        prompts.append(prompt)
+        return await inner(ws, prompt, **kw)
+
+    svc.claude = claude
+    fb = tmp_path / "fb.md"
+    fb.write_text("## LK-1: graded wrong outcome\n")
+    od = tmp_path / "order"
+    od.mkdir()
+    (od / "mold.json").write_text(json.dumps(yaml.safe_load((FIX / "mold_min.yaml").read_text()), default=str))
+    await pl.build_new(
+        svc,
+        order_id="o1",
+        sim_run_id="run",
+        product_id="acme-desk-a1b2c3",
+        order_dir=od,
+        conversation=od / "none.jsonl",
+        request_text="",
+        order_meta={},
+        feedback=[fb],
+    )
+    assert (repo.workspace / "FEEDBACK.md").read_text().startswith("## LK-1")
+    assert "FEEDBACK.md" in prompts[0] and all("FEEDBACK.md" not in p for p in prompts[1:])
+    assert any("FEEDBACK.md from 1 debrief" in n for n in notes)
+
+
+def test_debrief_feedback_lookup_by_client_slug(tmp_path, monkeypatch):
+    from harness.orders.service import debrief_feedback
+
+    (tmp_path / "larkspur-pantry").mkdir()
+    (tmp_path / "larkspur-pantry" / "r1.md").write_text("x")
+    assert [p.name for p in debrief_feedback("Larkspur Pantry", tmp_path)] == ["r1.md"]
+    monkeypatch.setenv("VDH_DEBRIEF_FEEDBACK", "0")
+    assert debrief_feedback("Larkspur Pantry", tmp_path) == []

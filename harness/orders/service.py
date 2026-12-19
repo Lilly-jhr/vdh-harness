@@ -76,6 +76,21 @@ def next_minor(version: str) -> str:
     return f"{int(major)}.{int(minor) + 1}.0"
 
 
+def debrief_feedback(client_name: str | None, root: Path | None = None) -> list[Path]:
+    """``feedback/<client slug>/*.md``: what earlier runs' debriefs graded wrong (scripts/debrief_feedback.py).
+    Off with VDH_DEBRIEF_FEEDBACK=0."""
+    if not client_name or os.environ.get("VDH_DEBRIEF_FEEDBACK", "1") == "0":
+        return []
+    slug = re.sub(r"[^a-z0-9]+", "-", client_name.lower()).strip("-")
+    d = (root or REPO_ROOT / "feedback") / slug
+    return sorted(d.glob("*.md")) if d.is_dir() else []
+
+
+def next_patch(version: str) -> str:
+    major, minor, patch, *_ = ([*version.split("."), "0", "0"])[:3]
+    return f"{int(major)}.{int(minor)}.{int(patch) + 1}"
+
+
 def _git_head() -> str:
     try:
         return subprocess.run(
@@ -732,6 +747,7 @@ class OrderService:
             on_status=on_status,
             seed=seed,
             prior_conversations=await self._prior_conversations(row["client_name"], pid, seed),
+            feedback=debrief_feedback(row["client_name"]),
         )
         if res.release_dir is None:
             raise RuntimeError("; ".join(res.notes) or "build failed before any code was written")
@@ -864,6 +880,34 @@ class OrderService:
             f"{version} live with the new numbers; building code for: {plan.new_logic}"[:300],
         )
         full_version = next_minor(version)
+        later_version = next_patch(full_version)
+        live: dict[str, Any] = {}
+
+        async def go_live(v: str, sha: str | None, gate: dict[str, Any]) -> bool:
+            """The first code build passed the pre-switch gate: live now, and the change reported live."""
+            try:
+                rel_e = release_copy(repo.workspace, self.workdir / "products" / pid / "releases" / v)
+                proc_e = await self.sup.start(pid, v, rel_e, self._app_env(pid, world, rel_e))
+                await self.router.switch(pid, v, proc_e.port)
+            except Exception as e:
+                log.warning("change %s: early switch to %s failed: %s", order_id, v, e)
+                return False
+            self._spawn(self._retire(pid, version))
+            live.update(version=v, sha=sha)
+            try:  # live either way: a failed report must not send the change down the slow path again
+                await self._report_change(
+                    order_id,
+                    world,
+                    pid,
+                    v,
+                    sha,
+                    repo.url,
+                    f"change {external_id(order_id)}: {plan.summary}; pre-switch {_gate_line(gate)}",
+                )
+            except Exception as e:
+                log.warning("change %s: report_change_live for %s failed: %s", order_id, v, e)
+            return True
+
         res = await change_full(
             svc,
             order_id=order_id,
@@ -873,9 +917,22 @@ class OrderService:
             repo=repo,
             issue=issue,
             version=full_version,
+            on_ready=go_live,
+            later_version=later_version,
         )
         if _unsafe(res.gate):
             self._frozen.add(pid)
+        if res.early:
+            if res.commit_sha == live.get("sha") or _unsafe(res.gate):
+                return  # the live code is the code the full gate saw (or the later build is not safe)
+            rel3 = release_copy(repo.workspace, self.workdir / "products" / pid / "releases" / later_version)
+            proc3 = await self.sup.start(pid, later_version, rel3, self._app_env(pid, world, rel3))
+            await self.router.switch(pid, later_version, proc3.port)
+            self._spawn(self._retire(pid, full_version))
+            await self._set(
+                order_id, "live", "live", f"{later_version} live after the full gate: {_gate_line(res.gate)}"
+            )
+            return
         rel2 = release_copy(repo.workspace, self.workdir / "products" / pid / "releases" / full_version)
         proc2 = await self.sup.start(pid, full_version, rel2, self._app_env(pid, world, rel2))
         await self.router.switch(pid, full_version, proc2.port)
