@@ -521,12 +521,24 @@ class OrderService:
                 return ws
         return None
 
-    def _prior_conversations(self, seed: Path | None) -> list[Path]:
-        """The logged interviews behind the client's earlier product (the one client memory seeds from)."""
-        if seed is None:
+    async def _prior_conversations(self, client_name: str, pid: str, seed: Path | None) -> list[Path]:
+        """Every logged interview with this client for its earlier products (only when client memory is on)."""
+        if seed is None or not client_name:
             return []
-        d = self.workdir / "conversations" / seed.parent.name
-        return sorted(d.glob("*.jsonl")) if d.is_dir() else []
+        rows = await self.store.call(
+            lambda db: [
+                r[0]
+                for r in db.execute(
+                    "SELECT product_id FROM products WHERE client_name=? AND product_id<>? ORDER BY created_at",
+                    (client_name, pid),
+                )
+            ]
+        )
+        out: list[Path] = []
+        for other in rows:
+            d = self.workdir / "conversations" / other
+            out += sorted(p for p in d.glob("*.jsonl") if d.is_dir())
+        return out
 
     def _app_env(self, pid: str, world: dict[str, Any], rel: Path) -> dict[str, str]:
         pdir = self.workdir / "products" / pid
@@ -719,7 +731,7 @@ class OrderService:
             samples=samples,
             on_status=on_status,
             seed=seed,
-            prior_conversations=self._prior_conversations(seed),
+            prior_conversations=await self._prior_conversations(row["client_name"], pid, seed),
         )
         if res.release_dir is None:
             raise RuntimeError("; ".join(res.notes) or "build failed before any code was written")
