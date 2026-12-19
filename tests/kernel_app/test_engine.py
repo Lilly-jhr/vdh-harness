@@ -232,3 +232,21 @@ def test_redrive_runs_jobs_concurrently_and_pays_each_once(kapp, tmp_path, monke
     assert sorted(p["case_id"] for p in w.writes("pay")) == [f"K{i}" for i in range(8)]
     assert run(e.run_due_jobs()) == 0  # nothing left, nothing paid twice
     assert len(w.writes("pay")) == 8
+
+
+def test_run_ended_drops_every_queued_job(kapp, tmp_path):
+    """Once the world says the run is over, no queued job calls it again (Sim Hours: stop using the token)."""
+
+    w = FakeWorld()
+    e = engine(kapp, w, tmp_path)
+    for i in range(3):
+        e.s.add_job(deliv(f"r{i}", "C1"), "outage", delay_s=0)
+    e.s.db.execute("UPDATE jobs SET next_at=0")
+
+    async def boom(raw):
+        raise RuntimeError('teamchat_request_approval: {"error":{"code":"run_ended","message":"the run has ended"}}')
+
+    e.process = boom
+    assert run(e.run_due_jobs()) == 0
+    assert e.s.db.execute("SELECT count(*) FROM jobs WHERE done=0").fetchone()[0] == 0
+    assert kapp.engine.run_over("HTTP 401: expired") and not kapp.engine.run_over("HTTP 500")

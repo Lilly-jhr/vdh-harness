@@ -486,14 +486,19 @@ class Engine:
                 except Exception as e:
                     self.s.job_failed(job["request_id"], job["attempts"] + 1, f"{type(e).__name__}: {e}")
                     self.trace("job_failed", error=str(e), attempts=job["attempts"] + 1)
-                    if "HTTP 401" in str(e):  # the run ended (token expired or revoked): stop calling with it
-                        self.s.job_done(job["request_id"])
-                        self.trace("job_dropped_run_ended")
+                    if run_over(str(e)):  # the run ended: stop calling with its token, for every queued job
+                        self.s._exec("UPDATE jobs SET done=1 WHERE done=0")
+                        self.trace("jobs_dropped_run_ended")
                     return 0
                 finally:
                     current_request.reset(token)
 
         return sum(await asyncio.gather(*(one(j) for j in jobs)))
+
+
+def run_over(msg: str) -> bool:
+    """The world says the run is over: token expired or revoked (HTTP 401) or ``run_ended``."""
+    return "HTTP 401" in msg or "run_ended" in msg or "the run has ended" in msg
 
 
 def _find_id(res: Any, field: str) -> str | None:

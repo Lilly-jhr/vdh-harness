@@ -379,7 +379,7 @@ class OrderService:
                     got[name] = await coro
                 except WorldError as e:
                     log.warning("analyse %s: %s failed: %s", order_id, name, e)
-                    if "HTTP 401" in str(e):  # run token expired or revoked: the run is over, stop calling
+                    if "HTTP 401" in str(e) or "run_ended" in str(e):  # the run is over: stop calling
                         got["run_ended"] = True
                         break
             names = {t.get("name") for t in got.get("tools") or []}
