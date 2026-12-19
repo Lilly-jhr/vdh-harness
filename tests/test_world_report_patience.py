@@ -88,3 +88,33 @@ async def test_gives_up_after_the_budget(monkeypatch):
     with pytest.raises(WorldError, match="504"):
         await OrderService._world_call(Stub(), WORLD, "mark_build_complete", {"order_id": "o"}, log_to="o")
     assert calls == ["mark_build_complete"]
+
+
+class AnalyseStub(Stub):
+    def __init__(self, results):
+        super().__init__()
+        self.results, self.timeouts, self.states = list(results), [], []
+
+    async def _analyse(self, order_id, world, *, timeout_s=20):
+        self.timeouts.append(timeout_s)
+        return self.results.pop(0)
+
+    async def _set(self, order_id, state, stage, note):
+        self.states.append(note)
+
+
+async def test_order_waits_for_an_unreachable_world_before_discovery():
+    """The Friday run's world answered 504 at first: the harness asked nobody and wrote a mold blind."""
+    s = AnalyseStub([{}, {}, {"tools": [{"name": "view"}], "view": {"x": 1}}])
+    s._analyse_patiently = OrderService._analyse_patiently.__get__(s)
+    got = await s._analyse_patiently("o", WORLD)
+    assert got["view"] == {"x": 1}
+    assert s.timeouts == [20, 150, 150]
+    assert len(s.states) == 2 and "not answering" in s.states[0]
+
+
+async def test_gives_up_waiting_after_the_budget(monkeypatch):
+    monkeypatch.setenv("VDH_WORLD_WAIT_S", "0")
+    s = AnalyseStub([{}])
+    got = await OrderService._analyse_patiently(s, "o", WORLD)
+    assert got == {} and s.timeouts == [20]

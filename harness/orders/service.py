@@ -223,7 +223,7 @@ class OrderService:
                 policy = None
                 if live_world:
                     await self._set(order_id, "discovering", "analyse", "reading the world (view, tools, policy)")
-                    analysis = await self._analyse(order_id, world)
+                    analysis = await self._analyse_patiently(order_id, world)
                     await self._set(order_id, "discovering", "probe", "reading the practice services")
                     with contextlib.suppress(Exception):
                         async with asyncio.timeout(240):
@@ -348,12 +348,32 @@ class OrderService:
         if route is not None and route.version != version:
             await self.sup.stop(pid, version)
 
-    async def _analyse(self, order_id: str, world: dict[str, Any]) -> dict[str, Any]:
+    async def _analyse_patiently(self, order_id: str, world: dict[str, Any]) -> dict[str, Any]:
+        """Read the world, waiting for it when Sim Hours does not answer. Discovery and the mold need the view,
+        the tools and the client's people; building blind loses the run, while the build-phase clock is frozen,
+        so waiting costs no deliveries. Waits up to VDH_WORLD_WAIT_S (default 90 min), then goes on with what
+        it has."""
+        budget = float(os.environ.get("VDH_WORLD_WAIT_S") or 5400)
+        start, attempt = time.monotonic(), 1
+        got = await self._analyse(order_id, world)
+        while not (got.get("tools") or got.get("view")) and time.monotonic() - start < budget:
+            pause = min(300.0, 30.0 * 2 ** (attempt - 1))
+            attempt += 1
+            note = f"Sim Hours world not answering; waiting {pause:.0f}s before read attempt {attempt}"
+            log.warning("order %s: %s", order_id, note)
+            await self._set(order_id, "discovering", "analyse", note)
+            await asyncio.sleep(pause)
+            got = await self._analyse(order_id, world, timeout_s=150)
+        if not (got.get("tools") or got.get("view")):
+            log.error("order %s: world unreadable after %.0fs; building from the request only", order_id, budget)
+        return got
+
+    async def _analyse(self, order_id: str, world: dict[str, Any], *, timeout_s: float = 20) -> dict[str, Any]:
         """Save view, tools/list and the policy pages to the order dir; return what was read."""
         out = self.workdir / "orders" / order_id
         out.mkdir(parents=True, exist_ok=True)
         got: dict[str, Any] = {}
-        async with WorldClient(world["mcp_url"], world["factory_token"], timeout_s=20) as wc:
+        async with WorldClient(world["mcp_url"], world["factory_token"], timeout_s=timeout_s) as wc:
             for name, coro in (("tools", wc.list_tools()), ("view", wc.call("view", {}))):
                 try:
                     got[name] = await coro
@@ -842,7 +862,14 @@ class OrderService:
 
     # ------------------------------------------------------------------ restart ----------------
     async def resume(self) -> None:
-        """After a harness restart: re-spawn each product's live version and re-point its route."""
+        """After a harness restart: re-spawn each product's live version and re-point its route. Orders named in
+        VDH_RERUN_ORDERS (comma-separated order ids) that never went live are run again from the start; nothing
+        else is re-run, so orders of closed runs stay as they are."""
+        for oid in [x.strip() for x in (os.environ.get("VDH_RERUN_ORDERS") or "").split(",") if x.strip()]:
+            row = await self._order(oid)
+            if row and row["kind"] == "new_product" and row["state"] not in ("live", "failed"):
+                log.warning("re-running order %s from the start (was %s/%s)", oid, row["state"], row["stage"])
+                self._spawn(self._run_new(oid))
         routes = await self.store.call(lambda db: [dict(r) for r in db.execute("SELECT * FROM routes")])
         for r in routes:
             pid, version = r["product_id"], r["version"]
