@@ -87,6 +87,7 @@ async def build_new(
     timezone: str | None = None,
     on_status: Callable[[str, str], Awaitable[None]] | None = None,
     seed: Path | None = None,
+    prior_conversations: list[Path] | None = None,
 ) -> BuildResult:
     async def status(stage: str, note: str) -> None:
         if on_status:
@@ -103,7 +104,12 @@ async def build_new(
         await status("mold", "writing the mold from the conversation")
         mws = order_dir / "moldws"
         prepare_workspace(
-            mws, order=order_meta, order_dir=order_dir, conversation=conversation, request_text=request_text
+            mws,
+            order=order_meta,
+            order_dir=order_dir,
+            conversation=conversation,
+            request_text=request_text,
+            prior_conversations=prior_conversations,
         )
         model, turns = _route(svc, "mold", "opus", 60)
         async with svc.stage("mold", **ctx, model=model) as st:

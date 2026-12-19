@@ -521,6 +521,13 @@ class OrderService:
                 return ws
         return None
 
+    def _prior_conversations(self, seed: Path | None) -> list[Path]:
+        """The logged interviews behind the client's earlier product (the one client memory seeds from)."""
+        if seed is None:
+            return []
+        d = self.workdir / "conversations" / seed.parent.name
+        return sorted(d.glob("*.jsonl")) if d.is_dir() else []
+
     def _app_env(self, pid: str, world: dict[str, Any], rel: Path) -> dict[str, str]:
         pdir = self.workdir / "products" / pid
         (pdir / "logs").mkdir(parents=True, exist_ok=True)
@@ -698,6 +705,7 @@ class OrderService:
             state = {"mold": "building", "scaffold": "building", "implement": "building", "gate": "testing"}
             await self._set(order_id, state.get(stage, "building"), stage, note)
 
+        seed = await self._client_memory(row["client_name"], pid)
         res = await build_new(
             self.services,
             order_id=order_id,
@@ -710,7 +718,8 @@ class OrderService:
             version=version,
             samples=samples,
             on_status=on_status,
-            seed=await self._client_memory(row["client_name"], pid),
+            seed=seed,
+            prior_conversations=self._prior_conversations(seed),
         )
         if res.release_dir is None:
             raise RuntimeError("; ".join(res.notes) or "build failed before any code was written")

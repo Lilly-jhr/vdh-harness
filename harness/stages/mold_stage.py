@@ -74,6 +74,14 @@ It is the single source the app is built from and the checks are written from, s
 7. `product`: use the product_id, client_name and version given in `inputs/order.json`; `orders` from
    it too. `rule_sets`: one rule set "rules-v1" with `effective_from` null unless the order is a change.
 
+Client memory. If `inputs/prior_conversation.jsonl` exists, it is this client's earlier interview, from an
+earlier order (each line's `order_id` names it; its `turn` numbers are that order's). The current
+conversation comes first. Where a question got no usable answer now (a persona replied with a generic
+line such as "Ask me about ..." or "What would you like to know?") and the earlier interview answered
+it, use the earlier answer instead of a default: cite it as kind "conversation", `ref`
+"<that order_id>.jsonl#t<turn>", its `persona` and a verbatim `quote`, and record in `decisions[]` that
+the fact comes from the client's earlier interview. Never let an earlier answer override a current one.
+
 Work carefully and completely: rules missed here will be missed by the app. When done, run
 `python3 check_mold.py` (it validates your file and prints errors) and fix every error. Finish when it
 prints OK.
@@ -103,7 +111,13 @@ Runner = Callable[..., Awaitable[dict[str, Any]]]
 
 
 def prepare_workspace(
-    ws: Path, *, order: dict[str, Any], order_dir: Path, conversation: Path, request_text: str
+    ws: Path,
+    *,
+    order: dict[str, Any],
+    order_dir: Path,
+    conversation: Path,
+    request_text: str,
+    prior_conversations: list[Path] | None = None,
 ) -> None:
     if ws.exists():
         shutil.rmtree(ws)
@@ -131,9 +145,28 @@ def prepare_workspace(
             rec.setdefault("turn", i)
             turns.append(rec)
     (ws / "inputs" / "conversation.jsonl").write_text("".join(json.dumps(t) + "\n" for t in turns), encoding="utf-8")
+    prior = [t for p in prior_conversations or [] for t in _turns(p, order_id=p.stem)]
+    if prior:
+        (ws / "inputs" / "prior_conversation.jsonl").write_text(
+            "".join(json.dumps(t) + "\n" for t in prior), encoding="utf-8"
+        )
     shutil.copy(REPO_ROOT / "schemas" / "mold.schema.json", ws / "schema" / "mold.schema.json")
     (ws / "GUIDE.md").write_text(GUIDE, encoding="utf-8")
     (ws / "check_mold.py").write_text(CHECKER % str(REPO_ROOT), encoding="utf-8")
+
+
+def _turns(path: Path, *, order_id: str) -> list[dict[str, Any]]:
+    out = []
+    if path.is_file():
+        for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                continue
+            rec.setdefault("turn", i)
+            rec["order_id"] = order_id
+            out.append(rec)
+    return out
 
 
 def provenance_errors(mold: Mold, conversation_text: str, other_text: str) -> list[str]:
@@ -158,6 +191,9 @@ def check(ws: Path) -> tuple[Mold | None, list[str]]:
     except (ValidationError, ValueError) as e:
         return None, [str(e)[:6000]]
     conv = (ws / "inputs" / "conversation.jsonl").read_text(encoding="utf-8")
+    prior = ws / "inputs" / "prior_conversation.jsonl"
+    if prior.is_file():
+        conv += prior.read_text(encoding="utf-8")
     other = "".join(
         (ws / "inputs" / n).read_text(encoding="utf-8")
         for n in ("request.txt", "view.json", "tools.json", "policy_pages.json", "samples.jsonl")

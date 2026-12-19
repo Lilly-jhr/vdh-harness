@@ -77,6 +77,15 @@ def _cmd_schemas(a: argparse.Namespace) -> int:
 def _cmd_ledger(a: argparse.Namespace) -> int:
     from harness.ledger.writer import verify_dir
 
+    if a.action == "import-runtime":
+        from harness.config import get_settings
+        from harness.ledger.runtime_import import import_all
+
+        for r in import_all(get_settings().workdir / "products", Path(a.dir), a.product):
+            if r.seen:
+                print(f"{r.product_id}: {r.seen} app calls, {r.added} added, {r.skipped_existing} already in ledger")
+        return 0
+
     bad = 0
     for rep in verify_dir(Path(a.dir)):
         print(f"{'OK  ' if rep.ok else 'FAIL'} {rep.file}: {rep.rows} rows")
@@ -172,8 +181,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(fn=_cmd_schemas)
 
     lg = sub.add_parser("ledger", help="ledger tools")
-    lg.add_argument("action", choices=["verify"])
+    lg.add_argument("action", choices=["verify", "import-runtime"])
     lg.add_argument("--dir", default=str(REPO_ROOT / "ledger"))
+    lg.add_argument("--product", action="append", help="import-runtime: product id prefix filter (repeatable)")
     lg.set_defaults(fn=_cmd_ledger)
 
     vf = sub.add_parser("verify", help="audit checks (now: ledger invariants)")
