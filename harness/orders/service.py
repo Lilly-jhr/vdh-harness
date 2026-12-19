@@ -86,14 +86,16 @@ def debrief_feedback(client_name: str | None, root: Path | None = None) -> list[
     return sorted(d.glob("*.md")) if d.is_dir() else []
 
 
-def green_seed(ws: Path, cache: Path, product_id: str, depth: int = 15) -> Path:
-    """The newest commit of a product's repo whose own tests all pass, exported to
-    ``<cache>/<product>@<sha>/ws``: client memory never starts a build from a red one (run 3's last change
-    attempt went live after the shift with 4 failing tests). Falls back to the workspace itself."""
+def green_seed(ws: Path, cache: Path, product_id: str, depth: int = 15, start: str = "HEAD") -> Path:
+    """The newest commit at or before ``start`` (the caller passes the commit the earlier product released for
+    its own new-product order: code from before any change order, whose tests assume one rule set) whose own
+    tests all pass, exported to ``<cache>/<product>@<sha>/ws``. Client memory never starts a build from a red
+    commit (run 3's last change attempt went live after the shift with 4 failing tests) or from change code
+    a new order's mold has no rules for. Falls back to the workspace itself."""
     from harness.stages.implement import run_visible_tests
 
     out = subprocess.run(
-        ["git", "-C", str(ws), "rev-list", f"--max-count={depth}", "HEAD"], capture_output=True, text=True
+        ["git", "-C", str(ws), "rev-list", f"--max-count={depth}", start], capture_output=True, text=True
     )
     for sha in out.stdout.split():
         dest = cache / f"{product_id}@{sha[:10]}" / "ws"
@@ -550,8 +552,8 @@ class OrderService:
             lambda db: [
                 dict(r)
                 for r in db.execute(
-                    "SELECT p.product_id FROM products p JOIN orders o ON o.product_id = p.product_id "
-                    "WHERE p.client_name=? AND p.product_id<>? AND o.state='live' "
+                    "SELECT p.product_id, o.release_json FROM products p JOIN orders o ON o.product_id = p.product_id "
+                    "WHERE p.client_name=? AND p.product_id<>? AND o.state='live' AND o.kind='new_product' "
                     "ORDER BY o.received_at DESC",
                     (client_name, pid),
                 )
@@ -560,7 +562,11 @@ class OrderService:
         for r in rows:
             ws = self.workdir / "products" / r["product_id"] / "ws"
             if (ws / "app" / "domain" / "handlers.py").is_file():
-                seed = await asyncio.to_thread(green_seed, ws, self.workdir / "seeds", r["product_id"])
+                try:
+                    start = json.loads(r.get("release_json") or "{}").get("commit_sha") or "HEAD"
+                except ValueError:
+                    start = "HEAD"
+                seed = await asyncio.to_thread(green_seed, ws, self.workdir / "seeds", r["product_id"], start=start)
                 log.warning("client memory: %s seeds from %s", pid, seed.parent.name)
                 return seed
         return None
