@@ -88,6 +88,15 @@ def release_rows(*, ledger_root: Path, db_path: Path | None) -> list[dict[str, A
         gates[(g["product_id"], g["version"])] = g  # last one wins
     rows: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
+    # The commit a version was released from, when harness.db has none: a change.fast stage row (params-only
+    # release) or the last gate record of that version that let it out (release / release_degraded).
+    ledger_commit: dict[tuple[str, str], str] = {}
+    for g in led.read(GateSummary):
+        if g.get("commit_sha") and str(g.get("verdict") or "").startswith("release"):
+            ledger_commit[(g["product_id"], g["version"])] = g["commit_sha"]
+    for s in led.read(StageRun):
+        if s.get("commit_sha") and "step change.fast" in (s.get("note") or ""):
+            ledger_commit[(s.get("product_id") or "", s.get("product_version") or "")] = s["commit_sha"]
     for s in led.read(StageRun):
         if s.get("stage") != "deploy" or s.get("outcome") != "ok":
             continue
@@ -112,11 +121,14 @@ def release_rows(*, ledger_root: Path, db_path: Path | None) -> list[dict[str, A
         db = open_ro(db_path)
         try:
             orders = {}
+            product_repo: dict[str, str] = {}  # product id -> its own repo URL, from any of its release records
             for o in db.execute(
                 "SELECT order_id, run_id, kind, product_id, release_json FROM orders WHERE release_json IS NOT NULL"
             ):
                 rel = json.loads(o["release_json"])
                 orders[(rel.get("product_id") or o["product_id"], rel.get("version"))] = (dict(o), rel)
+                if str(rel.get("repo_url") or "").startswith("https://"):
+                    product_repo[rel.get("product_id") or o["product_id"]] = rel["repo_url"]
             for v in db.execute(
                 "SELECT v.*, p.sim_run_id AS p_run FROM versions v "
                 "LEFT JOIN products p USING(product_id) ORDER BY v.started_at"
@@ -125,13 +137,14 @@ def release_rows(*, ledger_root: Path, db_path: Path | None) -> list[dict[str, A
                 if key in seen or v["started_at"] is None:
                     continue
                 o, rel = orders.get(key, ({}, {}))
-                commit = v["commit_sha"] or rel.get("commit_sha")
+                commit = v["commit_sha"] or rel.get("commit_sha") or ledger_commit.get(key)
+                repo = product_repo.get(key[0]) or ("harness" if commit else None)
                 rows.append(
                     {
                         "product_id": key[0],
                         "version": key[1],
                         "commit_sha": commit,
-                        "repo": None if v["commit_sha"] else ("harness" if commit else None),
+                        "repo": repo,
                         "released_at": v["started_at"],
                         "sim_run_id": o.get("run_id") or v["p_run"],
                         "gate": None,

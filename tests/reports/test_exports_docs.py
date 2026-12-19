@@ -256,3 +256,70 @@ def test_real_halden_runs_export(tmp_path):
     md = releases_md(ledger_root=tmp_path / "ledger", db_path=REAL_DB, products=["halden-trail"])
     assert md.count("fig:release.halden-trail") == 6
     assert REAL_DB.stat().st_mtime_ns == before
+
+
+def test_releases_link_product_repo_and_take_commit_from_ledger(db, tmp_path):
+    """A change release has no release record in harness.db: its commit comes from the ledger (change.fast
+    row, or the last gate record that let the version out), and every row of the product links to the
+    product's own repo, not the harness repo."""
+    import asyncio
+
+    from harness.ledger.models import GateSummary
+
+    p, _ = db
+    c = sqlite3.connect(p)
+    c.execute("INSERT INTO products VALUES('acme-3','Acme',?,?,60,'2026-12-16T10:00:00Z')", (RUN, f"{RUN}__o3"))
+    for ver, start in (
+        ("1.0.0", "2026-12-16T10:05:00Z"),
+        ("1.1.0", "2026-12-16T10:20:00Z"),
+        ("1.2.0", "2026-12-16T10:40:00Z"),
+    ):
+        c.execute("INSERT INTO versions VALUES('acme-3',?,1,1,'running','/r',NULL,?,NULL)", (ver, start))
+    rel = json.dumps(
+        {"commit_sha": "d" * 40, "product_id": "acme-3", "version": "1.0.0", "repo_url": "https://github.com/f/acme-3"}
+    )
+    c.execute(
+        "INSERT INTO orders(order_id, run_id, kind, product_id, received_at, state, response_json, "
+        "raw_sealed, updated_at, release_json) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        (f"{RUN}__o3", RUN, "new_product", "acme-3", "2026-12-16T10:00:00Z", "live", "{}", b"x", "t", rel),
+    )
+    c.commit()
+    c.close()
+    led = tmp_path / "ledger3"
+
+    async def change_fast():
+        async with stage_run(
+            "change",
+            harness_run_id="hr",
+            product_id="acme-3",
+            product_version="1.1.0",
+            sim_run_id=RUN,
+            order_id="c3",
+            ledger=led,
+        ) as sr:
+            sr.commit_sha = "1" * 40
+            sr.note = "step change.fast"
+
+    asyncio.run(change_fast())
+    L = Ledger(led)
+    for sha, verdict in (("e" * 40, "release_degraded"), ("f" * 40, "reject")):
+        L.append(
+            GateSummary(
+                gate_id=new_id("g"),
+                stage_run_id="s",
+                product_id="acme-3",
+                version="1.2.0",
+                commit_sha=sha,
+                verdict=verdict,
+                rules_total=1,
+                rules_covered=1,
+                checks_total=1,
+                checks_passed=1,
+                money_checks_k=1,
+                record_path="x",
+            )
+        )
+    md = releases_md(ledger_root=led, db_path=p, harness_repo_url="https://github.com/o/h", products=["acme-3"])
+    for sha in ("d" * 40, "1" * 40, "e" * 40):
+        assert f"https://github.com/f/acme-3/commit/{sha}" in md
+    assert "f" * 40 not in md and "github.com/o/h" not in md
