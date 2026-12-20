@@ -255,7 +255,8 @@ Each of these is a weakness the files show. They are listed here so nobody has t
 - **The examiner's fixtures did not hold real record shapes** (no meal prices). The gate therefore could
   not see the live bugs that the operator later fixed by hand (see above).
 - **The checks repo** (`Lilly-jhr/vdh-checks`) stayed private until the Friday builds and the change were
-  done, then was made public for grading. The time it became public is recorded below.
+  done, then was made public for grading: at 2026-12-20T01:48:07Z, after run 4 had ended (last delivery
+  01:29:27Z, 1.2.1 released 01:35Z). No graded build ran while it was public.
 
 ### Change path
 - **The full change path did not complete in rehearsal.** That path is `needs_code` → builder → gate →
