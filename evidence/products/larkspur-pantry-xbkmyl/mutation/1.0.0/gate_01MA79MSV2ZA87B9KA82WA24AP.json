@@ -1,0 +1,555 @@
+{
+ "product_id": "larkspur-pantry-xbkmyl",
+ "version": "1.0.0",
+ "score": 0.2,
+ "candidates_total": 706,
+ "skipped_for_time": 0,
+ "duration_s": 142.4,
+ "hard": true,
+ "mutants": [
+  {
+   "mutant_id": "M-000-AOR-handlers-L489",
+   "kind": "syntactic",
+   "operator": "AOR +->-",
+   "file": "app/domain/handlers.py",
+   "line": 489,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -364 +364 @@\n-        return handoff_plan(self.tid, self.p, self.rs_id, self.rules + rules, summary, body, {'notes': self.notes})\n+        return handoff_plan(self.tid, self.p, self.rs_id, self.rules - rules, summary, body, {'notes': self.notes})",
+   "rule_tags": [
+    "B6",
+    "P1"
+   ],
+   "status": "killed",
+   "killed_by": [
+    "C-B6-negative-after-cutoff"
+   ],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-001-CRP--reading-L245",
+   "kind": "syntactic",
+   "operator": "CRP- 0->-1",
+   "file": "app/domain/reading.py",
+   "line": 245,
+   "diff": "--- app/domain/reading.py\n+++ app/domain/reading.py\n@@ -116 +116 @@\n-        intent = kw[0] if kw else 'other'\n+        intent = kw[-1] if kw else 'other'",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-002-GUARD-handlers-L746",
+   "kind": "syntactic",
+   "operator": "GUARD guard body -> pass",
+   "file": "app/domain/handlers.py",
+   "line": 746,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -546 +546 @@\n-            return self.handoff(['B6', 'P1'], \"order's delivery day unknown\", _team_msg('we need to check which delivery this is'))\n+            pass",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-003-LOGIC-handlers-L918",
+   "kind": "syntactic",
+   "operator": "LOGIC and->or",
+   "file": "app/domain/handlers.py",
+   "line": 918,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -663 +663 @@\n-        if isinstance(subs, list) and len(subs) == 1:\n+        if isinstance(subs, list) or len(subs) == 1:",
+   "rule_tags": [
+    "B3",
+    "B4",
+    "B7",
+    "P1",
+    "P6"
+   ],
+   "status": "killed",
+   "killed_by": [
+    "C-B3-boundary-before-cutoff",
+    "C-B3-positive-skip",
+    "C-B4-boundary-pause-at-cutoff",
+    "C-B4-boundary-pause-start-of-week",
+    "C-B4-positive-pause-with-date",
+    "C-B7-negative-allergen-swap",
+    "C-B7-positive-swap"
+   ],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-004-RET-handlers-L1015",
+   "kind": "syntactic",
+   "operator": "RET 'approved'->other",
+   "file": "app/domain/handlers.py",
+   "line": 1015,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -742 +742 @@\n-        return 'approved'\n+        return 'The Larkspur Pantry team'",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-005-ROR-handlers-L1057",
+   "kind": "syntactic",
+   "operator": "ROR Eq->NotEq",
+   "file": "app/domain/handlers.py",
+   "line": 1057,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -782 +782 @@\n-        if st == 'pending' and sid == own:\n+        if st != 'pending' and sid == own:",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-006-AOR-handlers-L465",
+   "kind": "syntactic",
+   "operator": "AOR +->-",
+   "file": "app/domain/handlers.py",
+   "line": 465,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -346 +346 @@\n-        week = tm.iso_week(d0 + timedelta(days=(7 - d0.weekday()) % 7))\n+        week = tm.iso_week(d0 - timedelta(days=(7 - d0.weekday()) % 7))",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-007-CRP--timing-L181",
+   "kind": "syntactic",
+   "operator": "CRP- 2->1",
+   "file": "app/domain/timing.py",
+   "line": 181,
+   "diff": "--- app/domain/timing.py\n+++ app/domain/timing.py\n@@ -143 +143 @@\n-        years = [int(m.group(3)) + (2000 if len(m.group(3)) == 2 else 0)] if m.group(3) else [ref.year, ref.year + 1]\n+        years = [int(m.group(3)) + (2000 if len(m.group(3)) == 1 else 0)] if m.group(3) else [ref.year, ref.year + 1]",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-008-GUARD-handlers-L794",
+   "kind": "syntactic",
+   "operator": "GUARD guard body -> pass",
+   "file": "app/domain/handlers.py",
+   "line": 794,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -583 +583 @@\n-            return self.ask(['B7'], 'swap without a requested meal', \"Thanks for getting in touch. Which meal would you like to swap in? Just reply with its name and we'll sort it.\", 'swap_meal')\n+            pass",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-009-LOGIC-handlers-L385",
+   "kind": "syntactic",
+   "operator": "LOGIC or->and",
+   "file": "app/domain/handlers.py",
+   "line": 385,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -276 +276 @@\n-    office = customer.startswith(str(p.get('customer_id_prefix') or '\\x00'))\n+    office = customer.startswith(str(p.get('customer_id_prefix') and '\\x00'))",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-010-RET-handlers-L1019",
+   "kind": "syntactic",
+   "operator": "RET 'pending'->other",
+   "file": "app/domain/handlers.py",
+   "line": 1019,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -746 +746 @@\n-        return 'pending'\n+        return 'The Larkspur Pantry team'",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-011-ROR-handlers-L1054",
+   "kind": "syntactic",
+   "operator": "ROR Eq->NotEq",
+   "file": "app/domain/handlers.py",
+   "line": 1054,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -779 +779 @@\n-        if st == 'rejected':\n+        if st != 'rejected':",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-012-AOR-timing-L86",
+   "kind": "syntactic",
+   "operator": "AOR +->-",
+   "file": "app/domain/timing.py",
+   "line": 86,
+   "diff": "--- app/domain/timing.py\n+++ app/domain/timing.py\n@@ -76 +76 @@\n-    return d + timedelta(days=(idx - d.weekday()) % 7)\n+    return d - timedelta(days=(idx - d.weekday()) % 7)",
+   "rule_tags": [
+    "B4",
+    "B6",
+    "P1"
+   ],
+   "status": "killed",
+   "killed_by": [
+    "C-B4-positive-pause-with-date",
+    "C-B6-boundary-before-cutoff",
+    "C-B6-positive-address-change"
+   ],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-013-CRP+-timing-L209",
+   "kind": "syntactic",
+   "operator": "CRP+ 1->2",
+   "file": "app/domain/timing.py",
+   "line": 209,
+   "diff": "--- app/domain/timing.py\n+++ app/domain/timing.py\n@@ -171 +171 @@\n-        n = int(m.group(1)) if m.group(1).isdigit() else _NUMW[m.group(1)]\n+        n = int(m.group(2)) if m.group(1).isdigit() else _NUMW[m.group(1)]",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-014-GUARD-handlers-L41",
+   "kind": "syntactic",
+   "operator": "GUARD guard body -> pass",
+   "file": "app/domain/handlers.py",
+   "line": 41,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -36,2 +36 @@\n-        key = first(p, 'refund_id', 'id') or (f\"{p.get('order_id')}:{p.get('amount')}\" if p.get('order_id') else None)\n-        return f'refund-settled:{key}' if key else None\n+        pass",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-015-LOGIC-handlers-L1064",
+   "kind": "syntactic",
+   "operator": "LOGIC and->or",
+   "file": "app/domain/handlers.py",
+   "line": 1064,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -787 +787 @@\n-        if st is None and sid != (plan.approval.request.id if plan.approval else None):\n+        if st is None or sid != (plan.approval.request.id if plan.approval else None):",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-016-RET-handlers-L1099",
+   "kind": "syntactic",
+   "operator": "RET 'The Larkspur Pantry team'->other",
+   "file": "app/domain/handlers.py",
+   "line": 1099,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -818 +818 @@\n-        return 'The Larkspur Pantry team'\n+        return 'approved'",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-017-ROR-timing-L175",
+   "kind": "syntactic",
+   "operator": "ROR GtE->Gt",
+   "file": "app/domain/timing.py",
+   "line": 175,
+   "diff": "--- app/domain/timing.py\n+++ app/domain/timing.py\n@@ -137 +137 @@\n-            if cand >= ref - timedelta(days=14):\n+            if cand > ref - timedelta(days=14):",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-018-AOR-handlers-L960",
+   "kind": "syntactic",
+   "operator": "AOR +->-",
+   "file": "app/domain/handlers.py",
+   "line": 960,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -700 +700 @@\n-    for day in days + [k for k in by_day if k not in days]:\n+    for day in days - [k for k in by_day if k not in days]:",
+   "rule_tags": [
+    "B10",
+    "B9"
+   ],
+   "status": "killed",
+   "killed_by": [
+    "C-B9-precedence-B10"
+   ],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-019-CRP+-timing-L193",
+   "kind": "syntactic",
+   "operator": "CRP+ 2->3",
+   "file": "app/domain/timing.py",
+   "line": 193,
+   "diff": "--- app/domain/timing.py\n+++ app/domain/timing.py\n@@ -155 +155 @@\n-        day, mon = (int(m.group(1)), MONTHS.get(m.group(2)[:3]))\n+        day, mon = (int(m.group(1)), MONTHS.get(m.group(3)[:3]))",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-020-GUARD-handlers-L403",
+   "kind": "syntactic",
+   "operator": "GUARD guard body -> pass",
+   "file": "app/domain/handlers.py",
+   "line": 403,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -289 +289 @@\n-        return await t.skip()\n+        pass",
+   "rule_tags": [
+    "B3",
+    "P1"
+   ],
+   "status": "killed",
+   "killed_by": [
+    "C-B3-boundary-before-cutoff",
+    "C-B3-positive-skip"
+   ],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-021-LOGIC-handlers-L224",
+   "kind": "syntactic",
+   "operator": "LOGIC or->and",
+   "file": "app/domain/handlers.py",
+   "line": 224,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -151 +151 @@\n-    part = [r for r in records if n in rd.norm(r['name']) or rd.norm(r['name']) in n]\n+    part = [r for r in records if n in rd.norm(r['name']) and rd.norm(r['name']) in n]",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-022-RET-handlers-L1017",
+   "kind": "syntactic",
+   "operator": "RET 'rejected'->other",
+   "file": "app/domain/handlers.py",
+   "line": 1017,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -744 +744 @@\n-        return 'rejected'\n+        return 'The Larkspur Pantry team'",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-023-ROR-handlers-L38",
+   "kind": "syntactic",
+   "operator": "ROR Eq->NotEq",
+   "file": "app/domain/handlers.py",
+   "line": 38,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -32 +32 @@\n-    if d.kind == 'ticket.created':\n+    if d.kind != 'ticket.created':",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-024-AOR-timing-L86",
+   "kind": "syntactic",
+   "operator": "AOR -->+",
+   "file": "app/domain/timing.py",
+   "line": 86,
+   "diff": "--- app/domain/timing.py\n+++ app/domain/timing.py\n@@ -76 +76 @@\n-    return d + timedelta(days=(idx - d.weekday()) % 7)\n+    return d + timedelta(days=(idx + d.weekday()) % 7)",
+   "rule_tags": [
+    "B6",
+    "P1"
+   ],
+   "status": "killed",
+   "killed_by": [
+    "C-B6-boundary-before-cutoff"
+   ],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-025-CRP--timing-L209",
+   "kind": "syntactic",
+   "operator": "CRP- 1->0",
+   "file": "app/domain/timing.py",
+   "line": 209,
+   "diff": "--- app/domain/timing.py\n+++ app/domain/timing.py\n@@ -171 +171 @@\n-        n = int(m.group(1)) if m.group(1).isdigit() else _NUMW[m.group(1)]\n+        n = int(m.group(1)) if m.group(0).isdigit() else _NUMW[m.group(1)]",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-026-GUARD-handlers-L1074",
+   "kind": "syntactic",
+   "operator": "GUARD guard body -> pass",
+   "file": "app/domain/handlers.py",
+   "line": 1074,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -798,2 +798 @@\n-        _to_handoff(step, plan, 'zero amount')\n-        return None\n+        pass",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-027-LOGIC-handlers-L258",
+   "kind": "syntactic",
+   "operator": "LOGIC and->or",
+   "file": "app/domain/handlers.py",
+   "line": 258,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -182 +182 @@\n-            if c and c > 0:\n+            if c or c > 0:",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-028-ROR-handlers-L869",
+   "kind": "syntactic",
+   "operator": "ROR LtE->Lt",
+   "file": "app/domain/handlers.py",
+   "line": 869,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -628 +628 @@\n-        if amount is None or amount <= 0:\n+        if amount is None or amount < 0:",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-029-AOR-handlers-L595",
+   "kind": "syntactic",
+   "operator": "AOR +->-",
+   "file": "app/domain/handlers.py",
+   "line": 595,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -448 +448 @@\n-            return Plan(entity=f'ticket:{tid}', summary=f'{head}; ticket {tid} {final_status}', rules=rules, rule_set=self.rs_id, post=steps + tail, final_status=final_status, data=data)\n+            return Plan(entity=f'ticket:{tid}', summary=f'{head}; ticket {tid} {final_status}', rules=rules, rule_set=self.rs_id, post=steps - tail, final_status=final_status, data=data)",
+   "rule_tags": [
+    "B3",
+    "B4",
+    "B6",
+    "P1"
+   ],
+   "status": "killed",
+   "killed_by": [
+    "C-B3-boundary-before-cutoff",
+    "C-B3-positive-skip",
+    "C-B4-boundary-pause-at-cutoff",
+    "C-B4-boundary-pause-start-of-week",
+    "C-B4-positive-pause-with-date",
+    "C-B6-boundary-before-cutoff",
+    "C-B6-positive-address-change"
+   ],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-030-CRP+-reading-L125",
+   "kind": "syntactic",
+   "operator": "CRP+ 10->11",
+   "file": "app/domain/reading.py",
+   "line": 125,
+   "diff": "--- app/domain/reading.py\n+++ app/domain/reading.py\n@@ -26 +26 @@\n-_NUM = {'one': 1, 'a': 1, 'an': 1, 'two': 2, 'both': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'a couple of': 2}\n+_NUM = {'one': 1, 'a': 1, 'an': 1, 'two': 2, 'both': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 11, 'a couple of': 2}",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-031-GUARD-handlers-L996",
+   "kind": "syntactic",
+   "operator": "GUARD guard body -> pass",
+   "file": "app/domain/handlers.py",
+   "line": 996,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -725 +725 @@\n-        return str(res)\n+        pass",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-032-LOGIC-reading-L277",
+   "kind": "syntactic",
+   "operator": "LOGIC or->and",
+   "file": "app/domain/reading.py",
+   "line": 277,
+   "diff": "--- app/domain/reading.py\n+++ app/domain/reading.py\n@@ -134 +134 @@\n-    return {'intent': intent, 'secondary': secondary, 'allergen': allergen, 'injection': injection, 'photo': photo, 'cancel_definite': definite, 'count': count, 'affected_meals': [str(x) for x in llm.get('affected_meals') or [] if str(x).strip()], 'requested_meal': llm.get('requested_meal') or meal_after_swap(text), 'new_address': llm.get('new_address') or address_in_text(text), 'pause_until': llm.get('pause_until') or '', 'requested_week': llm.get('requested_week') or '', 'model': bool(llm)}\n+    return {'intent': intent, 'secondary': secondary, 'allergen': allergen, 'injection': injection, 'photo': photo, 'cancel_definite': definite, 'count': count, 'affected_meals': [str(x) for x in llm.get('affected_meals') or [] if str(x).strip()], 'requested_meal': llm.get('requested_meal') and meal_after_swap(text), 'new_address': llm.get('new_address') or address_in_text(text), 'pause_until': llm.get('pause_until') or '', 'requested_week': llm.get('requested_week') or '', 'model': bool(llm)}",
+   "rule_tags": [
+    "B7",
+    "P4",
+    "P6"
+   ],
+   "status": "killed",
+   "killed_by": [
+    "C-B7-negative-allergen-swap",
+    "C-B7-positive-swap",
+    "C-P6-precedence-vs-P4"
+   ],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-033-ROR-handlers-L1070",
+   "kind": "syntactic",
+   "operator": "ROR LtE->Lt",
+   "file": "app/domain/handlers.py",
+   "line": 1070,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -793 +793 @@\n-    if remaining is None or remaining <= 0:\n+    if remaining is None or remaining < 0:",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-034-AOR-handlers-L939",
+   "kind": "syntactic",
+   "operator": "AOR -->+",
+   "file": "app/domain/handlers.py",
+   "line": 939,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -683 +683 @@\n-    return to_cents(paid, 'minor') - (to_cents(pay.get('refunded') or 0, 'minor') or 0) - (to_cents(pay.get('credited') or 0, 'minor') or 0)\n+    return to_cents(paid, 'minor') - (to_cents(pay.get('refunded') or 0, 'minor') or 0) + (to_cents(pay.get('credited') or 0, 'minor') or 0)",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-035-CRP+-reading-L185",
+   "kind": "syntactic",
+   "operator": "CRP+ 1->2",
+   "file": "app/domain/reading.py",
+   "line": 185,
+   "diff": "--- app/domain/reading.py\n+++ app/domain/reading.py\n@@ -72 +72 @@\n-    v = m.group(1).lower()\n+    v = m.group(2).lower()",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-036-GUARD-handlers-L874",
+   "kind": "syntactic",
+   "operator": "GUARD guard body -> pass",
+   "file": "app/domain/handlers.py",
+   "line": 874,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -633 +633 @@\n-            return self.handoff(rules, f'payments for order {self.order_id} unreadable ({err}); no money', _team_msg('we need to check the payment on this order'))\n+            pass",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-037-LOGIC-handlers-L279",
+   "kind": "syntactic",
+   "operator": "LOGIC and->or",
+   "file": "app/domain/handlers.py",
+   "line": 279,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -202 +202 @@\n-        if len(hit) == 1 and count > 1:\n+        if len(hit) == 1 or count > 1:",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-038-ROR-handlers-L540",
+   "kind": "syntactic",
+   "operator": "ROR In->NotIn",
+   "file": "app/domain/handlers.py",
+   "line": 540,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -410 +410 @@\n-                if day in days:\n+                if day not in days:",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  },
+  {
+   "mutant_id": "M-039-AOR-handlers-L607",
+   "kind": "syntactic",
+   "operator": "AOR +->-",
+   "file": "app/domain/handlers.py",
+   "line": 607,
+   "diff": "--- app/domain/handlers.py\n+++ app/domain/handlers.py\n@@ -454 +454 @@\n-            post = steps + tail\n+            post = steps - tail",
+   "rule_tags": [],
+   "status": "survived",
+   "killed_by": [],
+   "equivalence_reason": null
+  }
+ ]
+}

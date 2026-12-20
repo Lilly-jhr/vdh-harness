@@ -6,6 +6,8 @@ What it copies (graded runs only, by Sim Hours run id):
   evidence/products/<product>/traces/    the live app's per-ticket traces (one JSONL per request id)
   evidence/products/<product>/llm_calls.jsonl   the live app's model calls (also imported into ledger/)
   evidence/products/<product>/state_deliveries.jsonl   the app's state.db `deliveries` table (its answers)
+  evidence/products/<product>/mutation/<version>/<gate>.json   every mutant: operator, file, line, diff,
+                                         rule tags, killed or survived and by which check
   evidence/products/<product>/gates/     every gate result: per-check trials, failures and observed tool calls
   molds/<product>/<version>/              mold.json and MOLD.md of every released version (the mold the code and
                                          the checks were built from; a change adds a dated rule set)
@@ -82,6 +84,7 @@ def main() -> None:
         copy(work / "products" / pid / "logs" / "llm_calls.jsonl", p / "llm_calls.jsonl")
         copy(work / "examiner" / pid / "gates", p / "gates")
         copy(work / "examiner" / f"{pid}__prechange" / "gates", p / "gates_prechange")
+        copy(work / "examiner" / pid / "mutation", p / "mutation")  # ledger mutation_runs.report_path
         state = work / "products" / pid / "state.db"
         if state.exists():  # the app's own record of each answer: request id, kind, response, version, time
             sdb = sqlite3.connect(f"file:{state}?mode=ro", uri=True)

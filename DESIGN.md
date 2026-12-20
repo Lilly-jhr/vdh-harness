@@ -99,8 +99,19 @@ Routing is in `config/routing.yaml` for the build stages. The interview, change-
 - **The gate** (`harness/examiner/gate.py`). It runs the checks against the built app with a world
   double. It also runs static checks on `app/domain/`: no clock reads, and only allow-listed imports,
   so no network or subprocess.
-- **Mutation testing.** The gate plants bugs in the domain code and records which ones the checks catch
-  (`ledger/mutation_runs.jsonl`).
+- **Mutation testing.** The gate plants bugs in the builder's code (`app/domain/*.py`) and records which ones
+  the checks catch (`ledger/mutation_runs.jsonl`; full reports in `evidence/products/<product>/mutation/`).
+  - Operators: arithmetic (`+`→`-`), comparisons (`>`→`>=`, `in`→`not in`), `and`↔`or`, constants nudged by
+    one, return values swapped, and guard bodies replaced by `pass`.
+  - At most 40 mutants per gate (`max_mutants`), sampled from all candidates. Each mutant is tagged with the
+    rules of the code it touches, and the report names the checks that killed it.
+  - Run 4's release gate (`gate_01MA8ER0WRFF1YNZF77Y9FBEFW`) sampled 40 of 1,101 candidates and killed 7
+    (score 0.175, minimum 0.80, advisory). Survivors included a weakened injection test (`or`→`and`), a money
+    default changed from 0 to -1, and a looser meal-price match.
+- **Rules with no passing check.** The gate lists every rule that no passing check covers
+  (`uncovered_rules`). With model-written checks advisory, that list is advisory too: the release goes out
+  as `release_degraded`, and the rule ids go back to the builder as feedback. In run 4's release gate the
+  uncovered rules were P8 (€300 approval), R2 (cutoffs), P5 (skip), P9 (address) and P11 (missing items).
 - **What blocks a release.** A failing money, repeat, injection or boundary check written by the harness
   blocks it. Checks written by the model advise and feed back to the builder, but do not block; in
   rehearsal they were often wrong, as CLAIMS.md says. A harness-written check is built on top of one
