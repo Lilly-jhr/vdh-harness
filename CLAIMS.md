@@ -300,6 +300,10 @@ Each of these is a weakness the files show. They are listed here so nobody has t
     `qwen3.6-plus` through OpenRouter. Their `model_calls` rows still say provider `dashscope`
     (`harness/orders/service.py`, `_discover`), and their cost is from the DashScope price table or `unknown`.
     This was a side effect of the routing change, and it was not measured on its own.
+- **`routing_version` in stage rows is always 1.** `harness/stages/services.py` writes `routing_version=1` on
+  every `stage_runs` row (all 128 rows say 1), while `ledger/routing_changes.jsonl` numbers the builder's move to
+  opus as version 2 and the reader's move to OpenRouter as version 3. Which route a stage actually used is in each
+  row's `harness`, `provider` and `model` fields, and in `model_calls`. The version field was never wired up.
 - **`config/routing.yaml` is not the whole routing.** It lists `discover.plan` as sonnet and
   `runtime.extract` as the order gateway. What ran is set in code from the harness's endpoint settings;
   DESIGN.md's routing table lists what ran.
