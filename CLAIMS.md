@@ -249,6 +249,14 @@ Each of these is a weakness the files show. They are listed here so nobody has t
 - **Mutation scores are low and did not block.** Planted bugs caught: 0.20 for Larkspur 1.0.0 and 0.225
   for the Halden r3 rehearsal (`ledger/gate_records.jsonl`, `ledger/mutation_runs.jsonl`), against a
   configured minimum of 0.80. In runs 3 and 4 the scores were 0.06–0.375 (run 3) and 0.10–0.175 (run 4).
+- **In run 4 the blocking checks blocked nothing.** The harness-derived money checks (duplicate request,
+  injection, outage, lost reply, resend with a new id) all wrap one examiner-written scenario. In run 4 that
+  scenario was `C-P8-boundary-under-limit`: a €299.99 refund ticket whose fixture had no order lines. The app
+  handed that ticket to a person, so the base check and its derived checks all failed. The gate then sets aside
+  a derived check whose base fails ("its base check fails too", `harness/examiner/gate.py`), and treats the base
+  as advisory because a model wrote it. So 1.0.0 (gate `gate_01MA8ER0WRFF1YNZF77Y9FBEFW`) was released with
+  these checks failing and none of them counted. In run 3 the same checks wrapped a €12 refund scenario and all
+  passed (`~/.vdh/work/examiner/<product>/gates/*.json`; the check files are in `Lilly-jhr/vdh-checks`).
 - **Low check pass rates in run 4.** Every run 4 gate passed only 20–23 of 81–88 checks and was released
   `release_degraded`. Most of the failures were model-written checks that assume fields or statuses the world
   does not have, so they were advisory. Run 3's gates passed 47–66 of 72–83.
