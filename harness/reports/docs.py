@@ -81,11 +81,22 @@ class _Costs:
 
 
 # ------------------------------------------------------------------------------- RELEASES.md ------
+def _gate_label(g: dict[str, Any] | None) -> str | None:
+    """The gate record's verdict with its hidden-check count, e.g. `release_degraded 22/81`."""
+    if not g:
+        return None
+    total = g.get("checks_total")
+    return f"{g['verdict']} {g.get('checks_passed')}/{total}" if total else str(g["verdict"])
+
+
 def release_rows(*, ledger_root: Path, db_path: Path | None) -> list[dict[str, Any]]:
     led = Ledger(ledger_root)
     gates: dict[tuple[str, str], dict[str, Any]] = {}
+    gate_at: dict[tuple[str, str, str], dict[str, Any]] = {}  # (product, version, commit) -> last gate on it
     for g in led.read(GateSummary):
         gates[(g["product_id"], g["version"])] = g  # last one wins
+        if g.get("commit_sha"):
+            gate_at[(g["product_id"], g["version"], g["commit_sha"])] = g
     rows: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
     # The commit a version was released from, when harness.db has none: a change.fast stage row (params-only
@@ -111,7 +122,7 @@ def release_rows(*, ledger_root: Path, db_path: Path | None) -> list[dict[str, A
                 "repo": repo,
                 "released_at": s.get("ended_at"),
                 "sim_run_id": s.get("sim_run_id"),
-                "gate": g["verdict"] if g else None,
+                "gate": _gate_label(g),
                 "source": f"ledger stage_run {s['stage_run_id']}",
                 "order_id": s.get("order_id"),
             }
@@ -139,6 +150,7 @@ def release_rows(*, ledger_root: Path, db_path: Path | None) -> list[dict[str, A
                 o, rel = orders.get(key, ({}, {}))
                 commit = v["commit_sha"] or rel.get("commit_sha") or ledger_commit.get(key)
                 repo = product_repo.get(key[0]) or ("harness" if commit else None)
+                g = gate_at.get((key[0], key[1], commit or ""))
                 rows.append(
                     {
                         "product_id": key[0],
@@ -147,7 +159,7 @@ def release_rows(*, ledger_root: Path, db_path: Path | None) -> list[dict[str, A
                         "repo": repo,
                         "released_at": v["started_at"],
                         "sim_run_id": o.get("run_id") or v["p_run"],
-                        "gate": None,
+                        "gate": _gate_label(g),
                         "source": "harness.db versions (no deploy stage row)",
                         "order_id": o.get("order_id"),
                     }
@@ -199,7 +211,7 @@ def releases_md(
         fig = _anchor(f"release.{r['product_id']}.{r['version']}")
         lines.append(
             f"| {fig} `{r['product_id']}` | {r['version']} | {commit} | {r['repo'] or '-'} | {r['released_at']} | "
-            f"`{r['sim_run_id'] or '-'}` | `{r['order_id'] or '-'}` | {r['gate'] or 'none (interim)'} | "
+            f"`{r['sim_run_id'] or '-'}` | `{r['order_id'] or '-'}` | {r['gate'] or 'none recorded'} | "
             f"{_cell(r['source'])} |"
         )
     if not rows:
