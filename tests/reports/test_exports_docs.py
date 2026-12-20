@@ -323,3 +323,106 @@ def test_releases_link_product_repo_and_take_commit_from_ledger(db, tmp_path):
     for sha in ("d" * 40, "1" * 40, "e" * 40):
         assert f"https://github.com/f/acme-3/commit/{sha}" in md
     assert "f" * 40 not in md and "github.com/o/h" not in md
+
+
+def test_releases_provenance_traces_each_commit_to_its_stage_run_issue_and_route(db, tmp_path):
+    """The provenance table names, for each release commit in a product repo, the stage run that made it, its
+    issue, its route and the harness run; an operator hand-fix release row counts too."""
+    import asyncio
+
+    p, _ = db
+    c = sqlite3.connect(p)
+    c.execute("INSERT INTO products VALUES('acme-4','Acme',?,?,60,'2026-12-16T10:00:00Z')", (RUN, f"{RUN}__o4"))
+    for ver, start in (("1.0.0", "2026-12-16T10:05:00Z"), ("1.0.1", "2026-12-16T10:30:00Z")):
+        c.execute("INSERT INTO versions VALUES('acme-4',?,1,1,'running','/r',NULL,?,NULL)", (ver, start))
+    rel = json.dumps(
+        {"commit_sha": "a" * 40, "product_id": "acme-4", "version": "1.0.0", "repo_url": "https://github.com/f/acme-4"}
+    )
+    c.execute(
+        "INSERT INTO orders(order_id, run_id, kind, product_id, received_at, state, response_json, "
+        "raw_sealed, updated_at, release_json) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        (f"{RUN}__o4", RUN, "new_product", "acme-4", "2026-12-16T10:00:00Z", "live", "{}", b"x", "t", rel),
+    )
+    c.commit()
+    c.close()
+    led = tmp_path / "ledger4"
+
+    async def rows():
+        async with stage_run(
+            "implement",
+            harness_run_id="hr-1",
+            product_id="acme-4",
+            product_version="1.0.0",
+            sim_run_id=RUN,
+            order_id=f"{RUN}__o4",
+            harness="claude_code",
+            provider="claude_code_cli",
+            model="opus",
+            ledger=led,
+            stage_run_id="sr_build",
+        ) as sr:
+            sr.commit_sha, sr.issue_ref = "a" * 40, "#1"
+        async with stage_run(
+            "doctor",
+            harness_run_id="hr-2",
+            product_id="acme-4",
+            product_version="1.0.1",
+            sim_run_id=RUN,
+            ledger=led,
+            stage_run_id="sr_hand",
+        ) as sr:
+            sr.commit_sha, sr.issue_ref, sr.note = "b" * 40, "#3", "operator hand fix 1.0.0 -> 1.0.1"
+
+    asyncio.run(rows())
+    md = releases_md(ledger_root=led, db_path=p, products=["acme-4"])
+    prov = md.split("## Provenance of each release commit", 1)[1]
+    assert f"| `acme-4` | 1.0.0 | `{'a' * 40}` | #1 | `sr_build` | implement" in prov
+    assert "claude_code / claude_code_cli / opus | `hr-1`" in prov
+    assert f"| `acme-4` | 1.0.1 | `{'b' * 40}` | #3 | `sr_hand` | doctor" in prov
+    assert f"https://github.com/f/acme-4/commit/{'b' * 40}" in md  # the main table takes the hand-fix commit too
+
+
+def test_results_split_spend_by_cost_basis(tmp_path):
+    """Provider-reported cash, price-table estimates, subscription-notional figures and unknown costs are kept
+    in separate columns, per order (build calls) and per live app (runtime calls)."""
+    import asyncio
+
+    led = tmp_path / "ledger5"
+
+    async def row():
+        async with stage_run("implement", harness_run_id="hr", order_id="o-5", ledger=led, stage_run_id="sr5"):
+            pass
+
+    asyncio.run(row())
+    L = Ledger(led)
+
+    def call(scope, basis, cost, **kw):
+        L.append(
+            ModelCall(
+                call_id=new_id("mc"),
+                scope=scope,
+                harness="direct",
+                provider="p",
+                model="m",
+                base_url_kind="openai_compat",
+                started_at=utcnow(),
+                latency_ms=1,
+                ok=True,
+                tokens_in=1,
+                tokens_out=1,
+                tokens_cache_read=0,
+                tokens_cache_write=0,
+                cost_usd=None if cost is None else Decimal(cost),
+                cost_basis=basis,
+                **kw,
+            )
+        )
+
+    call("build", "subscription_notional", "2.5", stage_run_id="sr5")
+    call("build", "price_table", "0.25", stage_run_id="sr5", price_ref="prices.yaml#m@test")
+    call("build", "unknown", None, stage_run_id="sr5")
+    call("runtime", "gateway_reported", "0.001", product_id="app-5", delivery_request_id="app-5|T-1")
+    md = results_md(ledger_root=led, deliveries_dir=tmp_path / "none")
+    sec = md.split("## Spend by cost basis", 1)[1].split("\n## ", 1)[0]
+    assert "order `o-5` | 3 | $0.000000 | $0.250000 | $2.500000 | 0 calls | 1 |" in sec
+    assert "live app `app-5` | 1 | $0.001000 | $0.000000 | $0.000000 | 0 calls | 0 |" in sec

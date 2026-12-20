@@ -1,0 +1,142 @@
+{
+ "repo": "https://github.com/my-vdh-factory/larkspur-pantry-psex3k",
+ "owner": "my-vdh-factory",
+ "owner_type": "Organization",
+ "created_at": "2026-12-20T00:16:39Z",
+ "visibility": "public",
+ "commits": [
+  {
+   "sha": "76c06bd463f9feda3b90503b38236615783ab738",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-20T01:32:14Z",
+   "subject": "Change 1.2.1 (attempt 2): 221 passed in 1.21s",
+   "trailers": {
+    "Issue": "#2",
+    "Harness-Run": "hr-20261219T235051-bd6209",
+    "Stage-Run": "sr_01MA8H3X434Z69AKMQN9YCQKFE"
+   }
+  },
+  {
+   "sha": "b2c870fc49d424cb3d5f473c6a1cfd82805c2220",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-20T01:08:18Z",
+   "subject": "Change 1.2.0 (attempt 1): 221 passed in 1.36s",
+   "trailers": {
+    "Issue": "#2",
+    "Harness-Run": "hr-20261219T235051-bd6209",
+    "Stage-Run": "sr_01MA8FPX9T5970R72C21TSCH9M"
+   }
+  },
+  {
+   "sha": "70133662229f7c1582f0290374eafac2c7a270f8",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-20T01:05:28Z",
+   "subject": "Change 1.1.0: new rule set from 2026-03-10T13:00:00Z (Refund approval threshold changed and packing cutoff updated.)",
+   "trailers": {
+    "Issue": "#2",
+    "Harness-Run": "hr-20261219T235051-bd6209",
+    "Stage-Run": "sr_01MA8FPVQ27S8VWSME9AC8ECY0"
+   }
+  },
+  {
+   "sha": "9f8ba69c5b49a96d12b465580b39d9bf6f990cb7",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-20T00:45:58Z",
+   "subject": "Implement 1.0.0 (attempt 3): 201 passed in 1.13s",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T235051-bd6209",
+    "Stage-Run": "sr_01MA8EESFN2E7TV7FQ602KK7JV"
+   }
+  },
+  {
+   "sha": "14b5da765d2bf23629e61b7966bb6baf1e887a3d",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-20T00:40:53Z",
+   "subject": "Implement 1.0.0 (attempt 2): 198 passed in 1.15s",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T235051-bd6209",
+    "Stage-Run": "sr_01MA8E3QCE1ZYY9N849G4SZNNA"
+   }
+  },
+  {
+   "sha": "e07eb807156a5bdf8a449da59729510c1a669cae",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-20T00:26:53Z",
+   "subject": "Implement 1.0.0 (attempt 1): 185 passed in 1.11s",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T235051-bd6209",
+    "Stage-Run": "sr_01MA8CY1RQCJ9Q88XG8EEM4SXG"
+   }
+  },
+  {
+   "sha": "e5800cafce085d60dbfd4f07f2541fa26e089568",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-20T00:16:56Z",
+   "subject": "Debrief feedback from 1 earlier run(s) of this client (FEEDBACK.md)",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T235051-bd6209",
+    "Stage-Run": "sr_01MA8CXW6EMTP5CTTFSZ5G0VX6"
+   }
+  },
+  {
+   "sha": "d090543f1eaea821680aab8641121d7d4cdda0eb",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-20T00:16:56Z",
+   "subject": "Seed domain code and tests from larkspur-pantry-5bsu6l@63df11e6c9 (client memory: this client's live product)",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T235051-bd6209",
+    "Stage-Run": "sr_01MA8CXW6EMTP5CTTFSZ5G0VX6"
+   }
+  },
+  {
+   "sha": "bd5d4505bc6f71598f5c00306851b23745402dcf",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-20T00:16:56Z",
+   "subject": "Scaffold 1.0.0: kernel, mold and params",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T235051-bd6209",
+    "Stage-Run": "sr_01MA8CXW6EMTP5CTTFSZ5G0VX6"
+   }
+  }
+ ],
+ "issues": [
+  {
+   "number": 2,
+   "title": "Change larkspur-change-1: Refund approval threshold changed and packing cutoff updated.",
+   "author_login": "vdh-harness-lilly[bot]",
+   "created_at": "2026-12-20T01:05:27Z",
+   "closed_at": null
+  },
+  {
+   "number": 1,
+   "title": "Build 1.0.0 from the mold (18 rules)",
+   "author_login": "vdh-harness-lilly[bot]",
+   "created_at": "2026-12-20T00:16:54Z",
+   "closed_at": null
+  }
+ ]
+}

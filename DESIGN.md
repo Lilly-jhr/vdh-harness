@@ -25,6 +25,12 @@ routes to. Everything it decides goes into a hash-chained ledger (`ledger/*.json
    brief and asks each person through `ask_person`, up to 56 questions. A model writes follow-ups on what
    each answer left open (up to 4 per person). Every question and answer is logged to
    `conversations/<product>/<order>.jsonl`.
+   - **Non-answers, repeats and canned lines.** A reply that says "I don't know" (and states no fact) or
+     repeats what that person said before is handled like this: on a general question it is a strike (two in
+     a row drop that person's general questions); on a rule or gap question an "I don't know" is a strike
+     (three in a row end that person's interview), while a repeat counts toward a limit of 6 repeats. In both
+     cases the question moves to the colleague whose area fits best. Sim Hours' canned "At 09:00: …" lines are
+     not recognised as non-answers: the first one counts as an answer, and only repeats are caught (CLAIMS.md).
 4. **Mold** (`harness/stages/mold_stage.py`, Claude Code on opus). It writes `mold.json` against
    `schemas/mold.schema.json`. Every rule, service and decision carries `source` entries with a verbatim
    quote and the turn it came from, and the harness rejects quotes that are not in the record. Where nobody
@@ -110,6 +116,23 @@ Routing is in `config/routing.yaml` for the build stages. The interview, change-
   in `harness.db`).
 - The old version keeps serving its in-flight requests until it is idle, then retires. Nothing is
   refused during a switch.
+- **A delivery that arrives during a change-over** (`ChangeHold` in `harness/orders/service.py`,
+  `_process` in `harness/frontdoor/deliver.py`):
+  - When a change order arrives, the product goes on hold. A delivery that the new rules could decide
+    differently, and whose virtual time is at or after the change, is not sent to the app. It is answered at
+    once with `deferred` ("accepted during change-over; completes on new policy") and queued for re-drive.
+    Approval decisions, refund settlements and scheduled jobs are never held: they act on decisions already
+    stored, which both versions share.
+  - The hold ends when the new rule set's version is live (the parameter fast path). The re-drive then takes
+    a fresh route snapshot, so the held delivery runs on the new version.
+  - **Bound on the delay:** a hold lasts at most `HOLD_MAX_S` = 600 s. After that it is released to whatever
+    version is live, with a warning in the log. The customer's ticket is answered at most about 10 minutes
+    late, plus processing time.
+  - **Measured:** in the three Friday changes (runs 1, 3 and 4) the hold lasted 4 s, from the change order to
+    the new version being live (`change` stage rows in `ledger/stage_runs.jsonl`). No delivery arrived in those
+    windows, so none was held (`deliveries/`).
+  - The hold does not cover the code build of a change that needs code. Tickets during that build are served
+    by the parameter version. That is how LK-23 in run 4 got the old remedy (CLAIMS.md).
 - Each delivery is recorded with the version that served it (`deliveries/`).
 - Releases are commits in the product repo, each with its issue. The `deploy` stage row carries the
   commit sha, and `RELEASES.md` lists them.

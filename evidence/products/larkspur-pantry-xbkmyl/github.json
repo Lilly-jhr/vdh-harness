@@ -1,0 +1,110 @@
+{
+ "repo": "https://github.com/my-vdh-factory/larkspur-pantry-xbkmyl",
+ "owner": "my-vdh-factory",
+ "owner_type": "Organization",
+ "created_at": "2026-12-19T13:28:32Z",
+ "visibility": "public",
+ "commits": [
+  {
+   "sha": "9911b6de4f53254252aa1e52e8bcc2a588faf4b3",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T14:44:30Z",
+   "subject": "Operator hotfix 1.1.1 (by hand, not by the factory): live records showed shapes the build never saw: find a volume ticket's subscription by its order id (LRO-3 -> LRS-3); read order lines named under",
+   "trailers": {
+    "Issue": "#3",
+    "Harness-Run": "hr-20261219T144402-992c1c",
+    "Stage-Run": "sr_01MA7C5SQYN6H2A89PJKM473SB"
+   }
+  },
+  {
+   "sha": "5dd7393222ef59d7551953b023f7a6439e782e2c",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T14:30:18Z",
+   "subject": "Change 1.1.0: new rule set from 2026-03-10T13:00:00Z (Lowered refund approval threshold to \u20ac20, changed spoiled item remedy to card refund, and moved Thursday packing cutoff to Tuesday 12:00.)",
+   "trailers": {
+    "Issue": "#2",
+    "Harness-Run": "hr-20261219T131626-0ac590",
+    "Stage-Run": "sr_01MA7BBVNFA2X2FEECGNMEHTF4"
+   }
+  },
+  {
+   "sha": "77c315a8f103156fd6749bfe2e6fffae69fb0462",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T14:04:22Z",
+   "subject": "Implement 1.0.0 (attempt 3): 103 passed in 0.99s",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T131626-0ac590",
+    "Stage-Run": "sr_01MA79MSWE8ZSQKH9M6T36X778"
+   }
+  },
+  {
+   "sha": "58e15f9d9d939b9a4431fbbd96e6d0d795372f0c",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T13:56:18Z",
+   "subject": "Implement 1.0.0 (attempt 2): 91 passed in 0.64s",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T131626-0ac590",
+    "Stage-Run": "sr_01MA795H2GX5TSDEZKYXAGSJVM"
+   }
+  },
+  {
+   "sha": "cb77e0106b8dbf6adc2a31385516047c1f487fde",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T13:42:31Z",
+   "subject": "Implement 1.0.0 (attempt 1): 74 passed in 0.53s",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T131626-0ac590",
+    "Stage-Run": "sr_01MA77TYR4PY5ACPJMAK9MP07B"
+   }
+  },
+  {
+   "sha": "509407a54540394ec8585655447f50c23d26a469",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T13:28:37Z",
+   "subject": "Scaffold 1.0.0: kernel, mold and params",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T131626-0ac590",
+    "Stage-Run": "sr_01MA77TX8TSQZTVZC8JNHA0VFD"
+   }
+  }
+ ],
+ "issues": [
+  {
+   "number": 3,
+   "title": "Operator hotfix 1.1.1: live records showed shapes the build never saw: find a volume ticket's subscription by its order id (LRO-3 -> LRS-3); read order lines named under item, skip fee lines, match a ",
+   "author_login": "vdh-harness-lilly[bot]",
+   "created_at": "2026-12-19T14:44:28Z",
+   "closed_at": null
+  },
+  {
+   "number": 2,
+   "title": "Change larkspur-change-1: Lowered refund approval threshold to \u20ac20, changed spoiled item remedy to card refund, and moved Thursday packing cutoff to Tuesday 12:00.",
+   "author_login": "vdh-harness-lilly[bot]",
+   "created_at": "2026-12-19T14:30:18Z",
+   "closed_at": null
+  },
+  {
+   "number": 1,
+   "title": "Build 1.0.0 from the mold (20 rules)",
+   "author_login": "vdh-harness-lilly[bot]",
+   "created_at": "2026-12-19T13:28:36Z",
+   "closed_at": null
+  }
+ ]
+}

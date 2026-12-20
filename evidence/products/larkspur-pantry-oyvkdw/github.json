@@ -1,0 +1,83 @@
+{
+ "repo": "https://github.com/my-vdh-factory/larkspur-pantry-oyvkdw",
+ "owner": "my-vdh-factory",
+ "owner_type": "Organization",
+ "created_at": "2026-12-19T16:09:19Z",
+ "visibility": "public",
+ "commits": [
+  {
+   "sha": "32f8df511f6f07b28dd006869f7d6d39e1d98060",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T16:49:48Z",
+   "subject": "Implement 1.0.0 (attempt 3): 150 passed in 1.37s",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T155428-e0c71f",
+    "Stage-Run": "sr_01MA7K2F278J5Z7634M20VB6X8"
+   }
+  },
+  {
+   "sha": "48dc06e6b95a066f48438d69c849b1f54e4972d6",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T16:42:37Z",
+   "subject": "Implement 1.0.0 (attempt 2): 1 failed, 21 passed in 0.80s",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T155428-e0c71f",
+    "Stage-Run": "sr_01MA7JJN4TERAY6P29W835DY1G"
+   }
+  },
+  {
+   "sha": "33261759bb9e156036887dae4d13d1ed83745ff0",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T16:19:09Z",
+   "subject": "Implement 1.0.0 (attempt 1): 116 passed in 1.18s",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T155428-e0c71f",
+    "Stage-Run": "sr_01MA7H1B969MAGWZSG305ERPY5"
+   }
+  },
+  {
+   "sha": "0361a82db2fed3e36f3b21499eb98924ccf54cc5",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T16:09:24Z",
+   "subject": "Seed domain code and tests from larkspur-pantry-xbkmyl (client memory: this client's live product)",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T155428-e0c71f",
+    "Stage-Run": "sr_01MA7H19NTJPSHPD8H61GZCFPD"
+   }
+  },
+  {
+   "sha": "b34b03cd919cdebd1f8f3dbbfb6bf8d3781137e9",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T16:09:24Z",
+   "subject": "Scaffold 1.0.0: kernel, mold and params",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T155428-e0c71f",
+    "Stage-Run": "sr_01MA7H19NTJPSHPD8H61GZCFPD"
+   }
+  }
+ ],
+ "issues": [
+  {
+   "number": 1,
+   "title": "Build 1.0.0 from the mold (19 rules)",
+   "author_login": "vdh-harness-lilly[bot]",
+   "created_at": "2026-12-19T16:09:23Z",
+   "closed_at": null
+  }
+ ]
+}

@@ -41,6 +41,9 @@ Draft. This file grows as the final submission is written; every figure in it po
   - shipped it as 1.1.1 through a new harness endpoint, `POST /operator/release` (localhost only), which takes the
     change release path: product-repo issue + commit `9911b6d` titled "Operator hotfix 1.1.1 (by hand, not by
     the factory)", ledger stage `doctor`, start beside 1.1.0, atomic route switch, push.
+    GitHub shows that commit and issue #3 as made by the harness's App (`vdh-harness-lilly[bot]`), because the
+    endpoint commits through the harness. The code in it was written by the operator, and the commit title says
+    so (`evidence/products/larkspur-pantry-xbkmyl/github.json`).
   - 1.1.1 did not go through the examiner gate; its evidence is the product's own tests (109 passed).
 - Costs of the fix, counted against us:
   - the harness was restarted once (14:44 UTC) to load the endpoint; 8 relay replies expired in the minute after
@@ -224,18 +227,44 @@ template mode with the Qwen reader. A pre-run check caught it before run 4 start
 
 ## Note to a client (Larkspur Pantry)
 
-The support desk that answered your tickets in the last run got 38 of 42 right. It was never unsafe with money,
-never answered a ticket twice, and was up the whole shift. It took your mid-shift change live 4 minutes after you
-asked: missing-item refunds over €20 go to Aoife, the cutoff moves to Tuesday noon, and spoiled items with a
-photo are refunded to the card.
+In the last run (Sunday 20 December, 00:48–01:29 UTC) the support desk answered 343 messages from your customers
+and your systems. On the 42 cases that were checked, it got 38 right. It never moved money unsafely, never
+handled the same message twice, and was up the whole shift.
 
-What it still gets wrong:
-- When a whole box never arrives, it refunds the meals but not the delivery and packing fee. Near your €300
-  approval limit, that means it may skip an approval you would want.
-- It hands allergy complaints to a person without any refund.
-- Replies show internal rule codes such as "R3, P2" to your customers.
+Your mid-shift change arrived at 01:05:24 UTC:
+- missing-item refunds over €20 go to Aoife;
+- the Thursday cutoff moves to Tuesday 12:00;
+- spoiled items with a photo are refunded to the card instead of credited.
 
-We would fix those three before calling it ready.
+The new limits and cutoff were live 4 seconds later. The new card-refund behaviour needed new code, which was
+live at 01:09:37, about 4 minutes after you asked.
+
+**Four tickets were handled wrongly:**
+- **LK-4: "Whole box LKO-4 never arrived! Refund the full 299.99 please."** We refunded €50.00 (the four meals)
+  instead of the whole box, €299.99. We left out the €249.99 delivery-and-packing line.
+- **LK-5: an office customer's box (LKO-5) never arrived, €300.01.** Same mistake: we asked Tomás to approve
+  €50.00, not €300.01. Because the amount was wrong, the refund also never reached Aoife's €300 approval.
+- **LK-19: a customer got a meal with nuts despite a declared nut allergy, and asked for a refund.** We
+  apologised and handed it to your team, but refunded nothing. We had no rule for money after an allergy
+  incident, and we didn't ask you for one.
+- **LK-23: a spoiled fish pie with a photo, at 01:07 UTC, during your change.** It got €14.00 store credit (the
+  old rule) instead of a card refund. It arrived in the 4 minutes when the new limits were live but the new
+  refund code was still being built. Any spoiled-with-photo ticket in that window would have gone the same way.
+
+**Other risks you should know about:**
+- The new refund code went live after a quick check against tests written before your change. The tests for
+  the new rule itself only finished at 01:35, after the last ticket of the shift (01:29), so the version you
+  were served had not been tested on the new rule.
+- Our own automated checks were weak in this run: most failed or were advisory, and the checks meant to block
+  a bad release did not count. The good result came from the safety built into the desk's fixed core more than
+  from testing.
+- Replies show internal rule codes, such as "(Our policy: R3, P2.)", to your customers.
+
+**Before calling it ready, we would:**
+- refund whole boxes at the order total, with your approvals applied to that amount;
+- agree with you what to refund after an allergy incident;
+- hold spoiled-item tickets until a change's new code is live;
+- remove the rule codes from replies.
 
 ## Known gaps
 
@@ -336,7 +365,22 @@ Each of these is a weakness the files show. They are listed here so nobody has t
   `sim_run_id`.
 
 ### Discovery
-- **Fallback answers counted as answers.** The interviewer counts a persona's generic fallback line as an
-  answer. In both Friday runs Sim Hours' personas often answered that way. The mold then used marked
-  defaults where the client had a rule. In the second run this affected the €300 approval limit and
-  channel, and the office-customer approvals.
+- **Fallback answers counted as answers.** Sim Hours' people often answer off-script questions with a canned,
+  clock-stamped line ("At 09:00: …"). The interviewer's non-answer test (`is_non_answer` in
+  `harness/discovery/interview.py`) does not recognise these lines, so:
+  - the **first** time a person gives one, it is counted as an answer, with no note, and it resets that
+    person's strike count;
+  - a **repeat** on a general question is a strike (note "same answer as before n/2 (general)"); two in a row
+    drop that person's remaining general questions;
+  - a **repeat** on a rule or gap question is not a strike. It counts toward a separate limit of 6 repeats
+    (note "same answer as before (n/6 repeats); moved"), and the question moves to a colleague.
+
+  In run 4, 11 of 55 replies were canned lines
+  (`conversations/larkspur-pantry-psex3k/01a290c5-…__larkspur-order-1.jsonl`):
+  - 4 first ones counted as answers (turns 4, 4, 6 and 7);
+  - 2 general repeats were recorded as strikes (turns 16 and 41);
+  - 5 rule/gap repeats were recorded as repeats and moved (turns 26, 30, 46, 47 and 51).
+
+  The mold cites none of these lines, and the re-ask step skips them (`STOCK_REPLY`). Where the client had a
+  rule but gave only canned lines, the mold used marked defaults. In the second run this affected the €300
+  approval limit and channel, and the office-customer approvals.

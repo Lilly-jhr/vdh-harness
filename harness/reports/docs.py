@@ -100,13 +100,15 @@ def release_rows(*, ledger_root: Path, db_path: Path | None) -> list[dict[str, A
     rows: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
     # The commit a version was released from, when harness.db has none: a change.fast stage row (params-only
-    # release) or the last gate record of that version that let it out (release / release_degraded).
+    # release), the operator's hand-fix release row (stage `doctor`, note "operator hand fix"; CLAIMS.md) or the
+    # last gate record of that version that let it out (release / release_degraded).
     ledger_commit: dict[tuple[str, str], str] = {}
     for g in led.read(GateSummary):
         if g.get("commit_sha") and str(g.get("verdict") or "").startswith("release"):
             ledger_commit[(g["product_id"], g["version"])] = g["commit_sha"]
     for s in led.read(StageRun):
-        if s.get("commit_sha") and "step change.fast" in (s.get("note") or ""):
+        note = s.get("note") or ""
+        if s.get("commit_sha") and ("step change.fast" in note or note.startswith("operator hand fix")):
             ledger_commit[(s.get("product_id") or "", s.get("product_version") or "")] = s["commit_sha"]
     for s in led.read(StageRun):
         if s.get("stage") != "deploy" or s.get("outcome") != "ok":
@@ -216,13 +218,81 @@ def releases_md(
         )
     if not rows:
         lines.append("| - | - | - | - | - | - | - | - | no releases recorded |")
+    lines += _provenance_lines(rows, ledger_root=Path(ledger_root or default_ledger_root()))
     text = "\n".join(lines) + "\n"
     if out:
         Path(out).write_text(text, encoding="utf-8")
     return text
 
 
+MAKER_STAGES = ("implement", "change", "scaffold", "deploy")  # stages that make a release commit
+
+
+def _provenance_lines(rows: list[dict[str, Any]], *, ledger_root: Path) -> list[str]:
+    """Each release commit traced through the ledger: the stage run that made it, its issue, its route, the
+    harness run, the Sim Hours run and the order. Only commits in a product repo (the harness's own repo has
+    no issues)."""
+    made: dict[str, dict[str, Any]] = {}
+    for s in Ledger(ledger_root).read(StageRun):
+        sha = s.get("commit_sha")
+        if sha and (s.get("stage") in MAKER_STAGES or (s.get("note") or "").startswith("operator hand fix")):
+            made[sha] = s  # last one wins: the stage run that ended with this commit
+    out = [
+        "",
+        "## Provenance of each release commit",
+        "",
+        "From `ledger/stage_runs.jsonl`: the stage run whose `commit_sha` is the release commit. The commit "
+        "message carries the same `Issue:`, `Stage-Run:` and `Harness-Run:` trailers. Every product repo, issue "
+        "and commit was made by the harness's GitHub App, `vdh-harness-lilly[bot]`, in the `my-vdh-factory` org "
+        "(`harness/gitops/products.py`); the authors are exported in `evidence/products/<product>/github.json`.",
+        "",
+        "| product | version | commit | issue | stage run | stage | route (harness / provider / model) | "
+        "harness run | Sim Hours run | order |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    n = 0
+    for r in rows:
+        s = made.get(r.get("commit_sha") or "")
+        if s is None or not str(r.get("repo") or "").startswith("https://"):
+            continue
+        n += 1
+        route = " / ".join(str(s.get(k) or "-") for k in ("harness", "provider", "model"))
+        out.append(
+            f"| `{r['product_id']}` | {r['version']} | `{r['commit_sha']}` | {s.get('issue_ref') or '-'} | "
+            f"`{s['stage_run_id']}` | {s['stage']} ({_cell((s.get('note') or '')[:40])}) | {route} | "
+            f"`{s.get('harness_run_id') or '-'}` | `{s.get('sim_run_id') or '-'}` | `{s.get('order_id') or '-'}` |"
+        )
+    if not n:
+        out.append("| - | - | - | - | - | - | - | - | - | no release commit has a stage run yet |")
+    return out
+
+
 # ------------------------------------------------------------------------------- RESULTS.md -------
+class _Split:
+    """Costs of model calls kept apart by basis: reported cash, estimates, notional, free, unknown."""
+
+    COLS = ("gateway_reported", "price_table", "subscription_notional")
+
+    def __init__(self) -> None:
+        self.n = 0
+        self.sums = {k: Decimal(0) for k in self.COLS}
+        self.free = 0
+        self.unknown = 0
+
+    def add(self, cost: Any, basis: str | None) -> None:
+        self.n += 1
+        if cost is None or basis in (None, "unknown"):
+            self.unknown += 1
+        elif basis in self.sums:
+            self.sums[basis] += Decimal(str(cost))
+        else:  # free_tier, none: zero by construction
+            self.free += 1
+
+    def row(self) -> str:
+        money_cols = " | ".join(f"${money(self.sums[k])}" for k in self.COLS)
+        return f"{self.n} | {money_cols} | {self.free} calls | {self.unknown}"
+
+
 def results_md(
     *,
     ledger_root: Path | None = None,
@@ -292,6 +362,41 @@ def results_md(
                 f"| {_anchor('order.' + oid)} `{oid}` | {', '.join(kinds)} | {', '.join(pids)} | "
                 f"{', '.join(vers)} | {len(rs)} | {wall:.1f} | {busy:.1f} | {c} |"
             )
+        L.append("")
+
+    # 2b. per order and per live app, split by cost basis (cash reported by the provider is never summed with
+    # estimates, subscription-notional figures or unknown costs)
+    L += ["## Spend by cost basis (per order and per live app)", ""]
+    L += [
+        "Each model call counts once, under its own `cost_basis`. Only the first money column was charged and "
+        "reported by a provider; the others are estimates, notional figures or unknown. Build-side calls are "
+        "grouped by the order of their stage run; live-app calls (`scope = runtime`) by product. "
+        "The per-order table above counts a stage whose calls include any unknown cost as unknown as a whole; "
+        "this table counts each call, so its priced sums can be higher (e.g. the priced part of an interview "
+        "stage with some unpriced calls).",
+        "",
+    ]
+    order_of = {s["stage_run_id"]: s.get("order_id") for s in stages if s.get("stage_run_id")}
+    split: dict[str, _Split] = defaultdict(_Split)
+    for c in calls:
+        if c.get("scope") == "runtime":
+            key = f"live app `{c.get('product_id') or '-'}`"
+        elif order_of.get(c.get("stage_run_id") or ""):
+            key = f"order `{order_of[c['stage_run_id']]}`"
+        else:
+            continue  # doctor / smoke calls with no order
+        split[key].add(c.get("cost_usd"), c.get("cost_basis"))
+    if not split:
+        L += ["No model calls linked to an order or a live app yet.", ""]
+    else:
+        L += [
+            "| order or live app | calls | reported by provider (cash) | price-table estimate | "
+            "subscription notional | free tier / none | calls with unknown cost |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for key, sp in sorted(split.items()):
+            fid = "spend." + key.split("`")[1]
+            L.append(f"| {_anchor(fid)} {key} | {sp.row()} |")
         L.append("")
 
     # 3. per delivery

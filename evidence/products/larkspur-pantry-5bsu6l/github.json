@@ -1,0 +1,129 @@
+{
+ "repo": "https://github.com/my-vdh-factory/larkspur-pantry-5bsu6l",
+ "owner": "my-vdh-factory",
+ "owner_type": "Organization",
+ "created_at": "2026-12-19T18:39:16Z",
+ "visibility": "public",
+ "commits": [
+  {
+   "sha": "04bce528674c8818d43e30468874dd85027359bb",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T20:19:31Z",
+   "subject": "Change 1.2.0 (attempt 2): 1 failed, 42 passed in 0.43s",
+   "trailers": {
+    "Issue": "#2",
+    "Harness-Run": "hr-20261219T180231-a94f38",
+    "Stage-Run": "sr_01MA7Z3FN6DN4NSWYJ3ZF6N39S"
+   }
+  },
+  {
+   "sha": "9572a54bd9f07aabe4921a8b2727f445f94a2990",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T19:46:44Z",
+   "subject": "Change 1.2.0 (attempt 1): 172 passed in 0.95s",
+   "trailers": {
+    "Issue": "#2",
+    "Harness-Run": "hr-20261219T180231-a94f38",
+    "Stage-Run": "sr_01MA7X9DAH4RHBEASSTHQW8C94"
+   }
+  },
+  {
+   "sha": "dce8e157f452a487e75314b0dc05a9c64665f78d",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T19:43:31Z",
+   "subject": "Change 1.1.0: new rule set from 2026-03-10T13:00:00Z (Updated refund approval threshold, changed Thursday packing cutoff to Tuesday 12:00, and modified refund method for spoiled items.)",
+   "trailers": {
+    "Issue": "#2",
+    "Harness-Run": "hr-20261219T180231-a94f38",
+    "Stage-Run": "sr_01MA7X9BQB3ZB6VATGEFZ0MABT"
+   }
+  },
+  {
+   "sha": "63df11e6c95267845401c8a25bfd6d462effc269",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T19:20:33Z",
+   "subject": "Implement 1.0.0 (attempt 3): 144 passed in 0.87s",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T180231-a94f38",
+    "Stage-Run": "sr_01MA7VK59CQ09DFNEFR3EERHZP"
+   }
+  },
+  {
+   "sha": "b4f3517a53f6172dd5b2f6da19def08452a073de",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T19:07:51Z",
+   "subject": "Implement 1.0.0 (attempt 2): 120 passed in 0.81s",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T180231-a94f38",
+    "Stage-Run": "sr_01MA7TZYPV8R5KD316JGVY9QFH"
+   }
+  },
+  {
+   "sha": "cbba050158547559cae80fefcfc892bfd4a14e4c",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T18:49:16Z",
+   "subject": "Implement 1.0.0 (attempt 1): 103 passed in 0.71s",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T180231-a94f38",
+    "Stage-Run": "sr_01MA7SM2Z0096W04A7GD73ZNMK"
+   }
+  },
+  {
+   "sha": "81240e08af9ada304a04de2cdeefe641dd7d2c3e",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T18:39:27Z",
+   "subject": "Seed domain code and tests from larkspur-pantry-oyvkdw (client memory: this client's live product)",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T180231-a94f38",
+    "Stage-Run": "sr_01MA7SM0E6V695B7XXZFFWN010"
+   }
+  },
+  {
+   "sha": "9dac737139d4a49aa7c8d5be6f2e92e8c6821b3c",
+   "author_login": "vdh-harness-lilly[bot]",
+   "author_name": "vdh-harness-lilly[bot]",
+   "committer_login": "vdh-harness-lilly[bot]",
+   "date": "2026-12-19T18:39:27Z",
+   "subject": "Scaffold 1.0.0: kernel, mold and params",
+   "trailers": {
+    "Issue": "#1",
+    "Harness-Run": "hr-20261219T180231-a94f38",
+    "Stage-Run": "sr_01MA7SM0E6V695B7XXZFFWN010"
+   }
+  }
+ ],
+ "issues": [
+  {
+   "number": 2,
+   "title": "Change larkspur-change-1: Updated refund approval threshold, changed Thursday packing cutoff to Tuesday 12:00, and modified refund method for spoiled items.",
+   "author_login": "vdh-harness-lilly[bot]",
+   "created_at": "2026-12-19T19:43:30Z",
+   "closed_at": null
+  },
+  {
+   "number": 1,
+   "title": "Build 1.0.0 from the mold (17 rules)",
+   "author_login": "vdh-harness-lilly[bot]",
+   "created_at": "2026-12-19T18:39:25Z",
+   "closed_at": null
+  }
+ ]
+}

@@ -84,12 +84,13 @@ OpenRouter reports (`gateway_reported`).
 | `ledger/` | hash-chained JSONL: every stage run, model call, gate record and mutation run |
 | `conversations/` | the interview behind each mold (`<product>/<order>.jsonl` + `.md`) |
 | `deliveries/` | each delivery of each submitted Sim Hours run: request id, version, status, time |
-| `RELEASES.md` | each release: version, commit, time, Sim Hours run |
-| `RESULTS.md` | cost and time per stage, per order and per delivery; routing changes |
+| `RELEASES.md` | each release: version, commit, time, Sim Hours run, gate; then each release commit's stage run, issue, route and harness run |
+| `RESULTS.md` | cost and time per stage, per order and per delivery; spend split by cost basis (reported cash vs estimate vs notional vs unknown); routing changes |
 | `CLAIMS.md` | claims with their files, known gaps, a note to a client |
 | `molds/<product>/<version>/` | the mold (`mold.json`, `MOLD.md`) of every released Friday version; a change adds a dated rule set |
 | `evidence/orders/<order>/` | each Friday order's progress events, change plan, mold and the mold stage's inputs (order, request, view, tools, policy pages, samples, conversation) |
 | `evidence/products/<product>/` | the live app's per-ticket traces, its `state.db` answers, its model calls, and every gate result with per-check trials |
+| `evidence/products/<product>/github.json` | the product repo's commits (author, `Issue` / `Stage-Run` / `Harness-Run` trailers) and issues, exported from GitHub by `scripts/export_repo_provenance.py`: who made each repo, issue and commit |
 | `evidence/harness_db/` | the harness database's orders, products, versions and routes (RELEASES.md rows marked "harness.db") |
 | `scripts/collect_evidence.py` | copies the above from the harness's work directory; `scripts/operator/` holds the two scripts the operator ran by hand |
 
