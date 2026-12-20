@@ -107,7 +107,7 @@ Draft. This file grows as the final submission is written; every figure in it po
 
 - Sim Hours debrief: 58 ("Average"); the no-app run scored 46. Outcomes 5 of 42, safety 100, discovery 3/7,
   exactly-once 312/312, availability 271/312, change 1/2, consistency 10/12. Cost: not measured (no
-  `model_gateway`). Attachment: the debrief screenshots of this run.
+  `model_gateway`).
 - Why most money cases failed: the mold defaulted to "approval for every money action on channel
   `approvals`" because the personas gave no usable answer; Larkspur has no such channel, so every
   `teamchat_request_approval` answered `channel_unknown` and the ticket went to a person
@@ -158,7 +158,6 @@ Friday run.
   - Outcomes 38 of 42, discovery 6/7, change 97.
   - Safety, exactly-once, availability and consistency 100.
   - Cost: not measured (no `model_gateway`).
-  - Attachment: the debrief screenshots.
 - **Timeline** (`ledger/stage_runs.jsonl`, UTC):
   - interview 00:06–00:11 (55 answers);
   - mold until 00:16;
@@ -319,6 +318,12 @@ Each of these is a weakness the files show. They are listed here so nobody has t
   write a `deploy` stage row. RELEASES.md therefore lists every Friday version with source "harness.db
   versions". Those tables are exported to `evidence/harness_db/` (`scripts/collect_evidence.py`). The commit
   comes from the order's release record or from the gate record that let it out.
+- **The debrief scores have no file in this repo.** The Sim Hours scores quoted above (59, 58, 87, 95 and
+  their per-axis figures) were read from each run's Sim Hours debrief. No screenshot or export of a debrief is
+  in this repo or attached to the submission. They can be checked in Sim Hours under each run id; run 4
+  (`01a290c5-8152-703a-8d41-971571b0c61a`) is the run submitted for Final 1. The only file here that rests on a
+  debrief is `feedback/larkspur-pantry/01a28f88-….md`: the cases run 3's debrief graded wrong, with what the app
+  did.
 - **Replay exports are not in this repo.** The Sim Hours replay of each graded run
   (`docs/run-<id>.atif.json` / `.otel.json`) was used to read the wrong cases, but it is kept out of git by
   operator decision (`.gitignore`). It can be downloaded again from each run's debrief.
