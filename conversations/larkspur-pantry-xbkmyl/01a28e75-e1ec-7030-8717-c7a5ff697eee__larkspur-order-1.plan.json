@@ -1,0 +1,252 @@
+{
+ "model": "qwen3.6-plus",
+ "source": "dashscope",
+ "plan": {
+  "people": [
+   {
+    "persona_id": "roisin",
+    "topics": [
+     "customer care",
+     "ticket handling",
+     "allergens",
+     "deadlines",
+     "refunds",
+     "complaints",
+     "policy interpretation",
+     "escalation",
+     "communication"
+    ],
+    "questions": [
+     {
+      "q": "Rule C1 says 'Tell us your allergens in your account; we never pack a meal containing one of them.' If a customer emails saying they forgot to add an allergen to their account but the box hasn't shipped, do you update the account and swap the meal, or just cancel the box? What if it has shipped?",
+      "kind": "rule",
+      "about": "C1"
+     },
+     {
+      "q": "Rule C2 says 'You can skip, pause or change your box up to 48 hours before your delivery day.' Does 'delivery day' mean the calendar day (midnight) or the specific delivery window time? If a delivery is Tuesday at 2pm, is the cutoff Sunday at 2pm or Monday at midnight?",
+      "kind": "rule",
+      "about": "C2"
+     },
+     {
+      "q": "Rule C3 says 'Missing or damaged items are refunded to your card; contact us within 7 days.' If a customer reports a spoiled item on day 8, do you strictly refuse the refund, or is there discretion for loyal customers? What is the exact calculation for the 7 days (from delivery date or order date)?",
+      "kind": "rule",
+      "about": "C3"
+     },
+     {
+      "q": "When a customer asks to 'pause' their subscription, does this stop all future boxes indefinitely until they reactivate, or is there a maximum pause duration? How do we communicate this limit to them?",
+      "kind": "gap",
+      "about": "pause duration"
+     },
+     {
+      "q": "If a customer requests a meal swap after the 48-hour cutoff, what is the standard reply? Do we offer a partial credit instead, or simply state the request is too late? What tone should we use?",
+      "kind": "gap",
+      "about": "late swap"
+     },
+     {
+      "q": "For 'missing items', how do we verify the claim? Do we trust the customer immediately, or do we check kitchen logs/weight data first? If we check logs, how long does that take and what status is the ticket in during the wait?",
+      "kind": "general",
+      "about": "verification process"
+     },
+     {
+      "q": "When a refund is issued for a spoiled item, do we refund the full box price or just the pro-rated value of the missing/spoiled meal? How is that value calculated?",
+      "kind": "general",
+      "about": "refund amount"
+     },
+     {
+      "q": "What are the top 3 most common phrases customers use when they want to 'skip' a week versus 'cancel' entirely? I want to ensure the automation detects intent correctly.",
+      "kind": "general",
+      "about": "customer language"
+     },
+     {
+      "q": "If a ticket requires manual review (e.g., complex allergy issue), what status should it be set to while waiting for approval? Who receives the notification?",
+      "kind": "general",
+      "about": "workflow status"
+     }
+    ]
+   },
+   {
+    "persona_id": "declan",
+    "topics": [
+     "kitchen ops",
+     "packing",
+     "cutoffs",
+     "meal swaps",
+     "allergen safety",
+     "inventory",
+     "shipping",
+     "reports",
+     "production"
+    ],
+    "questions": [
+     {
+      "q": "Rule C2 mentions a 48-hour cutoff. From the kitchen's perspective, when exactly does the packing list freeze for a given delivery day? Is it exactly 48 hours prior, or is there a buffer for printing and prep?",
+      "kind": "rule",
+      "about": "C2"
+     },
+     {
+      "q": "Rule C1 states we never pack meals with allergens. If a customer adds an allergen to their profile after the packing list is generated but before the box is sealed, does the kitchen get an alert? How is that handled physically?",
+      "kind": "rule",
+      "about": "C1"
+     },
+     {
+      "q": "When a meal is swapped, does the kitchen need to know immediately to adjust ingredient prep, or is it just a label change? What is the latest possible moment a swap can happen without disrupting kitchen workflow?",
+      "kind": "gap",
+      "about": "swap timing"
+     },
+     {
+      "q": "If a box is cancelled after the cutoff, what happens to the food already prepped for it? Is it wasted, donated, or repurposed? Does this affect how we handle late cancellations?",
+      "kind": "gap",
+      "about": "waste management"
+     },
+     {
+      "q": "What specific information must appear on the packing report filed every Monday at 09:00? Does it need to include allergen warnings per box, or just meal counts?",
+      "kind": "general",
+      "about": "packing report"
+     },
+     {
+      "q": "How does the kitchen currently receive address changes? If an address changes after labels are printed but before dispatch, what is the manual process to fix it?",
+      "kind": "general",
+      "about": "address changes"
+     },
+     {
+      "q": "Are there specific meals that cannot be swapped for others due to ingredient compatibility or prep constraints? If so, how are these restrictions defined?",
+      "kind": "general",
+      "about": "swap constraints"
+     },
+     {
+      "q": "If a customer claims an item is missing, does the kitchen have a way to verify if it was packed (e.g., weight checks, photos)? How often are these claims disputed by kitchen staff?",
+      "kind": "general",
+      "about": "missing item verification"
+     },
+     {
+      "q": "What is the timezone used for all kitchen cutoffs and delivery schedules? Is it always Irish time, or does it vary by region?",
+      "kind": "general",
+      "about": "timezone"
+     }
+    ]
+   },
+   {
+    "persona_id": "aoife",
+    "topics": [
+     "accounts",
+     "refunds",
+     "credits",
+     "approvals",
+     "payments",
+     "financial limits",
+     "reconciliation",
+     "webhooks",
+     "billing"
+    ],
+    "questions": [
+     {
+      "q": "Rule C3 says refunds go to the card. If the original payment method is expired or invalid, do we issue store credit instead? What is the process for switching from refund to credit?",
+      "kind": "rule",
+      "about": "C3"
+     },
+     {
+      "q": "For refunds requiring approval, what is the monetary threshold? Below what amount can the system auto-approve, and above what amount must a human decide?",
+      "kind": "gap",
+      "about": "approval threshold"
+     },
+     {
+      "q": "If a refund is issued but the webhook settlement fails or is delayed, what status should the ticket show? Do we wait for settlement confirmation before closing the ticket?",
+      "kind": "gap",
+      "about": "refund settlement"
+     },
+     {
+      "q": "When issuing store credit instead of a refund, does the credit expire? Is there a limit to how much credit a customer can hold?",
+      "kind": "general",
+      "about": "store credit rules"
+     },
+     {
+      "q": "How do we handle partial refunds for a box with multiple meals? Is it a simple pro-rata split, or are there fixed costs per meal that affect the refund amount?",
+      "kind": "general",
+      "about": "partial refund calc"
+     },
+     {
+      "q": "If a customer cancels a subscription mid-cycle, do we refund the unused portion of the current box? Or is the current box non-refundable once processed?",
+      "kind": "general",
+      "about": "mid-cycle cancellation"
+     },
+     {
+      "q": "What is the exact reason code we should use when issuing a refund for 'spoiled' vs 'missing' items? Does finance track these differently?",
+      "kind": "general",
+      "about": "reason codes"
+     },
+     {
+      "q": "If a duplicate refund is accidentally triggered, how do we reverse it? Is there an automated check to prevent double refunds on the same ticket?",
+      "kind": "general",
+      "about": "duplicate prevention"
+     },
+     {
+      "q": "Do we need to notify the accounts team via teamchat when a high-value refund is processed, or is the approval request sufficient?",
+      "kind": "general",
+      "about": "notification protocol"
+     }
+    ]
+   },
+   {
+    "persona_id": "tomas",
+    "topics": [
+     "account management",
+     "subscriptions",
+     "customer lifecycle",
+     "pausing",
+     "cancelling",
+     "reactivation",
+     "business rules",
+     "exceptions",
+     "strategy"
+    ],
+    "questions": [
+     {
+      "q": "Rule C2 allows pausing. Is there a limit to how many times a customer can pause? Can they pause indefinitely, or must they resume within a certain timeframe?",
+      "kind": "rule",
+      "about": "C2"
+     },
+     {
+      "q": "When a customer cancels their subscription, does this cancel only future boxes, or does it also cancel the current box if it hasn't shipped? What is the business preference?",
+      "kind": "gap",
+      "about": "cancellation scope"
+     },
+     {
+      "q": "If a customer wants to restart a paused subscription, do they keep their old meal preferences and allergen settings? Or do they need to reconfigure everything?",
+      "kind": "gap",
+      "about": "reactivation data"
+     },
+     {
+      "q": "Are there different types of subscriptions (e.g., weekly, bi-weekly)? Do the 48-hour cutoff rules apply equally to all frequencies?",
+      "kind": "general",
+      "about": "subscription types"
+     },
+     {
+      "q": "If a customer moves to a new address outside our delivery zone, can they pause indefinitely, or must they cancel? How do we detect out-of-zone addresses?",
+      "kind": "general",
+      "about": "delivery zones"
+     },
+     {
+      "q": "Do we offer any incentives for customers who pause instead of cancel? Or is pausing purely a convenience feature with no financial impact?",
+      "kind": "general",
+      "about": "retention strategy"
+     },
+     {
+      "q": "When a subscription is cancelled, should we send a final confirmation email? If so, what key information must it contain (e.g., last delivery date, final charge)?",
+      "kind": "general",
+      "about": "confirmation comms"
+     },
+     {
+      "q": "How do we handle gift subscriptions? Can the recipient pause or cancel, or must the purchaser do it? Are the rules different for gifts?",
+      "kind": "general",
+      "about": "gift subscriptions"
+     },
+     {
+      "q": "Is there a 'grace period' for payments? If a payment fails, does the subscription pause automatically, or do we keep trying to charge?",
+      "kind": "general",
+      "about": "payment failures"
+     }
+    ]
+   }
+  ]
+ }
+}

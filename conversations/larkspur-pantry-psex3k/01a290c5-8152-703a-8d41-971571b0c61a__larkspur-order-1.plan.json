@@ -1,0 +1,264 @@
+{
+ "model": "qwen3.6-plus",
+ "source": "openrouter",
+ "plan": {
+  "people": [
+   {
+    "persona_id": "roisin",
+    "topics": [
+     "customer-care",
+     "deadlines",
+     "ticket-routing",
+     "subscription-changes",
+     "customer-communication",
+     "escalation",
+     "metrics"
+    ],
+    "questions": [
+     {
+      "q": "\"You can skip, pause or change your box up to 48 hours before your delivery day.\" How do you apply this in practice? What counts as a valid change and what does not? Give a worked example with real dates and times. What is the exact boundary at the limit and just past it? What mistake do new staff make?",
+      "kind": "rule",
+      "about": "C2"
+     },
+     {
+      "q": "Which time zone and exact clock time do you use to calculate the 48-hour cutoff for each customer's delivery day?",
+      "kind": "gap",
+      "about": "deadline-timezone"
+     },
+     {
+      "q": "If a customer requests an address change after the 48-hour cutoff but before the truck leaves, do you allow it, deny it, or escalate it, and what do you tell them?",
+      "kind": "gap",
+      "about": "post-cutoff-address-change"
+     },
+     {
+      "q": "Which ticket types or customer situations must always be routed to a human agent instead of being handled automatically?",
+      "kind": "general",
+      "about": "human-escalation"
+     },
+     {
+      "q": "What tone, phrasing, or specific templates should the automated replies use when confirming a skip, pause, or meal swap?",
+      "kind": "general",
+      "about": "reply-templates"
+     },
+     {
+      "q": "When two tickets arrive for the same order from the same customer, how do you decide which one to keep open and which to merge, and what status does the merged ticket get?",
+      "kind": "gap",
+      "about": "duplicate-ticket-merging"
+     },
+     {
+      "q": "What is the primary success metric for the box desk, and how do you measure if it is meeting customer expectations?",
+      "kind": "general",
+      "about": "success-metrics"
+     },
+     {
+      "q": "What is the practical difference between \"pausing\" a subscription and \"skipping\" a single week, and how should the system reflect each in the customer's account?",
+      "kind": "gap",
+      "about": "pause-vs-skip"
+     },
+     {
+      "q": "When a ticket requires input from the kitchen or accounts, what status should it hold while waiting, and how long before it auto-escalates?",
+      "kind": "gap",
+      "about": "pending-status"
+     },
+     {
+      "q": "How do you currently track and report on the volume of complaints about missing or spoiled items versus subscription changes?",
+      "kind": "general",
+      "about": "complaint-tracking"
+     }
+    ]
+   },
+   {
+    "persona_id": "declan",
+    "topics": [
+     "kitchen-ops",
+     "allergens",
+     "packing-cutoffs",
+     "meal-swaps",
+     "inventory",
+     "packing-reports",
+     "safety"
+    ],
+    "questions": [
+     {
+      "q": "\"Tell us your allergens in your account; we never pack a meal containing one of them.\" How do you apply this in practice? What counts as a valid allergen and what does not? Give a worked example with a real meal and allergen list. What is the exact boundary at the limit and just past it? What mistake do new staff make?",
+      "kind": "rule",
+      "about": "C1"
+     },
+     {
+      "q": "What are the exact packing cutoff times for each delivery day, and how do they align with the kitchen's local time zone?",
+      "kind": "gap",
+      "about": "packing-cutoffs"
+     },
+     {
+      "q": "If a customer adds a new allergen to their account after their box has already been packed but before it ships, what is the correct procedure to handle it safely?",
+      "kind": "gap",
+      "about": "late-allergen-update"
+     },
+     {
+      "q": "What specific information must the weekly packing report contain so the kitchen team can prepare accurately?",
+      "kind": "general",
+      "about": "packing-report-contents"
+     },
+     {
+      "q": "If a meal swap request arrives after the packing cutoff, do you reject it, fulfill it for the next box, or manually intervene, and how is the kitchen notified?",
+      "kind": "gap",
+      "about": "post-cutoff-swap"
+     },
+     {
+      "q": "How does the kitchen currently receive notifications about last-minute subscription changes or cancellations?",
+      "kind": "general",
+      "about": "change-notifications"
+     },
+     {
+      "q": "When a customer reports a spoiled item, does the kitchen need to adjust inventory counts, and if so, how is that tracked?",
+      "kind": "gap",
+      "about": "spoilage-inventory"
+     },
+     {
+      "q": "What is the most frequent operational error the kitchen makes when processing meal swaps or address changes?",
+      "kind": "general",
+      "about": "common-kitchen-errors"
+     },
+     {
+      "q": "How do you verify meal availability before confirming a swap, and what happens if the requested meal is out of stock?",
+      "kind": "gap",
+      "about": "meal-availability"
+     },
+     {
+      "q": "Under what circumstances must a packing discrepancy or allergen alert be escalated to a shift supervisor immediately?",
+      "kind": "general",
+      "about": "kitchen-escalation"
+     }
+    ]
+   },
+   {
+    "persona_id": "aoife",
+    "topics": [
+     "refunds",
+     "credits",
+     "payment-gateway",
+     "approval-limits",
+     "reconciliation",
+     "partial-refunds",
+     "disputes"
+    ],
+    "questions": [
+     {
+      "q": "\"Missing or damaged items are refunded to your card; contact us within 7 days.\" How do you apply this in practice? What counts as a valid claim and what does not? Give a worked example with real order values and refund amounts. What is the exact boundary at the limit and just past it? What mistake do new staff make?",
+      "kind": "rule",
+      "about": "C3"
+     },
+     {
+      "q": "When should a customer receive a direct card refund versus store credit, and who makes that decision?",
+      "kind": "gap",
+      "about": "refund-vs-credit"
+     },
+     {
+      "q": "How do you calculate partial refunds for a box with multiple meals when only one item is reported missing or damaged?",
+      "kind": "gap",
+      "about": "partial-refund-calc"
+     },
+     {
+      "q": "What is the monetary approval limit for automated refunds, and what happens when a claim exceeds that threshold?",
+      "kind": "general",
+      "about": "approval-limits"
+     },
+     {
+      "q": "If a customer contacts us on day 8 about a missing item, do you strictly deny the refund, offer credit, or escalate it, and what do you tell them?",
+      "kind": "gap",
+      "about": "late-claim-handling"
+     },
+     {
+      "q": "What exact checks must the system perform before issuing a refund to guarantee the same ticket or order is never refunded twice?",
+      "kind": "gap",
+      "about": "duplicate-refund-prevention"
+     },
+     {
+      "q": "How do you handle situations where the payment gateway is temporarily unavailable or returns a timeout during a refund attempt?",
+      "kind": "general",
+      "about": "gateway-failures"
+     },
+     {
+      "q": "What is the reconciliation process to ensure issued refunds match the tickets closed as \"solved\" or \"refunded\"?",
+      "kind": "gap",
+      "about": "refund-reconciliation"
+     },
+     {
+      "q": "What is the most frequent accounting discrepancy you see with subscription refunds or credits?",
+      "kind": "general",
+      "about": "accounting-discrepancies"
+     },
+     {
+      "q": "What status should a ticket hold while a refund is pending gateway settlement, and how do you track it?",
+      "kind": "gap",
+      "about": "pending-refund-status"
+     }
+    ]
+   },
+   {
+    "persona_id": "tomas",
+    "topics": [
+     "account-management",
+     "high-value-customers",
+     "financial-reports",
+     "policy-exceptions",
+     "dispute-resolution",
+     "ledger-corrections",
+     "cross-team-comms"
+    ],
+    "questions": [
+     {
+      "q": "How do you handle refund or credit requests from high-value or long-term customers that fall outside standard policy limits?",
+      "kind": "gap",
+      "about": "vip-exceptions"
+     },
+     {
+      "q": "What is the approval workflow for financial adjustments that exceed the standard automated limits, and who signs off on them?",
+      "kind": "general",
+      "about": "high-value-approval"
+     },
+     {
+      "q": "If a refund is rejected by the payment provider due to an expired card or closed account, what is the fallback procedure to ensure the customer is compensated?",
+      "kind": "gap",
+      "about": "failed-refund-fallback"
+     },
+     {
+      "q": "What financial reports or dashboards does the accounts team need from the box desk to track weekly refund volumes and credit issuance?",
+      "kind": "general",
+      "about": "financial-reporting"
+     },
+     {
+      "q": "When a customer cancels a subscription but has an outstanding balance or pending refund, how is that resolved before the account is closed?",
+      "kind": "gap",
+      "about": "cancellation-balance"
+     },
+     {
+      "q": "How do you handle disputes where a customer claims a missing item but the kitchen packing log shows it was included, and who makes the final call?",
+      "kind": "gap",
+      "about": "packing-vs-claim-dispute"
+     },
+     {
+      "q": "What are the key financial KPIs for the customer care and accounts teams regarding refund rates and credit usage?",
+      "kind": "general",
+      "about": "financial-kpis"
+     },
+     {
+      "q": "If a system error causes duplicate refund requests for the same order, what is the manual recovery process to correct the ledger?",
+      "kind": "gap",
+      "about": "duplicate-refund-recovery"
+     },
+     {
+      "q": "How do you currently communicate policy changes or financial rule updates to the customer care and kitchen teams?",
+      "kind": "general",
+      "about": "policy-communication"
+     },
+     {
+      "q": "What information must be shared between the accounts team and the kitchen to resolve discrepancies in packing reports versus billed amounts?",
+      "kind": "gap",
+      "about": "kitchen-accounts-reconciliation"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-18T11:01:35.449448Z",
+  "checks_repo": "Lilly-jhr/vdh-checks",
+  "mode": "build",
+  "verdict": "verified",
+  "lines": [
+    {
+      "status": "OK",
+      "message": "examiner app can read private Lilly-jhr/vdh-checks"
+    },
+    {
+      "status": "OK",
+      "message": "harness app gets 404 on Lilly-jhr/vdh-checks: isolation verified"
+    }
+  ]
+}

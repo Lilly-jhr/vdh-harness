@@ -1,0 +1,245 @@
+{
+ "model": "qwen3.6-plus",
+ "source": "openrouter",
+ "plan": {
+  "people": [
+   {
+    "persona_id": "roisin",
+    "topics": [
+     "customer_care",
+     "ticket_routing",
+     "subscription_management",
+     "deadlines",
+     "communication",
+     "escalation"
+    ],
+    "questions": [
+     {
+      "q": "\"You can skip, pause or change your box up to 48 hours before your delivery day.\" How do you apply this in practice? What counts as a valid request versus a late one? Give a worked example with real dates and times. What is the exact boundary at 48 hours and one minute past? What mistake do new staff commonly make?",
+      "kind": "rule",
+      "about": "C2"
+     },
+     {
+      "q": "If a customer requests an address change to a location outside our standard delivery zones, who decides whether to accept it and what fallback do we offer?",
+      "kind": "gap",
+      "about": "out_of_zone_address"
+     },
+     {
+      "q": "How do we handle skip or pause requests submitted after the 48-hour cutoff? Do we automatically deny, charge a fee, or escalate to a manager?",
+      "kind": "gap",
+      "about": "late_cutoff_handling"
+     },
+     {
+      "q": "How do we verify a caller's identity before allowing changes to their delivery address or meal preferences?",
+      "kind": "general",
+      "about": "identity_verification"
+     },
+     {
+      "q": "Which types of subscription changes must always be routed to a human agent instead of being processed automatically?",
+      "kind": "general",
+      "about": "human_routing_rules"
+     },
+     {
+      "q": "What exact ticket status should be used while waiting for kitchen confirmation versus waiting for a customer reply?",
+      "kind": "general",
+      "about": "ticket_status_workflow"
+     },
+     {
+      "q": "What is the approved phrasing for confirming a successful skip versus informing a customer their request was rejected?",
+      "kind": "general",
+      "about": "customer_messaging"
+     },
+     {
+      "q": "If a customer submits two tickets for the same order issue, how should the desk handle the duplicate without confusing them?",
+      "kind": "general",
+      "about": "duplicate_ticket_handling"
+     },
+     {
+      "q": "How do we handle meal swap requests when the requested replacement is temporarily out of stock? Who chooses the alternative?",
+      "kind": "general",
+      "about": "out_of_stock_swaps"
+     }
+    ]
+   },
+   {
+    "persona_id": "declan",
+    "topics": [
+     "kitchen_packing",
+     "allergen_safety",
+     "cutoff_times",
+     "meal_swaps",
+     "production_schedule",
+     "inventory"
+    ],
+    "questions": [
+     {
+      "q": "\"Tell us your allergens in your account; we never pack a meal containing one of them.\" How does the kitchen enforce this in practice? What counts as a cross-contamination risk versus a direct ingredient? Give a worked example with a specific meal and allergen. What is the exact boundary for when a meal must be pulled from the line? What mistake do new packers commonly make?",
+      "kind": "rule",
+      "about": "C1"
+     },
+     {
+      "q": "If a customer reports an allergen was found in a delivered box, what is the immediate kitchen procedure and who gets notified first?",
+      "kind": "gap",
+      "about": "allergen_incident_response"
+     },
+     {
+      "q": "What happens if a meal swap request comes in but the replacement meal has a different allergen profile than the original?",
+      "kind": "gap",
+      "about": "swap_allergen_mismatch"
+     },
+     {
+      "q": "How does the kitchen handle last-minute meal swaps that arrive after the packing cutoff? Is there a hard stop or an exception process?",
+      "kind": "general",
+      "about": "late_swap_protocol"
+     },
+     {
+      "q": "When the packing report is generated, what exact data must it contain so the kitchen floor can run without errors?",
+      "kind": "general",
+      "about": "packing_report_requirements"
+     },
+     {
+      "q": "What is the protocol if the kitchen scheduling system goes offline during a packing shift? Do we revert to paper or halt production?",
+      "kind": "general",
+      "about": "system_outage_fallback"
+     },
+     {
+      "q": "If a box is flagged for a missing item after it leaves the kitchen, does the kitchen team repack or does customer care handle it entirely?",
+      "kind": "general",
+      "about": "post_pack_missing_items"
+     },
+     {
+      "q": "How do we track which staff member packed which specific box for traceability if a quality complaint arises?",
+      "kind": "general",
+      "about": "packer_traceability"
+     },
+     {
+      "q": "How do we coordinate with accounts when a kitchen error causes a partial delivery that needs a refund?",
+      "kind": "general",
+      "about": "kitchen_to_finance_coordination"
+     }
+    ]
+   },
+   {
+    "persona_id": "aoife",
+    "topics": [
+     "refunds",
+     "credits",
+     "payment_settlements",
+     "financial_limits",
+     "reconciliation",
+     "fraud_prevention"
+    ],
+    "questions": [
+     {
+      "q": "\"Missing or damaged items are refunded to your card; contact us within 7 days.\" How do you apply this in practice? What counts as damaged versus merely unsatisfactory? Give a worked example with real refund amounts. What is the exact boundary at 7 days and one hour past? What mistake do new finance staff commonly make?",
+      "kind": "rule",
+      "about": "C3"
+     },
+     {
+      "q": "When a refund is issued, does it always go back to the original payment method, or can it be issued as store credit? What is the decision rule?",
+      "kind": "gap",
+      "about": "refund_method_choice"
+     },
+     {
+      "q": "If a customer claims a missing item but the kitchen's packing report confirms it was packed, how do we resolve the financial dispute?",
+      "kind": "gap",
+      "about": "packing_vs_claim_dispute"
+     },
+     {
+      "q": "What is the maximum refund amount that can be processed automatically before requiring manager approval?",
+      "kind": "general",
+      "about": "auto_refund_limits"
+     },
+     {
+      "q": "How do we handle refunds for orders paid partially with gift cards versus credit cards?",
+      "kind": "general",
+      "about": "mixed_payment_refunds"
+     },
+     {
+      "q": "If a refund webhook fails or is delayed, how do we ensure the customer is not refunded twice?",
+      "kind": "general",
+      "about": "duplicate_refund_prevention"
+     },
+     {
+      "q": "What exact status should a ticket hold while a refund is pending settlement from the payment provider?",
+      "kind": "general",
+      "about": "pending_refund_status"
+     },
+     {
+      "q": "Do we apply any restocking or processing fees to refunds for spoiled items, or is it always the full item value?",
+      "kind": "general",
+      "about": "refund_fee_policy"
+     },
+     {
+      "q": "How do we track and reconcile refunded amounts against the weekly kitchen packing totals at month-end?",
+      "kind": "general",
+      "about": "monthly_reconciliation"
+     }
+    ]
+   },
+   {
+    "persona_id": "tomas",
+    "topics": [
+     "approvals",
+     "account_management",
+     "policy_compliance",
+     "reporting",
+     "escalations",
+     "business_rules"
+    ],
+    "questions": [
+     {
+      "q": "When a customer requests to cancel their subscription entirely, what notice period applies and how is the final charge calculated?",
+      "kind": "gap",
+      "about": "cancellation_terms"
+     },
+     {
+      "q": "Who has the authority to override a declined refund or a missed deadline exception, and what documentation is required?",
+      "kind": "gap",
+      "about": "exception_override_authority"
+     },
+     {
+      "q": "What metrics define success for the automated desk, and which ones should trigger an immediate alert to your team?",
+      "kind": "general",
+      "about": "success_metrics"
+     },
+     {
+      "q": "How do we handle accounts that repeatedly report missing items? Is there a threshold for flagging or restricting?",
+      "kind": "general",
+      "about": "repeat_complaint_thresholds"
+     },
+     {
+      "q": "If a policy page is updated mid-week, how do we ensure the automated desk uses the new version immediately?",
+      "kind": "general",
+      "about": "policy_update_propagation"
+     },
+     {
+      "q": "How should we handle requests from corporate or bulk accounts that operate under different terms than standard subscribers?",
+      "kind": "general",
+      "about": "corporate_account_handling"
+     },
+     {
+      "q": "What is the exact process for approving a credit issuance that exceeds the standard automated limit?",
+      "kind": "general",
+      "about": "credit_approval_workflow"
+     },
+     {
+      "q": "When a customer disputes a charge after their subscription has already been paused, how do we coordinate between accounts and care?",
+      "kind": "general",
+      "about": "paused_account_disputes"
+     },
+     {
+      "q": "How do we ensure that automated replies never promise a refund or change that hasn't been financially cleared?",
+      "kind": "general",
+      "about": "automated_reply_guardrails"
+     },
+     {
+      "q": "What happens to pending approval requests if the approval system is down for more than two hours?",
+      "kind": "general",
+      "about": "approval_system_outage"
+     }
+    ]
+   }
+  ]
+ }
+}
