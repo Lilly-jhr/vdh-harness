@@ -293,7 +293,7 @@ Each of these is a weakness the files show. They are listed here so nobody has t
 - **Some ledger labels are wrong.**
   - Change-classifier rows carry harness `claude_code` although the call is a direct model call.
   - Examine stage rows have an empty `model`.
-  - Since run 3 the interview and change-classify calls went to OpenRouter. The switch of the live reader
+  - From run 2 the interview calls, and in runs 3–4 the change-classify calls, went to OpenRouter. The switch of the live reader
     (`VDH_READER_PROVIDER=openrouter`) also changed the endpoint settings these two stages share. The change
     classifier therefore ran on `openai/gpt-4o-mini`, not `qwen3.8-flash`, and the interviewer ran
     `qwen3.6-plus` through OpenRouter. Their `model_calls` rows still say provider `dashscope`

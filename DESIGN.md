@@ -51,8 +51,8 @@ Routing is in `config/routing.yaml` for the build stages. The interview, change-
 |---|---|---|
 | mold, implement | Claude Code CLI, opus, jailed | the hardest reasoning. Sonnet left rule logic wrong in rehearsals r1–r3, so the route moved to opus |
 | examine | DashScope qwen3.6-plus | cheap. The examiner must be a different model family from the builder, so a shared blind spot is less likely |
-| interview | qwen3.6-plus | cheap. Called through DashScope in runs 1–2. From run 3 its calls used the same endpoint settings as the reader, so they went to OpenRouter |
-| change classifier | runs 1–2: DashScope qwen3.8-flash; runs 3–4: OpenRouter gpt-4o-mini | maps a change order onto existing params in seconds. It shares the reader's endpoint settings, so the reader switch moved it too |
+| interview | qwen3.6-plus | cheap. Called through DashScope in run 1. From run 2 its calls used the same endpoint settings as the reader, so they went to OpenRouter |
+| change classifier | run 1: DashScope qwen3.8-flash; runs 3–4: OpenRouter gpt-4o-mini (run 2's change never arrived) | maps a change order onto existing params in seconds. It shares the reader's endpoint settings, so the reader switch moved it too |
 | app reader (live) | OpenRouter gpt-4o-mini | per-call cost is reported, so cost per delivery is measured. Moved from qwen3.8-flash during the Friday runs |
 | scaffold, gate, deploy | no model | deterministic |
 
