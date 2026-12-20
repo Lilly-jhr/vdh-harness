@@ -1,0 +1,13 @@
+{
+ "changes": {
+  "approval_limit_cents": 2000,
+  "thu_cutoff": "tue 12:00"
+ },
+ "needs_code": true,
+ "new_logic": [
+  "Refunds for missing items over \u20ac20 need Aoife's approval in #accounts",
+  "Spoiled items with a photo are refunded to the card instead of credited"
+ ],
+ "summary": "Updated refund approval threshold, changed Thursday packing cutoff to Tuesday 12:00, and modified refund method for spoiled items.",
+ "rejected": []
+}

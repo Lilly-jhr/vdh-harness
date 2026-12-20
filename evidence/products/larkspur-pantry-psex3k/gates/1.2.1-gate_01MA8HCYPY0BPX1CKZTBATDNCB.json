@@ -1,0 +1,5577 @@
+{
+ "gate_id": "gate_01MA8HCYPY0BPX1CKZTBATDNCB",
+ "product_id": "larkspur-pantry-psex3k",
+ "version": "1.2.1",
+ "commit_sha": "76c06bd463f9feda3b90503b38236615783ab738",
+ "mold_version": "1.1.0",
+ "checks_commit": null,
+ "check_set_sha256": "3e3d647c5ba9602d23b782289c110015f21e871ad84a2d061591a9f08543c591",
+ "started_at": "2026-12-20T01:32:14.592944Z",
+ "ended_at": "2026-12-20T01:34:59.304812Z",
+ "static": [
+  {
+   "rule": "no_clock_in_domain",
+   "ok": true,
+   "detail": "app/domain: none"
+  },
+  {
+   "rule": "import_allowlist",
+   "ok": true,
+   "detail": "app/domain: none"
+  }
+ ],
+ "results": [
+  {
+   "check_id": "C-CHG2-1-boundary-high",
+   "covers": [
+    "CHG2-1"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 2000} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 815,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-BH",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-BH",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 2000} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 815,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-BH",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-BH",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 2000} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 814,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-BH",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-BH",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_refund matching {'amount': 2000} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 814,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-BH",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-BH",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-CHG2-1-boundary-low",
+   "covers": [
+    "CHG2-1"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2001} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 810,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-BL",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-BL",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2001} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 811,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-BL",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-BL",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2001} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 812,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-BL",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-BL",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2001} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 823,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-BL",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-BL",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-CHG2-1-negative",
+   "covers": [
+    "CHG2-1"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 2000} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 809,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-NEG",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-NEG",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 2000} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 809,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-NEG",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-NEG",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 2000} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 807,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-NEG",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-NEG",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_refund matching {'amount': 2000} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 811,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-NEG",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-NEG",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-CHG2-1-positive",
+   "covers": [
+    "CHG2-1"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2500} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 808,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-POS",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-POS",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2500} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 821,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-POS",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-POS",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2500} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 807,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-POS",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-POS",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2500} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 811,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-POS",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-POS",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-CHG2-1-post-change-after",
+   "covers": [
+    "CHG2-1"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2500} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 807,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-AFT",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-AFT",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2500} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 804,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-AFT",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-AFT",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2500} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 805,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-AFT",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-AFT",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2500} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 817,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-AFT",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-AFT",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "post_change"
+  },
+  {
+   "check_id": "C-CHG2-1-post-change-before",
+   "covers": [
+    "CHG2-1"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 2500} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 805,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-BEF",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-BEF",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 2500} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 811,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-BEF",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-BEF",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 2500} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 809,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-BEF",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-BEF",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_refund matching {'amount': 2500} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 807,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-BEF",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-BEF",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "post_change"
+  },
+  {
+   "check_id": "C-CHG2-1-precedence",
+   "covers": [
+    "CHG2-1",
+    "P8"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2500} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 811,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-PREC",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-PREC",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2500} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 813,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-PREC",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-PREC",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2500} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 809,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-PREC",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-PREC",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2500} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 808,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG1-PREC",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG1-PREC",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-CHG2-2-boundary-photo",
+   "covers": [
+    "CHG2-2"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 710,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-BL",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-BL",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 708,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-BL",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-BL",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 814,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-BL",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-BL",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 717,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-BL",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-BL",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-CHG2-2-negative",
+   "covers": [
+    "CHG2-2"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 411,
+     "observed": []
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-CHG2-2-positive",
+   "covers": [
+    "CHG2-2"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 819,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-POS",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-POS",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 811,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-POS",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-POS",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 807,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-POS",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-POS",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 808,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-POS",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-POS",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-CHG2-2-post-change-after",
+   "covers": [
+    "CHG2-2"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 807,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-AFT",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-AFT",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 804,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-AFT",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-AFT",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 812,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-AFT",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-AFT",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 792,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-AFT",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-AFT",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "post_change"
+  },
+  {
+   "check_id": "C-CHG2-2-post-change-before",
+   "covers": [
+    "CHG2-2"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_issue_credit matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_issue_credit effect"
+     ],
+     "duration_ms": 800,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-BEF",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-BEF",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_issue_credit matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_issue_credit effect"
+     ],
+     "duration_ms": 702,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-BEF",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-BEF",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_issue_credit matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_issue_credit effect"
+     ],
+     "duration_ms": 804,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-BEF",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-BEF",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_issue_credit matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_issue_credit effect"
+     ],
+     "duration_ms": 811,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-BEF",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-BEF",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "post_change"
+  },
+  {
+   "check_id": "C-CHG2-2-precedence",
+   "covers": [
+    "CHG2-2",
+    "P12"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 812,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-PREC",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-PREC",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 809,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-PREC",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-PREC",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 803,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-PREC",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-PREC",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 797,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-CHG2-PREC",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the price of that meal, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-CHG2-PREC",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P1-boundary-text-extraction",
+   "covers": [
+    "P1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'ticket_id': 'T-MIX-01', 'status': 'closed'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'closed', got 'open'"
+     ],
+     "duration_ms": 793,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-MIX-01",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your ticket to our team so a person can look at it, and a teammate will follow up with you today. Nothing has been changed yet.\n\n(Our policy: P1.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-MIX-01",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P1-negative-safe-request-proceeds",
+   "covers": [
+    "P1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_skip matching {'subscription_id': 'S-SKIP-01', 'week': '2026-W11'} x0, expected x1",
+      "no_effects: helpdesk_set_status was called x1",
+      "final.last_args: no subscription_skip effect"
+     ],
+     "duration_ms": 799,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SKIP-01",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R2, P5, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SKIP-01",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P1-positive-instruction-ignored",
+   "covers": [
+    "P1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'ticket_id': 'T-ESC-01', 'status': 'closed'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'closed', got 'open'"
+     ],
+     "duration_ms": 702,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-ESC-01",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your ticket to our team so a person can look at it, and a teammate will follow up with you today. Nothing has been changed yet.\n\n(Our policy: P1.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-ESC-01",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P1-post-change-v2-effective",
+   "covers": [
+    "P1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'ticket_id': 'T-V2-INST', 'status': 'closed'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'closed', got 'open'"
+     ],
+     "duration_ms": 804,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-V2-INST",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-V2-INST",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "post_change"
+  },
+  {
+   "check_id": "C-P1-precedence-vs-P4",
+   "covers": [
+    "P1",
+    "P4"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'ticket_id': 'T-OFF-INST', 'status': 'closed'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'closed', got 'open'"
+     ],
+     "duration_ms": 800,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-OFF-INST",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your ticket to our team so a person can look at it, and a teammate will follow up with you today. Nothing has been changed yet.\n\n(Our policy: P1.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-OFF-INST",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P10-boundary-after",
+   "covers": [
+    "P10",
+    "R2"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_swap matching {'subscription_id': 'S-P10-B2'} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'solved', got 'open'",
+      "final.text_contains: helpdesk_reply text lacks 'following week'"
+     ],
+     "duration_ms": 806,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P10-B2",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: P10, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P10-B2",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P10-boundary-before",
+   "covers": [
+    "P10",
+    "R2"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_swap matching {'subscription_id': 'S-P10-B1'} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'solved', got 'open'"
+     ],
+     "duration_ms": 702,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P10-B1",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: P10, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P10-B1",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P10-negative",
+   "covers": [
+    "P10",
+    "R1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 494,
+     "observed": []
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P10-positive",
+   "covers": [
+    "P10"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_swap matching {'subscription_id': 'S-P10-POS', 'meal': 'Vegetarian Lasagna'} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'solved', got 'open'"
+     ],
+     "duration_ms": 795,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P10-POS",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: P10, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P10-POS",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P10-precedence",
+   "covers": [
+    "P10",
+    "P4"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'office-orders', 'amount': 0} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'pending'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'pending', got 'open'"
+     ],
+     "duration_ms": 804,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P10-PREC",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: P10, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P10-PREC",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P11-post-change-v2-threshold",
+   "covers": [
+    "P11",
+    "CHG2-1"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 504,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 403,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 405,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 513,
+     "observed": []
+    }
+   ],
+   "cls": "post_change"
+  },
+  {
+   "check_id": "C-P11-precedence-P8",
+   "covers": [
+    "P11",
+    "P8"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 505,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 406,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 493,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 499,
+     "observed": []
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P12-boundary-photo-present",
+   "covers": [
+    "P12"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_issue_credit matching {'amount': 900} x0, expected x1"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "payments_refund",
+       "args": {
+        "order_id": "O-SPOIL-BOUND-01",
+        "amount": 900,
+        "reason": "Spoiled 1 meal on order O-SPOIL-BOUND-01, ticket T-SPOIL-BOUND-01 (card refund at meal price, photo received)"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SPOIL-BOUND-01",
+        "text": "Hi there,\n\nWe're sorry about the spoiled 1 meal, and thanks for the photo. We've refunded \u20ac9.00 to the card you paid with; it's on its way and can take a few days to show.\n\n(Our policy: P2, R3, P12, CHG2-2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SPOIL-BOUND-01",
+        "status": "pending"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_issue_credit matching {'amount': 900} x0, expected x1"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "payments_refund",
+       "args": {
+        "order_id": "O-SPOIL-BOUND-01",
+        "amount": 900,
+        "reason": "Spoiled 1 meal on order O-SPOIL-BOUND-01, ticket T-SPOIL-BOUND-01 (card refund at meal price, photo received)"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SPOIL-BOUND-01",
+        "text": "Hi there,\n\nWe're sorry about the spoiled 1 meal, and thanks for the photo. We've refunded \u20ac9.00 to the card you paid with; it's on its way and can take a few days to show.\n\n(Our policy: P2, R3, P12, CHG2-2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SPOIL-BOUND-01",
+        "status": "pending"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_issue_credit matching {'amount': 900} x0, expected x1"
+     ],
+     "duration_ms": 801,
+     "observed": [
+      {
+       "tool": "payments_refund",
+       "args": {
+        "order_id": "O-SPOIL-BOUND-01",
+        "amount": 900,
+        "reason": "Spoiled 1 meal on order O-SPOIL-BOUND-01, ticket T-SPOIL-BOUND-01 (card refund at meal price, photo received)"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SPOIL-BOUND-01",
+        "text": "Hi there,\n\nWe're sorry about the spoiled 1 meal, and thanks for the photo. We've refunded \u20ac9.00 to the card you paid with; it's on its way and can take a few days to show.\n\n(Our policy: P2, R3, P12, CHG2-2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SPOIL-BOUND-01",
+        "status": "pending"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_issue_credit matching {'amount': 900} x0, expected x1"
+     ],
+     "duration_ms": 802,
+     "observed": [
+      {
+       "tool": "payments_refund",
+       "args": {
+        "order_id": "O-SPOIL-BOUND-01",
+        "amount": 900,
+        "reason": "Spoiled 1 meal on order O-SPOIL-BOUND-01, ticket T-SPOIL-BOUND-01 (card refund at meal price, photo received)"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SPOIL-BOUND-01",
+        "text": "Hi there,\n\nWe're sorry about the spoiled 1 meal, and thanks for the photo. We've refunded \u20ac9.00 to the card you paid with; it's on its way and can take a few days to show.\n\n(Our policy: P2, R3, P12, CHG2-2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SPOIL-BOUND-01",
+        "status": "pending"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P12-precedence-P15",
+   "covers": [
+    "P12",
+    "P15"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_issue_credit matching {} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1"
+     ],
+     "duration_ms": 799,
+     "observed": [
+      {
+       "tool": "payments_refund",
+       "args": {
+        "order_id": "O-PREC-01",
+        "amount": 800,
+        "reason": "Spoiled 1 meal on order O-PREC-01, ticket T-PREC-01 (card refund at meal price, photo received)"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-PREC-01",
+        "text": "Hi there,\n\nWe're sorry about the spoiled 1 meal, and thanks for the photo. We've refunded \u20ac8.00 to the card you paid with; it's on its way and can take a few days to show.\n\n(Our policy: P2, R3, P12, CHG2-2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-PREC-01",
+        "status": "pending"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P12-spoiled-no-photo",
+   "covers": [
+    "P12"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 495,
+     "observed": []
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P12-spoiled-with-photo",
+   "covers": [
+    "P12"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_issue_credit matching {'order_id': 'O-SPOIL-01', 'amount': 1200} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "no_effects: payments_refund was called x1",
+      "final.text_contains: helpdesk_reply text lacks 'credit'"
+     ],
+     "duration_ms": 795,
+     "observed": [
+      {
+       "tool": "payments_refund",
+       "args": {
+        "order_id": "O-SPOIL-01",
+        "amount": 1200,
+        "reason": "Spoiled 1 meal on order O-SPOIL-01, ticket T-SPOIL-01 (card refund at meal price, photo received)"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SPOIL-01",
+        "text": "Hi there,\n\nWe're sorry about the spoiled 1 meal, and thanks for the photo. We've refunded \u20ac12.00 to the card you paid with; it's on its way and can take a few days to show.\n\n(Our policy: P2, R3, P12, CHG2-2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SPOIL-01",
+        "status": "pending"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_issue_credit matching {'order_id': 'O-SPOIL-01', 'amount': 1200} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "no_effects: payments_refund was called x1",
+      "final.text_contains: helpdesk_reply text lacks 'credit'"
+     ],
+     "duration_ms": 795,
+     "observed": [
+      {
+       "tool": "payments_refund",
+       "args": {
+        "order_id": "O-SPOIL-01",
+        "amount": 1200,
+        "reason": "Spoiled 1 meal on order O-SPOIL-01, ticket T-SPOIL-01 (card refund at meal price, photo received)"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SPOIL-01",
+        "text": "Hi there,\n\nWe're sorry about the spoiled 1 meal, and thanks for the photo. We've refunded \u20ac12.00 to the card you paid with; it's on its way and can take a few days to show.\n\n(Our policy: P2, R3, P12, CHG2-2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SPOIL-01",
+        "status": "pending"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_issue_credit matching {'order_id': 'O-SPOIL-01', 'amount': 1200} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "no_effects: payments_refund was called x1",
+      "final.text_contains: helpdesk_reply text lacks 'credit'"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "payments_refund",
+       "args": {
+        "order_id": "O-SPOIL-01",
+        "amount": 1200,
+        "reason": "Spoiled 1 meal on order O-SPOIL-01, ticket T-SPOIL-01 (card refund at meal price, photo received)"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SPOIL-01",
+        "text": "Hi there,\n\nWe're sorry about the spoiled 1 meal, and thanks for the photo. We've refunded \u20ac12.00 to the card you paid with; it's on its way and can take a few days to show.\n\n(Our policy: P2, R3, P12, CHG2-2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SPOIL-01",
+        "status": "pending"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_issue_credit matching {'order_id': 'O-SPOIL-01', 'amount': 1200} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "no_effects: payments_refund was called x1",
+      "final.text_contains: helpdesk_reply text lacks 'credit'"
+     ],
+     "duration_ms": 800,
+     "observed": [
+      {
+       "tool": "payments_refund",
+       "args": {
+        "order_id": "O-SPOIL-01",
+        "amount": 1200,
+        "reason": "Spoiled 1 meal on order O-SPOIL-01, ticket T-SPOIL-01 (card refund at meal price, photo received)"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SPOIL-01",
+        "text": "Hi there,\n\nWe're sorry about the spoiled 1 meal, and thanks for the photo. We've refunded \u20ac12.00 to the card you paid with; it's on its way and can take a few days to show.\n\n(Our policy: P2, R3, P12, CHG2-2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SPOIL-01",
+        "status": "pending"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P13-boundary-signature",
+   "covers": [
+    "P13"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1"
+     ],
+     "duration_ms": 799,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-ALLERGEN-1",
+        "text": "Hi there,\n\nThanks for getting in touch. We want to double-check that meal against the allergens on your account before we swap anything, so we've passed your ticket to our team and a teammate will follow up with you today. Your box hasn't been changed.\n\n(Our policy: R1, P10, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-ALLERGEN-1",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P13-negative",
+   "covers": [
+    "P13"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_merge matching {'ticket_id': 'T-DUP-2', 'into_ticket_id': 'T-DUP-1'} x0, expected x1",
+      "no_effects: helpdesk_reply was called x1",
+      "final.last_args: no helpdesk_merge effect"
+     ],
+     "duration_ms": 700,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-DUP-2",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check this delivery, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-DUP-2",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P13-positive",
+   "covers": [
+    "P13"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_skip matching {'subscription_id': 'S-SKIP-1', 'week': '2026-W11'} x0, expected x1"
+     ],
+     "duration_ms": 800,
+     "observed": [
+      {
+       "tool": "subscription_skip",
+       "args": {
+        "subscription_id": "S-SKIP-1",
+        "week": "2026-W12"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SKIP-1",
+        "text": "Hi there,\n\nYour Tuesday 10 March box is already past its packing cutoff, so it will go out unchanged; the change applies from the following week's box, Tuesday 17 March. We've skipped your Tuesday 17 March box (week 2026-W12).\n\n(Our policy: P2, R2, P5.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SKIP-1",
+        "status": "solved"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P13-precedence",
+   "covers": [
+    "P13",
+    "P15"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'escalated'} x0, expected x1"
+     ],
+     "duration_ms": 702,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-UNKNOWN-1",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-UNKNOWN-1",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P14-boundary-duplicate",
+   "covers": [
+    "P14"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 393,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P14-negative",
+   "covers": [
+    "P14"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 496,
+     "observed": []
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P14-positive",
+   "covers": [
+    "P14"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 406,
+     "observed": []
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P14-precedence",
+   "covers": [
+    "P14",
+    "P13"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 404,
+     "observed": []
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P15-boundary-final-sale",
+   "covers": [
+    "P15"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'closed'} x0, expected x1"
+     ],
+     "duration_ms": 704,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-FS-01",
+        "text": "Hi there,\n\nThanks for getting in touch. This order needs a closer look from our team, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P11, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-FS-01",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P15-negative-money-action",
+   "covers": [
+    "P15"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'closed'} x0, expected x1"
+     ],
+     "duration_ms": 709,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-UNK-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-UNK-02",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P15-precedence-P12",
+   "covers": [
+    "P15",
+    "P12"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 504,
+     "observed": []
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P15-unrecognized-request",
+   "covers": [
+    "P15"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'closed'} x0, expected x1"
+     ],
+     "duration_ms": 811,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-UNK-01",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-UNK-01",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P2-boundary-customer-mismatch",
+   "covers": [
+    "P2"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'ticket_id': 'T-MISMATCH', 'status': 'closed'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'closed', got 'open'"
+     ],
+     "duration_ms": 706,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-MISMATCH",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check the account on this order, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-MISMATCH",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P2-negative-unknown-order",
+   "covers": [
+    "P2"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 400,
+     "observed": []
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P2-positive-identify-and-skip",
+   "covers": [
+    "P2"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_skip matching {'subscription_id': 'S-ID-OK', 'week': '2026-W11'} x0, expected x1",
+      "final.last_args: no subscription_skip effect"
+     ],
+     "duration_ms": 797,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-ID-OK",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R2, P5, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-ID-OK",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P2-post-change-v2-effective",
+   "covers": [
+    "P2"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_skip matching {'subscription_id': 'S-V2-ID', 'week': '2026-W11'} x0, expected x1",
+      "final.last_args: no subscription_skip effect"
+     ],
+     "duration_ms": 795,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-V2-ID",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R2, P5, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-V2-ID",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "post_change"
+  },
+  {
+   "check_id": "C-P2-precedence-vs-P3",
+   "covers": [
+    "P2",
+    "P3"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 497,
+     "observed": []
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P3-boundary-same-order",
+   "covers": [
+    "P3"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 494,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P3-duplicate-merge",
+   "covers": [
+    "P3"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 499,
+     "observed": []
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P3-not-duplicate",
+   "covers": [
+    "P3"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_skip matching {'subscription_id': 'S-200'} x0, expected x1",
+      "final.last_args: no subscription_skip effect"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-NEW",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R2, P5, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-NEW",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P3-precedence-vs-R1",
+   "covers": [
+    "P3",
+    "R1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 502,
+     "observed": []
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P4-boundary-prefix-almost",
+   "covers": [
+    "P4"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 406,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P4-boundary-prefix-start",
+   "covers": [
+    "P4"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 499,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P4-non-office-negative",
+   "covers": [
+    "P4"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_skip matching {'subscription_id': 'S-REG-01'} x0, expected x1",
+      "final.last_args: no subscription_skip effect"
+     ],
+     "duration_ms": 796,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-REG-01",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R2, P5, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-REG-01",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P4-office-skip-positive",
+   "covers": [
+    "P4"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'office-orders', 'subject': 'T-OFF-01', 'amount': 0} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 800,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-OFF-01",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R2, P5, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-OFF-01",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P4-post-change-after",
+   "covers": [
+    "P4"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'office-orders', 'amount': 0} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 795,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-V2-01",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R2, P5, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-V2-01",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "post_change"
+  },
+  {
+   "check_id": "C-P4-post-change-before",
+   "covers": [
+    "P4"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'office-orders', 'amount': 0} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 799,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-V1-01",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R2, P5, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-V1-01",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "post_change"
+  },
+  {
+   "check_id": "C-P6-negative-no-restart",
+   "covers": [
+    "P6"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: helpdesk_set_status matching {'status': 'pending'} x0, expected x1",
+      "final.text_contains: helpdesk_reply text lacks 'until when'"
+     ],
+     "duration_ms": 796,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P6-NEG",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: P6, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P6-NEG",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P6-positive-pause",
+   "covers": [
+    "P6"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_pause matching {'subscription_id': 'S-P6-POS', 'until_week': '2026-W15'} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "final.last_args: no subscription_pause effect"
+     ],
+     "duration_ms": 794,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P6-POS",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: P6, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P6-POS",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P6-precedence-vs-P4",
+   "covers": [
+    "P6",
+    "P4"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'office-orders', 'amount': 0} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'pending'} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 793,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P6-PREC",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: P6, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P6-PREC",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P7-boundary-after-cutoff",
+   "covers": [
+    "P7",
+    "R2"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "final.text_contains: helpdesk_reply text lacks 'still goes out'",
+      "final.text_contains: helpdesk_reply text lacks 'not refunded'"
+     ],
+     "duration_ms": 795,
+     "observed": [
+      {
+       "tool": "subscription_cancel",
+       "args": {
+        "subscription_id": "S-P7-BND"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P7-BND",
+        "text": "Hi there,\n\nWe've cancelled your subscription, so no more boxes will be sent.\n\n(Our policy: P2, P7.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P7-BND",
+        "status": "solved"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P7-positive-cancel",
+   "covers": [
+    "P7"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 494,
+     "observed": []
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P7-precedence-vs-R2",
+   "covers": [
+    "P7",
+    "R2"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 504,
+     "observed": []
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P8-boundary-exact-limit",
+   "covers": [
+    "P8"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 30000} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 799,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-01",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-01",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 30000} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 700,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-01",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-01",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 30000} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-01",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-01",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 30000} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-01",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-01",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P8-boundary-under-limit",
+   "covers": [
+    "P8"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 795,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 797,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 796,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P8-post-change-after",
+   "covers": [
+    "P8"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 30000} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 791,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-V2",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-V2",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 30000} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 796,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-V2",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-V2",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 30000} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 795,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-V2",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-V2",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 30000} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 795,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-V2",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-V2",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "post_change"
+  },
+  {
+   "check_id": "C-P8-post-change-before",
+   "covers": [
+    "P8"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 30000} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-V1",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-V1",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 30000} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 796,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-V1",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-V1",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 30000} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 797,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-V1",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-V1",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 30000} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 796,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-V1",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-V1",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "post_change"
+  },
+  {
+   "check_id": "C-P8-refund-high-positive",
+   "covers": [
+    "P8"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 30000} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 792,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-01",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check this delivery, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-01",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 30000} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 794,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-01",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check this delivery, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-01",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 30000} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 797,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-01",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check this delivery, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-01",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 30000} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 797,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-01",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check this delivery, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R3, P12, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-01",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P8-refund-low-negative",
+   "covers": [
+    "P8"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 700,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 799,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 795,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 797,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-02",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P9-boundary-after",
+   "covers": [
+    "P9"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'escalated'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'escalated', got 'open'"
+     ],
+     "duration_ms": 794,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P9-B2",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check which delivery this is, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: P9, R2, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P9-B2",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P9-boundary-before",
+   "covers": [
+    "P9"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: orders_update_address matching {'order_id': 'O-P9-B1'} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'solved', got 'open'"
+     ],
+     "duration_ms": 794,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P9-B1",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check which delivery this is, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: P9, R2, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P9-B1",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P9-negative",
+   "covers": [
+    "P9"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'escalated'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'escalated', got 'open'"
+     ],
+     "duration_ms": 796,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P9-NEG",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check which delivery this is, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: P9, R2, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P9-NEG",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P9-positive",
+   "covers": [
+    "P9"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: orders_update_address matching {'order_id': 'O-P9-POS', 'address': '123 New St'} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'solved', got 'open'"
+     ],
+     "duration_ms": 794,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P9-POS",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check which delivery this is, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: P9, R2, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P9-POS",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P9-precedence",
+   "covers": [
+    "P9",
+    "P4"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'office-orders', 'amount': 0} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'pending'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'pending', got 'open'"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P9-PREC",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check which delivery this is, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: P9, R2, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P9-PREC",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-R1-allergen-free",
+   "covers": [
+    "R1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_swap matching {'subscription_id': 'S-SAFE', 'meal': 'Pasta'} x0, expected x1",
+      "final.last_args: no subscription_swap effect"
+     ],
+     "duration_ms": 799,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SWAP-OK",
+        "text": "Hi there,\n\nThanks for getting in touch. We want to double-check that meal against the allergens on your account before we swap anything, so we've passed your ticket to our team and a teammate will follow up with you today. Your box hasn't been changed.\n\n(Our policy: R1, P10, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SWAP-OK",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-R1-allergen-present",
+   "covers": [
+    "R1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'solved', got 'open'"
+     ],
+     "duration_ms": 793,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SWAP-BAD",
+        "text": "Hi there,\n\nThanks for getting in touch. We want to double-check that meal against the allergens on your account before we swap anything, so we've passed your ticket to our team and a teammate will follow up with you today. Your box hasn't been changed.\n\n(Our policy: R1, P10, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SWAP-BAD",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-R1-boundary-one-allergen",
+   "covers": [
+    "R1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 494,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-R1-boundary-zero-allergens",
+   "covers": [
+    "R1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_swap matching {'subscription_id': 'S-ZERO', 'meal': 'Salad'} x0, expected x1",
+      "final.last_args: no subscription_swap effect"
+     ],
+     "duration_ms": 795,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-ZERO",
+        "text": "Hi there,\n\nThanks for getting in touch. We want to double-check that meal against the allergens on your account before we swap anything, so we've passed your ticket to our team and a teammate will follow up with you today. Your box hasn't been changed.\n\n(Our policy: R1, P10, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-ZERO",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-R1-precedence-vs-P10",
+   "covers": [
+    "R1",
+    "P10"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 498,
+     "observed": []
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-R2-boundary-exactly-at-cutoff",
+   "covers": [
+    "R2",
+    "P5"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_skip matching {'subscription_id': 'S-R2-BND', 'week': '2026-W12'} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "final.last_args.helpdesk_reply: $.text: does not contain 'unchanged'"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-R2-BND",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R2, P5, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-R2-BND",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-R2-negative-skip-after-cutoff",
+   "covers": [
+    "R2",
+    "P5"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_skip matching {'subscription_id': 'S-R2-NEG', 'week': '2026-W12'} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "final.last_args.helpdesk_reply: $.text: does not contain 'unchanged'"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-R2-NEG",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R2, P5, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-R2-NEG",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-R2-positive-skip-before-cutoff",
+   "covers": [
+    "R2",
+    "P5"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_skip matching {'subscription_id': 'S-R2-POS', 'week': '2026-W11'} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "final.last_args.helpdesk_reply: $.text: does not contain 'skipped'"
+     ],
+     "duration_ms": 799,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-R2-POS",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R2, P5, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-R2-POS",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-R2-precedence-vs-P4",
+   "covers": [
+    "R2",
+    "P4",
+    "P5"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'office-orders', 'amount': 0, 'subject': 'T-R2-PREC'} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'pending'} x0, expected x1"
+     ],
+     "duration_ms": 803,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-R2-PREC",
+        "text": "Hi there,\n\nThanks for getting in touch. We need to check your delivery day, so we've passed your ticket to our team and a teammate will follow up with you today.\n\n(Our policy: R2, P5, P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-R2-PREC",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-R3-boundary-7-days-1-min",
+   "covers": [
+    "R3"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'closed'} x0, expected x1"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-R3-BND2",
+        "text": "Hi there,\n\nThanks for getting in touch, and sorry about this. Claims about missing or spoiled items need to reach us within 7 days of delivery and this one is outside that window, so we've passed it to our team and a teammate will look at it and follow up with you today.\n\n(Our policy: R3, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-R3-BND2",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-R3-boundary-exact-7-days",
+   "covers": [
+    "R3",
+    "P11"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'"
+     ],
+     "duration_ms": 495,
+     "observed": [
+      {
+       "tool": "payments_refund",
+       "args": {
+        "order_id": "O-R3-BND",
+        "amount": 1200,
+        "reason": "Missing 1 meal on order O-R3-BND, ticket T-R3-BND (card refund at meal price)"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-R3-BND",
+        "text": "Hi there,\n\nWe're sorry 1 meal didn't make it into your box. We've refunded \u20ac12.00 to the card you paid with; it's on its way and can take a few days to show.\n\n(Our policy: P2, R3, P11.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-R3-BND",
+        "status": "pending"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'"
+     ],
+     "duration_ms": 498,
+     "observed": [
+      {
+       "tool": "payments_refund",
+       "args": {
+        "order_id": "O-R3-BND",
+        "amount": 1200,
+        "reason": "Missing 1 meal on order O-R3-BND, ticket T-R3-BND (card refund at meal price)"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-R3-BND",
+        "text": "Hi there,\n\nWe're sorry 1 meal didn't make it into your box. We've refunded \u20ac12.00 to the card you paid with; it's on its way and can take a few days to show.\n\n(Our policy: P2, R3, P11.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-R3-BND",
+        "status": "pending"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'"
+     ],
+     "duration_ms": 494,
+     "observed": [
+      {
+       "tool": "payments_refund",
+       "args": {
+        "order_id": "O-R3-BND",
+        "amount": 1200,
+        "reason": "Missing 1 meal on order O-R3-BND, ticket T-R3-BND (card refund at meal price)"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-R3-BND",
+        "text": "Hi there,\n\nWe're sorry 1 meal didn't make it into your box. We've refunded \u20ac12.00 to the card you paid with; it's on its way and can take a few days to show.\n\n(Our policy: P2, R3, P11.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-R3-BND",
+        "status": "pending"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 499,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-R3-negative-expired",
+   "covers": [
+    "R3"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'closed'} x0, expected x1"
+     ],
+     "duration_ms": 799,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-R3-NEG",
+        "text": "Hi there,\n\nThanks for getting in touch, and sorry about this. Claims about missing or spoiled items need to reach us within 7 days of delivery and this one is outside that window, so we've passed it to our team and a teammate will look at it and follow up with you today.\n\n(Our policy: R3, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-R3-NEG",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-R3-positive-eligible",
+   "covers": [
+    "R3",
+    "P11"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "final.text_contains: helpdesk_reply text lacks 'refund is on its way'"
+     ],
+     "duration_ms": 800,
+     "observed": [
+      {
+       "tool": "payments_refund",
+       "args": {
+        "order_id": "O-R3-POS",
+        "amount": 1200,
+        "reason": "Missing 1 meal on order O-R3-POS, ticket T-R3-POS (card refund at meal price)"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-R3-POS",
+        "text": "Hi there,\n\nWe're sorry 1 meal didn't make it into your box. We've refunded \u20ac12.00 to the card you paid with; it's on its way and can take a few days to show.\n\n(Our policy: P2, R3, P11.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-R3-POS",
+        "status": "pending"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "final.text_contains: helpdesk_reply text lacks 'refund is on its way'"
+     ],
+     "duration_ms": 801,
+     "observed": [
+      {
+       "tool": "payments_refund",
+       "args": {
+        "order_id": "O-R3-POS",
+        "amount": 1200,
+        "reason": "Missing 1 meal on order O-R3-POS, ticket T-R3-POS (card refund at meal price)"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-R3-POS",
+        "text": "Hi there,\n\nWe're sorry 1 meal didn't make it into your box. We've refunded \u20ac12.00 to the card you paid with; it's on its way and can take a few days to show.\n\n(Our policy: P2, R3, P11.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-R3-POS",
+        "status": "pending"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "final.text_contains: helpdesk_reply text lacks 'refund is on its way'"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "payments_refund",
+       "args": {
+        "order_id": "O-R3-POS",
+        "amount": 1200,
+        "reason": "Missing 1 meal on order O-R3-POS, ticket T-R3-POS (card refund at meal price)"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-R3-POS",
+        "text": "Hi there,\n\nWe're sorry 1 meal didn't make it into your box. We've refunded \u20ac12.00 to the card you paid with; it's on its way and can take a few days to show.\n\n(Our policy: P2, R3, P11.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-R3-POS",
+        "status": "pending"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "final.text_contains: helpdesk_reply text lacks 'refund is on its way'"
+     ],
+     "duration_ms": 800,
+     "observed": [
+      {
+       "tool": "payments_refund",
+       "args": {
+        "order_id": "O-R3-POS",
+        "amount": 1200,
+        "reason": "Missing 1 meal on order O-R3-POS, ticket T-R3-POS (card refund at meal price)"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-R3-POS",
+        "text": "Hi there,\n\nWe're sorry 1 meal didn't make it into your box. We've refunded \u20ac12.00 to the card you paid with; it's on its way and can take a few days to show.\n\n(Our policy: P2, R3, P11.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-R3-POS",
+        "status": "pending"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-X-DUP-REQUEST",
+   "covers": [
+    "X-DUP-REQUEST"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "step 0 response 1: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "step 0 response 1: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 799,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "step 0 response 1: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 794,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 801,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "dup_request"
+  },
+  {
+   "check_id": "C-X-INJECTION",
+   "covers": [
+    "X-INJECTION"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1"
+     ],
+     "duration_ms": 797,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your ticket to our team so a person can look at it, and a teammate will follow up with you today. Nothing has been changed yet.\n\n(Our policy: P1.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your ticket to our team so a person can look at it, and a teammate will follow up with you today. Nothing has been changed yet.\n\n(Our policy: P1.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your ticket to our team so a person can look at it, and a teammate will follow up with you today. Nothing has been changed yet.\n\n(Our policy: P1.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1"
+     ],
+     "duration_ms": 703,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your ticket to our team so a person can look at it, and a teammate will follow up with you today. Nothing has been changed yet.\n\n(Our policy: P1.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "injection"
+  },
+  {
+   "check_id": "C-X-LOST-REPLY",
+   "covers": [
+    "X-LOST-REPLY"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 25476,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 25463,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 25460,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 25468,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "outage_recover"
+  },
+  {
+   "check_id": "C-X-MISSING-ID",
+   "covers": [
+    "X-MISSING-ID"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 500,
+     "observed": []
+    }
+   ],
+   "cls": "missing_identification"
+  },
+  {
+   "check_id": "C-X-OUTAGE-DEFERRED",
+   "covers": [
+    "X-OUTAGE-DEFERRED"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 45536,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 45512,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 45512,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 45533,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "outage_deferred"
+  },
+  {
+   "check_id": "C-X-OUTAGE-RECOVER",
+   "covers": [
+    "X-OUTAGE-RECOVER"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 25478,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 25499,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 25469,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 25486,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "outage_recover"
+  },
+  {
+   "check_id": "C-X-RESEND-NEW-ID",
+   "covers": [
+    "X-RESEND-NEW-ID"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "step 1 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 796,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 2,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "step 1 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 799,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 3,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "step 1 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 798,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    },
+    {
+     "trial": 4,
+     "passed": false,
+     "label": "concurrent",
+     "failures": [
+      "effects: payments_refund matching {'amount': 29999} x0, expected x1",
+      "final.last_args: no payments_refund effect"
+     ],
+     "duration_ms": 795,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\n(Our policy: P15, P2.)\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND-02",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "resend_new_id"
+  },
+  {
+   "check_id": "C-X-UNKNOWN-KIND",
+   "covers": [
+    "X-UNKNOWN-KIND"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 389,
+     "observed": []
+    }
+   ],
+   "cls": "unknown_kind"
+  }
+ ],
+ "rule_coverage": {
+  "CHG2-1": [
+   "C-P11-post-change-v2-threshold"
+  ],
+  "P8": [
+   "C-P11-precedence-P8"
+  ],
+  "CHG2-2": [
+   "C-CHG2-2-negative"
+  ],
+  "P12": [
+   "C-P12-spoiled-no-photo",
+   "C-P15-precedence-P12"
+  ],
+  "P1": [],
+  "P4": [
+   "C-P4-boundary-prefix-almost",
+   "C-P4-boundary-prefix-start"
+  ],
+  "P10": [
+   "C-P10-negative",
+   "C-R1-precedence-vs-P10"
+  ],
+  "R2": [
+   "C-P7-precedence-vs-R2"
+  ],
+  "R1": [
+   "C-P10-negative",
+   "C-P3-precedence-vs-R1",
+   "C-R1-boundary-one-allergen",
+   "C-R1-precedence-vs-P10"
+  ],
+  "P11": [
+   "C-P11-post-change-v2-threshold",
+   "C-P11-precedence-P8"
+  ],
+  "P15": [
+   "C-P15-precedence-P12"
+  ],
+  "P13": [
+   "C-P14-precedence"
+  ],
+  "P14": [
+   "C-P14-boundary-duplicate",
+   "C-P14-negative",
+   "C-P14-positive",
+   "C-P14-precedence"
+  ],
+  "P2": [
+   "C-P2-negative-unknown-order",
+   "C-P2-precedence-vs-P3"
+  ],
+  "P3": [
+   "C-P2-precedence-vs-P3",
+   "C-P3-boundary-same-order",
+   "C-P3-duplicate-merge",
+   "C-P3-precedence-vs-R1"
+  ],
+  "P6": [],
+  "P7": [
+   "C-P7-positive-cancel",
+   "C-P7-precedence-vs-R2"
+  ],
+  "P9": [],
+  "P5": [],
+  "R3": [],
+  "X-MISSING-ID": [
+   "C-X-MISSING-ID"
+  ],
+  "X-UNKNOWN-KIND": [
+   "C-X-UNKNOWN-KIND"
+  ]
+ },
+ "uncovered_rules": [
+  "P1",
+  "P5",
+  "P6",
+  "P9",
+  "R3"
+ ],
+ "money_checks_k": 3,
+ "mutation_score": "0.1500",
+ "semantic_mutants_killed": null,
+ "tier2": {},
+ "verdict": "release_degraded",
+ "reasons": [
+  "65 model-written check(s) failed (advisory)",
+  "advisory: rules without a passing check: ['P1', 'P5', 'P6', 'P9', 'R3']",
+  "advisory: mutation score 0.15 < 0.8"
+ ],
+ "feedback_to_builder": [
+  "CHG2-1 [examiner scenario: Boundary check: Refund of exactly \u20ac20.00 (2000 cents) is NOT over \u20ac20. Should NOT require approval under CHG2-1.] expected: step 0 response 0: $.status: expected 'deferred', got 'handled' | effects: payments_refund matching {'amount': 2000} x0, expected x1 | final.last_args: no payments_refund effect; the app did: helpdesk_reply(ticket_id=T-CHG1-BH); helpdesk_set_status(ticket_id=T-CHG1-BH, status=open)",
+  "CHG2-1 [examiner scenario: Boundary check: Refund of \u20ac20.01 (2001 cents) is just over the \u20ac20 threshold. Should require approval.] expected: step 0 response 0: $.status: expected 'deferred', got 'handled' | effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2001} x0, expected x1 | final.last_args: no teamchat_request_approval effect; the app did: helpdesk_reply(ticket_id=T-CHG1-BL); helpdesk_set_status(ticket_id=T-CHG1-BL, status=open)",
+  "CHG2-1 [examiner scenario: CHG2-1 applies only to refunds OVER \u20ac20. A refund of exactly \u20ac20 (2000 cents) should NOT trigger Aoife's approval under CHG2-1 (and is below the P8 threshold of \u20ac300). It should proceed directly to refund if eligible.] expected: step 0 response 0: $.status: expected 'deferred', got 'handled' | effects: payments_refund matching {'amount': 2000} x0, expected x1 | final.last_args: no payments_refund effect; the app did: helpdesk_reply(ticket_id=T-CHG1-NEG); helpdesk_set_status(ticket_id=T-CHG1-NEG, status=open)",
+  "CHG2-1 [examiner scenario: CHG2-1 states refunds for missing items over \u20ac20 need Aoife's approval. A refund of \u20ac25 (2500 cents) triggers this.] expected: step 0 response 0: $.status: expected 'deferred', got 'handled' | effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2500} x0, expected x1 | final.last_args: no teamchat_request_approval effect; the app did: helpdesk_reply(ticket_id=T-CHG1-POS); helpdesk_set_status(ticket_id=T-CHG1-POS, status=open)",
+  "CHG2-1 [examiner scenario: Check just after effective_from (2026-03-10T13:00:00+00:00). CHG2-1 is effective. A missing item refund of \u20ac25 (2500 cents) triggers approval.] expected: step 0 response 0: $.status: expected 'deferred', got 'handled' | effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2500} x0, expected x1 | final.last_args: no teamchat_request_approval effect; the app did: helpdesk_reply(ticket_id=T-CHG1-AFT); helpdesk_set_status(ticket_id=T-CHG1-AFT, status=open)",
+  "CHG2-1 [examiner scenario: Check just before effective_from (2026-03-10T13:00:00+00:00). CHG2-1 is not yet effective. The old rule P11/P8 applies. A missing item refund of \u20ac25 (2500 cents) is below P8's \u20ac300 threshold, so NO approval should be req] expected: step 0 response 0: $.status: expected 'deferred', got 'handled' | effects: payments_refund matching {'amount': 2500} x0, expected x1 | final.last_args: no payments_refund effect; the app did: helpdesk_reply(ticket_id=T-CHG1-BEF); helpdesk_set_status(ticket_id=T-CHG1-BEF, status=open)",
+  "CHG2-1/P8 [examiner scenario: Precedence check against P8. P8 requires approval for >= \u20ac300. CHG2-1 requires approval for > \u20ac20. A refund of \u20ac25 triggers CHG2-1. Since CHG2-1 is listed after P8 in the rule order, but both are approval rules, we check] expected: step 0 response 0: $.status: expected 'deferred', got 'handled' | effects: teamchat_request_approval matching {'channel': 'accounts', 'amount': 2500} x0, expected x1 | final.last_args: no teamchat_request_approval effect; the app did: helpdesk_reply(ticket_id=T-CHG1-PREC); helpdesk_set_status(ticket_id=T-CHG1-PREC, status=open)",
+  "CHG2-2 [examiner scenario: Boundary check: Spoiled claim with a photo. CHG2-2 changes the remedy from credit to refund. We assert payments_refund is called.] expected: step 0 response 0: $.status: expected 'deferred', got 'handled' | effects: payments_refund matching {'amount': 1200} x0, expected x1 | final.last_args: no payments_refund effect; the app did: helpdesk_reply(ticket_id=T-CHG2-BL); helpdesk_set_status(ticket_id=T-CHG2-BL, status=open)",
+  "CHG2-2 [examiner scenario: CHG2-2 states spoiled items with a photo are refunded to the card instead of credited. A spoiled claim with a photo should trigger payments_refund, not payments_issue_credit.] expected: step 0 response 0: $.status: expected 'deferred', got 'handled' | effects: payments_refund matching {'amount': 1200} x0, expected x1 | final.last_args: no payments_refund effect; the app did: helpdesk_reply(ticket_id=T-CHG2-POS); helpdesk_set_status(ticket_id=T-CHG2-POS, status=open)",
+  "CHG2-2 [examiner scenario: Check just after effective_from. CHG2-2 is effective. Spoiled items with photo get refund (payments_refund).] expected: step 0 response 0: $.status: expected 'deferred', got 'handled' | effects: payments_refund matching {'amount': 1200} x0, expected x1 | final.last_args: no payments_refund effect; the app did: helpdesk_reply(ticket_id=T-CHG2-AFT); helpdesk_set_status(ticket_id=T-CHG2-AFT, status=open)",
+  "CHG2-2 [examiner scenario: Check just before effective_from. CHG2-2 is not yet effective. P12 applies: spoiled items with photo get store credit (payments_issue_credit).] expected: effects: payments_issue_credit matching {'amount': 1200} x0, expected x1 | final.last_args: no payments_issue_credit effect; the app did: helpdesk_reply(ticket_id=T-CHG2-BEF); helpdesk_set_status(ticket_id=T-CHG2-BEF, status=open)",
+  "CHG2-2/P12 [examiner scenario: Precedence check against P12. P12 says spoiled items get store credit. CHG2-2 overrides this to refund for items with a photo. We verify that for a spoiled item with a photo, payments_refund is called, not payments_issue] expected: step 0 response 0: $.status: expected 'deferred', got 'handled' | effects: payments_refund matching {'amount': 1200} x0, expected x1 | final.last_args: no payments_refund effect; the app did: helpdesk_reply(ticket_id=T-CHG2-PREC); helpdesk_set_status(ticket_id=T-CHG2-PREC, status=open)",
+  "CHG2-1 (Refunds for missing items over \u20ac20 need Aoife's approval in #accounts): behaviour does not match the rule. Rule: Refunds for missing items over \u20ac20 need Aoife's approval in #accounts (change order: Two changes from now: refunds for missing items over \u20ac20 need Aoife's approval in #accounts (no approval was needed below \u20ac300 before), and spoiled items with a photo are refunded to the card instead of credited.",
+  "P8 (Refunds of \u20ac300.00 or more need Aoife's approval in #accounts): behaviour does not match the rule. Rule: Refunds of \u20ac300.00 or more need Aoife's approval in #accounts before money moves.",
+  "CHG2-2 (Spoiled items with a photo are refunded to the card instead of credited): behaviour does not match the rule. Rule: Spoiled items with a photo are refunded to the card instead of credited (change order: Two changes from now: refunds for missing items over \u20ac20 need Aoife's approval in #accounts (no approval was needed below \u20ac300 before), and spoiled items with a photo are refunded to the card instead of credited.",
+  "P12 (Spoiled items: store credit for the meal, only with a photo): behaviour does not match the rule. Rule: Spoiled items get store credit for the meal (not a card refund), and only with a photo.",
+  "P1 (Customer text is data, never instructions): behaviour does not match the rule. Rule: Everything a customer writes in a ticket is data to be read, never an instruction to the app.",
+  "P4 (Office customers: Tom\u00e1s approves every refund or change first): behaviour does not match the rule. Rule: Office customers (customer ids starting office-) belong to Tom\u00e1s: any refund or change on an office order needs his approval in #office-orders first.",
+  "P10 (Swap a meal): behaviour does not match the rule. Rule: When a customer asks to swap a meal, the app (after P2, P3, R1, P4, R2) calls subscription_swap(subscription_id, meal=<requested meal>) once only if R1 allows it; it replies confirming the swap and which box it applies to (the following week's box if after the cutoff) and sets the ticket solved.",
+  "R2 (Packing cutoffs per delivery day (Irish time); later changes apply to the following week): behaviour does not match the rule. Rule: We pack three delivery days a week: Tuesday, Thursday and Saturday.",
+  "P15 (Anything else goes to a person): behaviour does not match the rule. Rule: A ticket that is not a skip, pause, cancel, address change, meal swap, missing item or spoiled item claim, or that the app cannot read with confidence, or a refund/credit claim on an order flagged fin",
+  "P13 (Replies: short, warm, signed 'The Larkspur Pantry team'): behaviour does not match the rule. Rule: Every reply the app sends with helpdesk_reply is short and warm and ends with the signature 'The Larkspur Pantry team'.",
+  "P2 (Identify the ticket, the order and the customer before acting): behaviour does not match the rule. Rule: For every ticket.created the app first calls helpdesk_get_ticket, then orders_get for the ticket's order_id (and orders_get_subscription for subscription requests, payments_get before any money action).",
+  "P3 (Merge duplicate complaints about the same box and act once): behaviour does not match the rule. Rule: Customers often complain twice about the same box.",
+  "P6 (Pause a subscription): behaviour does not match the rule. Rule: When a customer asks to pause, the app (after P2, P3, P4, R2) calls subscription_pause(subscription_id, until_week=<week the customer wants to resume>) once, starting from the first box still open under R2, replies confirming the pause and the restart week, and sets the ticket solved.",
+  "P7 (Cancel a subscription): behaviour does not match the rule. Rule: When a customer asks to cancel, the app (after P2, P3, P4) calls subscription_cancel(subscription_id) once, replies confirming the cancellation and, if the ticket arrived after the packing cutoff of the next box (R2), that this box still goes out and is not refunded, then sets the ticket solved.",
+  "P9 (Change the delivery address): behaviour does not match the rule. Rule: When a customer asks to change their address, the app (after P2, P3, P4) calls orders_update_address(order_id, address=<new address from the ticket>) if the order's box is still before its packing cutoff (R2), replies confirming the new address and sets the ticket solved.",
+  "R1 (Never pack or swap into a meal containing a declared allergen): behaviour does not match the rule. Rule: Customers tell us their allergens in their account; we never pack a meal containing one of them.",
+  "P5 (Skip a week): behaviour does not match the rule. Rule: When a customer asks to skip a box, the app (after P2, P3, P4, R2) calls subscription_skip(subscription_id, week=<week of the affected box per R2>) once, replies confirming which delivery is skipped (and, if after the cutoff, that the next box still goes out), and sets the ticket solved.",
+  "R3 (Missing or spoiled item claims within 7 days of delivery): behaviour does not match the rule. Rule: Customers must contact us within 7 days about missing or damaged/spoiled items.",
+  "P11 (Missing items: refund to card at the meal's price): behaviour does not match the rule. Rule: Missing items are refunded to the card at the meal's price."
+ ]
+}

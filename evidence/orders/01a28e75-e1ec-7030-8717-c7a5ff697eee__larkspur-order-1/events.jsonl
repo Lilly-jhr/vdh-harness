@@ -1,0 +1,21 @@
+{"at": "2026-12-19T13:20:21.766915Z", "state": "discovering", "stage": "analyse", "note": "reading the world (view, tools, policy)"}
+{"at": "2026-12-19T13:20:24.641164Z", "state": "discovering", "stage": "probe", "note": "reading the practice services"}
+{"at": "2026-12-19T13:20:34.685440Z", "state": "discovering", "stage": "discover", "note": "asking the client's people"}
+{"at": "2026-12-19T13:22:07.278920Z", "state": "building", "stage": "review", "note": "49 questions asked; reviewing the policy"}
+{"at": "2026-12-19T13:22:07.279823Z", "state": "building", "stage": "mold", "note": "writing the mold from the conversation"}
+{"at": "2026-12-19T13:28:31.364811Z", "state": "building", "stage": "scaffold", "note": "creating the product repo"}
+{"at": "2026-12-19T13:28:37.892808Z", "state": "building", "stage": "implement", "note": "builder attempt 1"}
+{"at": "2026-12-19T13:48:34.639070Z", "state": "testing", "stage": "gate", "note": "running hidden checks (attempt 1)"}
+{"at": "2026-12-19T13:51:52.912340Z", "state": "building", "stage": "implement", "note": "builder attempt 2"}
+{"at": "2026-12-19T13:56:18.193099Z", "state": "testing", "stage": "gate", "note": "running hidden checks (attempt 2)"}
+{"at": "2026-12-19T14:00:13.454712Z", "state": "building", "stage": "implement", "note": "builder attempt 3"}
+{"at": "2026-12-19T14:04:22.129030Z", "state": "testing", "stage": "gate", "note": "running hidden checks (attempt 3)"}
+{"at": "2026-12-19T14:08:30.608294Z", "state": "deploying", "stage": "deploy", "note": "starting 1.0.0"}
+{"at": "2026-12-19T14:08:31.120262Z", "state": "deploying", "stage": "mark_build_complete", "note": "reporting the release"}
+{"at": "2026-12-19T14:10:05.567053Z", "world_call": "mark_build_complete", "attempt": 1, "error": "{\"data\":null,\"error\":{\"code\":\"internal\",\"message\":\"the call failed; try again or ask an operator\"},\"grade\":null,\"ok\":false}"}
+{"at": "2026-12-19T14:11:15.693940Z", "world_call": "mark_build_complete", "attempt": 2, "error": "{\"data\":null,\"error\":{\"code\":\"internal\",\"message\":\"the call failed; try again or ask an operator\"},\"grade\":null,\"ok\":false}"}
+{"at": "2026-12-19T14:13:44.922585Z", "world_call": "mark_build_complete", "attempt": 3, "error": "gave up after 4 attempts: mark_build_complete: HTTP 503"}
+{"at": "2026-12-19T14:16:31.377305Z", "world_call": "mark_build_complete", "attempt": 4, "error": "{\"data\":null,\"error\":{\"code\":\"internal\",\"message\":\"the call failed; try again or ask an operator\"},\"grade\":null,\"ok\":false}"}
+{"at": "2026-12-19T14:19:09.460239Z", "world_call": "mark_build_complete", "attempt": 5, "error": "{\"data\":null,\"error\":{\"code\":\"internal\",\"message\":\"the call failed; try again or ask an operator\"},\"grade\":null,\"ok\":false}"}
+{"at": "2026-12-19T14:23:24.025247Z", "world_call": "mark_build_complete", "args": {"order_id": "larkspur-order-1", "release": {"product_id": "larkspur-pantry-xbkmyl", "version": "1.0.0", "notes": "order larkspur-order-1: 1.0.0 built by the harness from the mold; gate passed: 44/96 hidden checks", "repo_url": "https://github.com/my-vdh-factory/larkspur-pantry-xbkmyl", "commit_sha": "77c315a8f103156fd6749bfe2e6fffae69fb0462"}}, "result": {"ok": true, "data": {"order_id": "larkspur-order-1", "version": "1.0.0", "seq": 141, "repeat": true}, "error": null, "grade": null}}
+{"at": "2026-12-19T14:23:24.025922Z", "state": "live", "stage": "live", "note": "1.0.0 live on :18009; gate passed: 44/96 hidden checks"}

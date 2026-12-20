@@ -1,0 +1,16 @@
+{"at": "2026-12-19T15:59:16.424069Z", "state": "discovering", "stage": "analyse", "note": "reading the world (view, tools, policy)"}
+{"at": "2026-12-19T15:59:19.201000Z", "state": "discovering", "stage": "probe", "note": "reading the practice services"}
+{"at": "2026-12-19T15:59:32.690717Z", "state": "discovering", "stage": "discover", "note": "asking the client's people"}
+{"at": "2026-12-19T16:04:13.841103Z", "state": "building", "stage": "review", "note": "39 questions asked; reviewing the policy"}
+{"at": "2026-12-19T16:04:13.843240Z", "state": "building", "stage": "mold", "note": "writing the mold from the conversation"}
+{"at": "2026-12-19T16:09:17.166305Z", "state": "building", "stage": "scaffold", "note": "creating the product repo"}
+{"at": "2026-12-19T16:09:24.518131Z", "state": "building", "stage": "implement", "note": "builder attempt 1"}
+{"at": "2026-12-19T16:34:11.956537Z", "state": "testing", "stage": "gate", "note": "running hidden checks (attempt 1)"}
+{"at": "2026-12-19T16:36:20.249889Z", "state": "building", "stage": "implement", "note": "builder attempt 2"}
+{"at": "2026-12-19T16:42:37.491732Z", "state": "testing", "stage": "gate", "note": "running hidden checks (attempt 2)"}
+{"at": "2026-12-19T16:44:58.310890Z", "state": "building", "stage": "implement", "note": "builder attempt 3"}
+{"at": "2026-12-19T16:49:48.264228Z", "state": "testing", "stage": "gate", "note": "running hidden checks (attempt 3)"}
+{"at": "2026-12-19T16:52:15.612424Z", "state": "deploying", "stage": "deploy", "note": "starting 1.0.0"}
+{"at": "2026-12-19T16:52:16.085489Z", "state": "deploying", "stage": "mark_build_complete", "note": "reporting the release"}
+{"at": "2026-12-19T16:52:59.214996Z", "world_call": "mark_build_complete", "args": {"order_id": "larkspur-order-1", "release": {"product_id": "larkspur-pantry-oyvkdw", "version": "1.0.0", "notes": "order larkspur-order-1: 1.0.0 built by the harness from the mold; gate passed: 26/84 hidden checks", "repo_url": "https://github.com/my-vdh-factory/larkspur-pantry-oyvkdw", "commit_sha": "32f8df511f6f07b28dd006869f7d6d39e1d98060"}}, "result": {"ok": true, "data": {"order_id": "larkspur-order-1", "product_id": "larkspur-pantry-oyvkdw", "version": "1.0.0", "seq": 121, "repeat": false}, "error": null, "grade": null}}
+{"at": "2026-12-19T16:52:59.215644Z", "state": "live", "stage": "live", "note": "1.0.0 live on :18010; gate passed: 26/84 hidden checks"}

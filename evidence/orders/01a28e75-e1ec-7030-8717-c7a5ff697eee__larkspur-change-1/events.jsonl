@@ -1,0 +1,13 @@
+{"at": "2026-12-19T14:30:14.949634Z", "state": "building", "stage": "change.classify", "note": "mapping the change onto the rules"}
+{"at": "2026-12-19T14:30:18.984347Z", "state": "deploying", "stage": "deploy", "note": "starting 1.1.0 beside 1.0.0"}
+{"at": "2026-12-19T14:30:19.398500Z", "state": "deploying", "stage": "report_change_live", "note": "1.1.0 serving; reporting"}
+{"at": "2026-12-19T14:30:20.621070Z", "world_call": "report_change_live", "args": {"order_id": "larkspur-change-1", "version": "1.1.0", "commit_sha": "5dd7393222ef59d7551953b023f7a6439e782e2c"}, "result": {"ok": true, "data": {"order_id": "larkspur-change-1", "version": "1.1.0", "seq": 1572}, "error": null, "grade": null}}
+{"at": "2026-12-19T14:30:20.621782Z", "state": "live", "stage": "live", "note": "1.1.0 live"}
+{"at": "2026-12-19T14:44:31.065212Z", "state": "deploying", "stage": "report_change_live", "note": "1.1.1 serving; reporting"}
+{"at": "2026-12-19T14:46:05.017764Z", "world_call": "report_change_live", "attempt": 1, "error": "{\"data\":null,\"error\":{\"code\":\"internal\",\"message\":\"the call failed; try again or ask an operator\"},\"grade\":null,\"ok\":false}"}
+{"at": "2026-12-19T14:47:04.448569Z", "world_call": "report_change_live", "attempt": 2, "error": "{\"data\":null,\"error\":{\"code\":\"internal\",\"message\":\"the call failed; try again or ask an operator\"},\"grade\":null,\"ok\":false}"}
+{"at": "2026-12-19T14:48:05.657357Z", "world_call": "report_change_live", "attempt": 3, "error": "{\"data\":null,\"error\":{\"code\":\"internal\",\"message\":\"the call failed; try again or ask an operator\"},\"grade\":null,\"ok\":false}"}
+{"at": "2026-12-19T14:51:35.041538Z", "world_call": "report_change_live", "attempt": 4, "error": "{\"data\":null,\"error\":{\"code\":\"internal\",\"message\":\"the call failed; try again or ask an operator\"},\"grade\":null,\"ok\":false}"}
+{"at": "2026-12-19T14:54:30.102851Z", "world_call": "report_change_live", "attempt": 5, "error": "{\"data\":null,\"error\":{\"code\":\"internal\",\"message\":\"the call failed; try again or ask an operator\"},\"grade\":null,\"ok\":false}"}
+{"at": "2026-12-19T14:57:39.021539Z", "world_call": "report_change_live", "attempt": 6, "error": "{\"data\":null,\"error\":{\"code\":\"internal\",\"message\":\"the call failed; try again or ask an operator\"},\"grade\":null,\"ok\":false}"}
+{"at": "2026-12-19T15:00:07.991204Z", "world_call": "report_change_live", "attempt": 7, "error": "{\"data\":null,\"error\":{\"code\":\"internal\",\"message\":\"the call failed; try again or ask an operator\"},\"grade\":null,\"ok\":false}"}

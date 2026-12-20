@@ -87,7 +87,14 @@ OpenRouter reports (`gateway_reported`).
 | `RELEASES.md` | each release: version, commit, time, Sim Hours run |
 | `RESULTS.md` | cost and time per stage, per order and per delivery; routing changes |
 | `CLAIMS.md` | claims with their files, known gaps, a note to a client |
-| `docs/run-01a28e75-…otel.json` | Sim Hours replay of the first graded Friday run |
+| `molds/<product>/<version>/` | the mold (`mold.json`, `MOLD.md`) of every released Friday version; a change adds a dated rule set |
+| `evidence/orders/<order>/` | each Friday order's progress events, change plan, mold and the mold stage's inputs (order, request, view, tools, policy pages, samples, conversation) |
+| `evidence/products/<product>/` | the live app's per-ticket traces, its `state.db` answers, its model calls, and every gate result with per-check trials |
+| `evidence/harness_db/` | the harness database's orders, products, versions and routes (RELEASES.md rows marked "harness.db") |
+| `scripts/collect_evidence.py` | copies the above from the harness's work directory; `scripts/operator/` holds the two scripts the operator ran by hand |
+
+The Sim Hours replay exports (`docs/run-*.atif.json` / `.otel.json`) are kept out of git by choice; each one can be
+downloaded from its run's debrief. The checks live in a separate repo, `Lilly-jhr/vdh-checks` (DESIGN.md).
 
 ## Credits
 

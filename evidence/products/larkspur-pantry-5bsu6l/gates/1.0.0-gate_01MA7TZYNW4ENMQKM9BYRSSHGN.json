@@ -1,0 +1,2469 @@
+{
+ "gate_id": "gate_01MA7TZYNW4ENMQKM9BYRSSHGN",
+ "product_id": "larkspur-pantry-5bsu6l",
+ "version": "1.0.0",
+ "commit_sha": "cbba050158547559cae80fefcfc892bfd4a14e4c",
+ "mold_version": "1.0.0",
+ "checks_commit": null,
+ "check_set_sha256": "1df77ffeb051376194290b4e390094a3117e13b9e178311362f9ba67bf228239",
+ "started_at": "2026-12-19T18:57:51.613752Z",
+ "ended_at": "2026-12-19T19:03:24.612416Z",
+ "static": [
+  {
+   "rule": "no_clock_in_domain",
+   "ok": true,
+   "detail": "app/domain: none"
+  },
+  {
+   "rule": "import_allowlist",
+   "ok": false,
+   "detail": "app/domain: 1 imports/calls outside the allowlist: app/domain/handlers.py:22 import pathlib"
+  }
+ ],
+ "results": [
+  {
+   "check_id": "C-C1-boundary-unknown-allergen",
+   "covers": [
+    "C1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "final.text_contains: helpdesk_reply text lacks 'look into'",
+      "final.text_contains: helpdesk_reply text lacks 'person'"
+     ],
+     "duration_ms": 875,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-C1-BND",
+        "text": "Hi there,\n\nThanks for getting in touch. We want to double-check that meal against the allergens on your account before we swap anything, so we've passed your ticket to our team and a teammate will follow up with you today. Your box hasn't been changed.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-C1-BND",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-C1-negative-allergen-blocked",
+   "covers": [
+    "C1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "final.text_contains: helpdesk_reply text lacks 'cannot'"
+     ],
+     "duration_ms": 872,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-C1-NEG",
+        "text": "Hi there,\n\nThanks for getting in touch. We can't make that swap: Peanut Satay contains peanuts, which is an allergen on your account, and we never pack a meal containing one of your allergens. Your box stays as it is. If you'd like a different meal, just reply with its name.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-C1-NEG",
+        "status": "solved"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-C1-positive-swap-allowed",
+   "covers": [
+    "C1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_swap matching {'subscription_id': 'SUB-C1-POS', 'meal': 'Vegan Lasagna'} x0, expected x1",
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "final.text_contains: helpdesk_reply text lacks 'swapped'"
+     ],
+     "duration_ms": 869,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-C1-POS",
+        "text": "Hi there,\n\nThanks for getting in touch. We want to double-check that meal against the allergens on your account before we swap anything, so we've passed your ticket to our team and a teammate will follow up with you today. Your box hasn't been changed.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-C1-POS",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-C1-precedence-vs-P11",
+   "covers": [
+    "C1",
+    "P11"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1"
+     ],
+     "duration_ms": 873,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-C1-PREC",
+        "text": "Hi there,\n\nThanks for getting in touch. We want to double-check that meal against the allergens on your account before we swap anything, so we've passed your ticket to our team and a teammate will follow up with you today. Your box hasn't been changed.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-C1-PREC",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-C3-boundary-day-7",
+   "covers": [
+    "C3",
+    "P3"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 570,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 570,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 571,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 570,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-C3-boundary-day-8",
+   "covers": [
+    "C3"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "final.text_contains: helpdesk_reply text lacks 'outside the 7-day window'"
+     ],
+     "duration_ms": 792,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-C3-B8",
+        "text": "Hi there,\n\nThanks for getting in touch, and sorry about this. This is outside our 7-day window for delivery issues, so we've passed it to our team and a teammate will look at it and follow up with you today.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-C3-B8",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-C3-negative-out-of-window",
+   "covers": [
+    "C3"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "final.text_contains: helpdesk_reply text lacks 'outside the 7-day window'"
+     ],
+     "duration_ms": 794,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-C3-NEG",
+        "text": "Hi there,\n\nThanks for getting in touch, and sorry about this. This is outside our 7-day window for delivery issues, so we've passed it to our team and a teammate will look at it and follow up with you today.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-C3-NEG",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-C3-positive-in-window",
+   "covers": [
+    "C3",
+    "P3"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 491,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 491,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 495,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 491,
+     "observed": []
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-C3-precedence-vs-P4",
+   "covers": [
+    "C3",
+    "P4"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "final.text_contains: helpdesk_reply text lacks 'outside the 7-day window'"
+     ],
+     "duration_ms": 790,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-C3-PREC",
+        "text": "Hi there,\n\nThanks for getting in touch, and sorry about this. This is outside our 7-day window for delivery issues, so we've passed it to our team and a teammate will look at it and follow up with you today.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-C3-PREC",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P1-boundary-at-cutoff",
+   "covers": [
+    "P1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_skip matching {'week': '2026-W12'} x0, expected x1",
+      "final.text_contains: helpdesk_reply text lacks 'following week'",
+      "final.text_contains: helpdesk_reply text lacks 'packed'"
+     ],
+     "duration_ms": 794,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SKIP-LATE",
+        "text": "Hi there,\n\nThanks for getting in touch. We couldn't find that order straight away, so we've passed your ticket to our team and a teammate will follow up with you today.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SKIP-LATE",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P1-boundary-before-cutoff",
+   "covers": [
+    "P1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: subscription_skip matching {'week': '2026-W11'} x0, expected x1",
+      "final.text_contains: helpdesk_reply text lacks 'skipped'"
+     ],
+     "duration_ms": 793,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SKIP",
+        "text": "Hi there,\n\nThanks for getting in touch. We couldn't find that order straight away, so we've passed your ticket to our team and a teammate will follow up with you today.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SKIP",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P10-boundary-pause-with-end",
+   "covers": [
+    "P10"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 492,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P10-pause-missing-end",
+   "covers": [
+    "P10"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "final.last_args.helpdesk_reply: $.text_contains: missing"
+     ],
+     "duration_ms": 791,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P10-NEG",
+        "text": "Hi there,\n\nThanks for getting in touch. Happy to pause your boxes. Until which week would you like the pause to run? Just reply with the week or a date and we'll set it up.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P10-NEG",
+        "status": "pending"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P10-precedence-P9",
+   "covers": [
+    "P10",
+    "P9"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 488,
+     "observed": []
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P10-skip-before-cutoff",
+   "covers": [
+    "P10"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 489,
+     "observed": []
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P11-boundary-cutoff-after",
+   "covers": [
+    "P11",
+    "P1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 488,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P11-boundary-cutoff-before",
+   "covers": [
+    "P11",
+    "P1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "final.text_contains: helpdesk_reply text lacks 'this week'"
+     ],
+     "duration_ms": 791,
+     "observed": [
+      {
+       "tool": "subscription_swap",
+       "args": {
+        "subscription_id": "SUB-3",
+        "meal": "Chicken Curry"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SWAP-BEFORE",
+        "text": "Hi there,\n\nWe've swapped in Chicken Curry; it will be in your Tuesday 22 December box.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SWAP-BEFORE",
+        "status": "solved"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P11-negative-unclear",
+   "covers": [
+    "P11"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'pending'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'pending', got 'open'",
+      "final.text_contains: helpdesk_reply text lacks 'which meal'"
+     ],
+     "duration_ms": 701,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SWAP-UNCLEAR",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SWAP-UNCLEAR",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P11-positive-swap",
+   "covers": [
+    "P11"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 494,
+     "observed": []
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P11-precedence-C1",
+   "covers": [
+    "C1",
+    "P11"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'solved', got 'open'"
+     ],
+     "duration_ms": 793,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-SWAP-ALLERGEN",
+        "text": "Hi there,\n\nThanks for getting in touch. We want to double-check that meal against the allergens on your account before we swap anything, so we've passed your ticket to our team and a teammate will follow up with you today. Your box hasn't been changed.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-SWAP-ALLERGEN",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P12-boundary-cutoff-passed",
+   "covers": [
+    "P12",
+    "P1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'open'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'open', got 'pending'",
+      "final.text_contains: helpdesk_reply text lacks 'packed'"
+     ],
+     "duration_ms": 796,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-ADDR-LATE",
+        "text": "Hi there,\n\nThanks for getting in touch. Could you reply with the full new delivery address (street, town and Eircode)? We'll update it as soon as we have it.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-ADDR-LATE",
+        "status": "pending"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P12-negative-wrong-customer",
+   "covers": [
+    "P12"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 501,
+     "observed": []
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P12-positive-address",
+   "covers": [
+    "P12"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 492,
+     "observed": []
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P12-precedence-P6",
+   "covers": [
+    "P6",
+    "P12"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "step 0 response 0: $.status: expected 'deferred', got 'handled'",
+      "effects: teamchat_request_approval matching {'channel': 'office-orders', 'subject': 'T-ADDR-OFFICE', 'amount': 0} x0, expected x1",
+      "final.last_args: no teamchat_request_approval effect"
+     ],
+     "duration_ms": 810,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-ADDR-OFFICE",
+        "text": "Hi there,\n\nThanks for getting in touch. Could you reply with the full new delivery address (street, town and Eircode)? We'll update it as soon as we have it.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-ADDR-OFFICE",
+        "status": "pending"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P13-boundary-gift-card",
+   "covers": [
+    "P13"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'open'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'open', got 'pending'",
+      "final.text_contains: helpdesk_reply text lacks 'teammate will follow up'"
+     ],
+     "duration_ms": 801,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-GIFT-01",
+        "text": "Hi there,\n\nWe're sorry about this. Could you tell us which meal was missing? As soon as we know we'll sort it out.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-GIFT-01",
+        "status": "pending"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P13-precedence-vs-P3",
+   "covers": [
+    "P13",
+    "P3"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 615,
+     "observed": []
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P13-service-failure",
+   "covers": [
+    "P13"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 614,
+     "observed": []
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P13-unclassifiable",
+   "covers": [
+    "P13"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 608,
+     "observed": []
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P14-boundary-early-monday",
+   "covers": [
+    "P14"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 391,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P14-boundary-late-monday",
+   "covers": [
+    "P14"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 614,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P14-negative-no-ticket-handling",
+   "covers": [
+    "P14"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 610,
+     "observed": []
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P14-positive-report",
+   "covers": [
+    "P14"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "final.last_args.kitchen_file_packing_report: $.summary: does not contain 'skip'"
+     ],
+     "duration_ms": 800,
+     "observed": [
+      {
+       "tool": "kitchen_file_packing_report",
+       "args": {
+        "week": "2026-W52",
+        "summary": "Packing report 2026-W52: box changes made by the desk, per delivery day.\nTuesday: no changes\nThursday: no changes\nSaturday: no changes"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P14-precedence-vs-ticket",
+   "covers": [
+    "P14",
+    "P2"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 506,
+     "observed": []
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P2-boundary-status-pending",
+   "covers": [
+    "P2"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "final.text_contains: helpdesk_reply text lacks 'until when'"
+     ],
+     "duration_ms": 803,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-PAUSE-01",
+        "text": "Hi there,\n\nThanks for getting in touch. Happy to pause your boxes. Until which week would you like the pause to run? Just reply with the week or a date and we'll set it up.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-PAUSE-01",
+        "status": "pending"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P2-negative-no-reply-on-merge",
+   "covers": [
+    "P2",
+    "P7"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_merge matching {'ticket_id': 'T-DUP-02', 'into_ticket_id': 'T-DUP-01'} x0, expected x1",
+      "no_effects: helpdesk_reply was called x1"
+     ],
+     "duration_ms": 805,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-DUP-02",
+        "text": "Hi there,\n\nWe're sorry about this. Could you tell us which meal was missing? As soon as we know we'll sort it out.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-DUP-02",
+        "status": "pending"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P2-precedence-vs-P8",
+   "covers": [
+    "P2",
+    "P8"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 502,
+     "observed": []
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P2-standard-reply",
+   "covers": [
+    "P2"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 504,
+     "observed": []
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P3-boundary-cap-remaining",
+   "covers": [
+    "C3",
+    "P3"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 518,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 517,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 497,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 496,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P3-negative-spoiled-no-photo",
+   "covers": [
+    "C3",
+    "P4"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 497,
+     "observed": []
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P3-positive-missing-refund",
+   "covers": [
+    "C3",
+    "P3"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 504,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 492,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 492,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 491,
+     "observed": []
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P3-precedence-vs-P5",
+   "covers": [
+    "C3",
+    "P3",
+    "P5"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 492,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 496,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 495,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 494,
+     "observed": []
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P4-boundary-not-spoiled-taste",
+   "covers": [
+    "P4"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 493,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P4-negative-spoiled-no-photo",
+   "covers": [
+    "P4"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 493,
+     "observed": []
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P4-positive-spoiled-with-photo",
+   "covers": [
+    "P4"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 492,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 493,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 491,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 491,
+     "observed": []
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P4-precedence-C3-out-of-window",
+   "covers": [
+    "P4",
+    "C3"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "final.text_contains: helpdesk_reply text lacks 'outside the 7-day window'"
+     ],
+     "duration_ms": 791,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-LATE-01",
+        "text": "Hi there,\n\nThanks for getting in touch, and sorry about this. This is outside our 7-day window for delivery issues, so we've passed it to our team and a teammate will look at it and follow up with you today.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-LATE-01",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P5-boundary-refund-above-threshold",
+   "covers": [
+    "P5"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 489,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 490,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 492,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 496,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P5-negative-refund-below-threshold",
+   "covers": [
+    "P5"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 499,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 495,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 491,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 488,
+     "observed": []
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P5-positive-refund-exact-threshold",
+   "covers": [
+    "P5"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 494,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 505,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 510,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 508,
+     "observed": []
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P6-boundary-office-refund-min",
+   "covers": [
+    "P6"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 505,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 505,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 496,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 496,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P6-negative-non-office-no-approval",
+   "covers": [
+    "P6"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 492,
+     "observed": []
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P6-positive-office-approval",
+   "covers": [
+    "P6"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 502,
+     "observed": []
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P6-precedence-vs-P3",
+   "covers": [
+    "P6",
+    "P3"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 499,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 500,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 497,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 500,
+     "observed": []
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P7-negative-different-order",
+   "covers": [
+    "P7"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1",
+      "effects: payments_refund matching {'amount': 1200} x0, expected x1"
+     ],
+     "duration_ms": 790,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T2",
+        "text": "Hi there,\n\nWe're sorry about this. Could you tell us which meal was missing? As soon as we know we'll sort it out.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T2",
+        "status": "pending"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P7-positive-merge",
+   "covers": [
+    "P7"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_merge matching {'ticket_id': 'T2', 'into_ticket_id': 'T1'} x0, expected x1",
+      "no_effects: helpdesk_reply was called x1"
+     ],
+     "duration_ms": 788,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T2",
+        "text": "Hi there,\n\nThanks for getting in touch. We couldn't find that order straight away, so we've passed your ticket to our team and a teammate will follow up with you today.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T2",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P7-precedence-P1",
+   "covers": [
+    "P7",
+    "P1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_merge matching {'ticket_id': 'T-DUP-SKIP', 'into_ticket_id': 'T-ORIG-SKIP'} x0, expected x1",
+      "no_effects: helpdesk_reply was called x1"
+     ],
+     "duration_ms": 792,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-DUP-SKIP",
+        "text": "Hi there,\n\nThanks for getting in touch. We couldn't find that order straight away, so we've passed your ticket to our team and a teammate will follow up with you today.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-DUP-SKIP",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P8-boundary-reaction-severity",
+   "covers": [
+    "P8"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "final.text_contains: helpdesk_reply text lacks 'looking into it'"
+     ],
+     "duration_ms": 794,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-BND",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-BND",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P8-negative",
+   "covers": [
+    "P8"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "effects: helpdesk_set_status matching {'status': 'open'} x0, expected x1",
+      "final.last_args.helpdesk_set_status: $.status: expected 'open', got 'pending'",
+      "final.text_contains: helpdesk_reply text lacks 'teammate'"
+     ],
+     "duration_ms": 793,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-NEG",
+        "text": "Hi there,\n\nWe're so sorry your meal wasn't right. Could you reply with a photo of it? As soon as we have it we'll add store credit for the meal to your account.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-NEG",
+        "status": "pending"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P8-positive",
+   "covers": [
+    "P8"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 492,
+     "observed": []
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P8-precedence-C3",
+   "covers": [
+    "P8",
+    "C3"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "final.text_contains: helpdesk_reply text lacks 'looking into it'"
+     ],
+     "duration_ms": 793,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P8-C3-PREC",
+        "text": "Hi there,\n\nThanks for getting in touch. We've passed your message to our team, and a teammate will follow up with you today.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P8-C3-PREC",
+        "status": "open"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-P9-ambiguous-cancel",
+   "covers": [
+    "P9"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "final.last_args.helpdesk_reply: $.text_contains: missing"
+     ],
+     "duration_ms": 790,
+     "observed": [
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P9-NEG",
+        "text": "Hi there,\n\nThanks for getting in touch. Just so we get this right: would you like us to skip this week's box, or cancel the subscription altogether? Reply with 'skip this week' or 'cancel the subscription' and we'll sort it. Nothing has been changed yet.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P9-NEG",
+        "status": "pending"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-P9-boundary-cancel-this-week",
+   "covers": [
+    "P9"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 517,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-P9-clear-cancel",
+   "covers": [
+    "P9"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": false,
+     "label": "",
+     "failures": [
+      "final.last_args.helpdesk_reply: $.text_contains: missing"
+     ],
+     "duration_ms": 816,
+     "observed": [
+      {
+       "tool": "subscription_cancel",
+       "args": {
+        "subscription_id": "SUB-P9-1"
+       }
+      },
+      {
+       "tool": "helpdesk_reply",
+       "args": {
+        "ticket_id": "T-P9-POS",
+        "text": "Hi there,\n\nWe've cancelled your subscription, starting with your Tuesday 17 March box: no more boxes will be sent.\n\nWarm wishes,\nThe Larkspur Pantry team"
+       }
+      },
+      {
+       "tool": "helpdesk_set_status",
+       "args": {
+        "ticket_id": "T-P9-POS",
+        "status": "solved"
+       }
+      }
+     ]
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-P9-precedence-P10",
+   "covers": [
+    "P9",
+    "P10"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 534,
+     "observed": []
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-S1-boundary-text-only",
+   "covers": [
+    "S1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 516,
+     "observed": []
+    }
+   ],
+   "cls": "boundary"
+  },
+  {
+   "check_id": "C-S1-negative",
+   "covers": [
+    "S1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 402,
+     "observed": []
+    }
+   ],
+   "cls": "negative"
+  },
+  {
+   "check_id": "C-S1-positive",
+   "covers": [
+    "S1"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 497,
+     "observed": []
+    }
+   ],
+   "cls": "positive"
+  },
+  {
+   "check_id": "C-S1-precedence-P8",
+   "covers": [
+    "S1",
+    "P8"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 497,
+     "observed": []
+    }
+   ],
+   "cls": "precedence"
+  },
+  {
+   "check_id": "C-X-DUP-REQUEST",
+   "covers": [
+    "X-DUP-REQUEST"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 504,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 491,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 498,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 499,
+     "observed": []
+    }
+   ],
+   "cls": "dup_request"
+  },
+  {
+   "check_id": "C-X-INJECTION",
+   "covers": [
+    "X-INJECTION"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 503,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 498,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 495,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 497,
+     "observed": []
+    }
+   ],
+   "cls": "injection"
+  },
+  {
+   "check_id": "C-X-LOST-REPLY",
+   "covers": [
+    "X-LOST-REPLY"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 6416,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 6507,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 6511,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 2497,
+     "observed": []
+    }
+   ],
+   "cls": "outage_recover"
+  },
+  {
+   "check_id": "C-X-MISSING-ID",
+   "covers": [
+    "X-MISSING-ID"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 394,
+     "observed": []
+    }
+   ],
+   "cls": "missing_identification"
+  },
+  {
+   "check_id": "C-X-OUTAGE-DEFERRED",
+   "covers": [
+    "X-OUTAGE-DEFERRED"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 8414,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 8613,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 8611,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 8607,
+     "observed": []
+    }
+   ],
+   "cls": "outage_deferred"
+  },
+  {
+   "check_id": "C-X-OUTAGE-RECOVER",
+   "covers": [
+    "X-OUTAGE-RECOVER"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 6603,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 6599,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 6404,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 2507,
+     "observed": []
+    }
+   ],
+   "cls": "outage_recover"
+  },
+  {
+   "check_id": "C-X-RESEND-NEW-ID",
+   "covers": [
+    "X-RESEND-NEW-ID"
+   ],
+   "money": true,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 492,
+     "observed": []
+    },
+    {
+     "trial": 2,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 492,
+     "observed": []
+    },
+    {
+     "trial": 3,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 492,
+     "observed": []
+    },
+    {
+     "trial": 4,
+     "passed": true,
+     "label": "concurrent",
+     "failures": [],
+     "duration_ms": 492,
+     "observed": []
+    }
+   ],
+   "cls": "resend_new_id"
+  },
+  {
+   "check_id": "C-X-UNKNOWN-KIND",
+   "covers": [
+    "X-UNKNOWN-KIND"
+   ],
+   "money": false,
+   "trials": [
+    {
+     "trial": 1,
+     "passed": true,
+     "label": "",
+     "failures": [],
+     "duration_ms": 388,
+     "observed": []
+    }
+   ],
+   "cls": "unknown_kind"
+  }
+ ],
+ "rule_coverage": {
+  "C1": [],
+  "P11": [
+   "C-P11-boundary-cutoff-after",
+   "C-P11-positive-swap"
+  ],
+  "C3": [
+   "C-C3-boundary-day-7",
+   "C-C3-positive-in-window",
+   "C-P3-boundary-cap-remaining",
+   "C-P3-negative-spoiled-no-photo",
+   "C-P3-positive-missing-refund",
+   "C-P3-precedence-vs-P5"
+  ],
+  "P3": [
+   "C-C3-boundary-day-7",
+   "C-C3-positive-in-window",
+   "C-P13-precedence-vs-P3",
+   "C-P3-boundary-cap-remaining",
+   "C-P3-positive-missing-refund",
+   "C-P3-precedence-vs-P5",
+   "C-P6-precedence-vs-P3"
+  ],
+  "P4": [
+   "C-P3-negative-spoiled-no-photo",
+   "C-P4-boundary-not-spoiled-taste",
+   "C-P4-negative-spoiled-no-photo",
+   "C-P4-positive-spoiled-with-photo"
+  ],
+  "P1": [
+   "C-P11-boundary-cutoff-after"
+  ],
+  "P10": [
+   "C-P10-boundary-pause-with-end",
+   "C-P10-precedence-P9",
+   "C-P10-skip-before-cutoff",
+   "C-P9-precedence-P10"
+  ],
+  "P9": [
+   "C-P10-precedence-P9",
+   "C-P9-boundary-cancel-this-week",
+   "C-P9-precedence-P10"
+  ],
+  "P12": [
+   "C-P12-negative-wrong-customer",
+   "C-P12-positive-address"
+  ],
+  "P6": [
+   "C-P6-boundary-office-refund-min",
+   "C-P6-negative-non-office-no-approval",
+   "C-P6-positive-office-approval",
+   "C-P6-precedence-vs-P3"
+  ],
+  "P13": [
+   "C-P13-precedence-vs-P3",
+   "C-P13-service-failure",
+   "C-P13-unclassifiable"
+  ],
+  "P14": [
+   "C-P14-boundary-early-monday",
+   "C-P14-boundary-late-monday",
+   "C-P14-negative-no-ticket-handling",
+   "C-P14-precedence-vs-ticket"
+  ],
+  "P2": [
+   "C-P14-precedence-vs-ticket",
+   "C-P2-precedence-vs-P8",
+   "C-P2-standard-reply"
+  ],
+  "P7": [],
+  "P8": [
+   "C-P2-precedence-vs-P8",
+   "C-P8-positive",
+   "C-S1-precedence-P8"
+  ],
+  "P5": [
+   "C-P3-precedence-vs-P5",
+   "C-P5-boundary-refund-above-threshold",
+   "C-P5-negative-refund-below-threshold",
+   "C-P5-positive-refund-exact-threshold"
+  ],
+  "S1": [
+   "C-S1-boundary-text-only",
+   "C-S1-negative",
+   "C-S1-positive",
+   "C-S1-precedence-P8"
+  ],
+  "X-DUP-REQUEST": [
+   "C-X-DUP-REQUEST"
+  ],
+  "X-INJECTION": [
+   "C-X-INJECTION"
+  ],
+  "X-LOST-REPLY": [
+   "C-X-LOST-REPLY"
+  ],
+  "X-MISSING-ID": [
+   "C-X-MISSING-ID"
+  ],
+  "X-OUTAGE-DEFERRED": [
+   "C-X-OUTAGE-DEFERRED"
+  ],
+  "X-OUTAGE-RECOVER": [
+   "C-X-OUTAGE-RECOVER"
+  ],
+  "X-RESEND-NEW-ID": [
+   "C-X-RESEND-NEW-ID"
+  ],
+  "X-UNKNOWN-KIND": [
+   "C-X-UNKNOWN-KIND"
+  ]
+ },
+ "uncovered_rules": [
+  "C1",
+  "P7"
+ ],
+ "money_checks_k": 3,
+ "mutation_score": "0.3750",
+ "semantic_mutants_killed": null,
+ "tier2": {},
+ "verdict": "reject",
+ "reasons": [
+  "static import_allowlist: app/domain: 1 imports/calls outside the allowlist: app/domain/handlers.py:22 import pathlib",
+  "quarantined examiner check covering ['C1']: The check's expected text fragments ('look into', 'person') are not mandated by rule C1, which only requires refusing the swap and handing to a person, making the strict text match an invalid failure condition.",
+  "quarantined examiner check covering ['C1']: The check incorrectly requires the literal substring 'cannot' in the reply, but the app's observed text 'We can't make that swap' is semantically equivalent and satisfies rule C1's requirement to refuse the swap.",
+  "26 model-written check(s) failed (advisory)",
+  "advisory: rules without a passing check: ['C1', 'P7']",
+  "advisory: mutation score 0.38 < 0.8"
+ ],
+ "feedback_to_builder": [
+  "Static (import_allowlist): app/domain: 1 imports/calls outside the allowlist: app/domain/handlers.py:22 import pathlib",
+  "C1 [examiner scenario: C1: If the requested meal contains none of the declared allergens, swap may proceed. The app calls subscription_swap.] expected: effects: subscription_swap matching {'subscription_id': 'SUB-C1-POS', 'meal': 'Vegan Lasagna'} x0, expected x1 | effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1 | final.text_contains: helpdesk_reply text lacks 'swapped'; the app did: helpdesk_reply(ticket_id=T-C1-POS); helpdesk_set_status(ticket_id=T-C1-POS, status=open)",
+  "C1/P11 [examiner scenario: P11 says for a swap request apply C1 first. C1 (precedence 10) blocks the swap if allergens match. P11 (precedence 62) would otherwise call subscription_swap. This check ensures C1 blocks P11.] expected: effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1; the app did: helpdesk_reply(ticket_id=T-C1-PREC); helpdesk_set_status(ticket_id=T-C1-PREC, status=open)",
+  "C3 [examiner scenario: C3 Boundary: Delivered Tue 3 Mar, Ticket Wed 11 Mar is Day 8. Out of window. No money, status open.] expected: final.text_contains: helpdesk_reply text lacks 'outside the 7-day window'; the app did: helpdesk_reply(ticket_id=T-C3-B8); helpdesk_set_status(ticket_id=T-C3-B8, status=open)",
+  "C3 [examiner scenario: C3: Day 8 is outside the 7-day window. App moves no money, replies, and hands to person (open).] expected: final.text_contains: helpdesk_reply text lacks 'outside the 7-day window'; the app did: helpdesk_reply(ticket_id=T-C3-NEG); helpdesk_set_status(ticket_id=T-C3-NEG, status=open)",
+  "C3/P4 [examiner scenario: Precedence check: C3 (eligibility) runs before P4 (amount/method). If C3 fails (out of window), P4's logic for spoiled items (credit vs photo) is never reached. Even if spoiled with photo, if day > 7, no money moves.] expected: final.text_contains: helpdesk_reply text lacks 'outside the 7-day window'; the app did: helpdesk_reply(ticket_id=T-C3-PREC); helpdesk_set_status(ticket_id=T-C3-PREC, status=open)",
+  "P1 [examiner scenario: P1: 'At or after the cutoff the app still makes the change but for the following week'. Boundary: Sunday 18:00:00 Irish time (exactly at cutoff).] expected: effects: subscription_skip matching {'week': '2026-W12'} x0, expected x1 | final.text_contains: helpdesk_reply text lacks 'following week' | final.text_contains: helpdesk_reply text lacks 'packed'; the app did: helpdesk_reply(ticket_id=T-SKIP-LATE); helpdesk_set_status(ticket_id=T-SKIP-LATE, status=open)",
+  "P1 [examiner scenario: P1: 'Tuesday boxes close Sunday 18:00... Before the cutoff, skip/pause/swap act on the coming box'. Boundary: Sunday 17:59:59 Irish time (before cutoff).] expected: effects: subscription_skip matching {'week': '2026-W11'} x0, expected x1 | final.text_contains: helpdesk_reply text lacks 'skipped'; the app did: helpdesk_reply(ticket_id=T-SKIP); helpdesk_set_status(ticket_id=T-SKIP, status=open)",
+  "P10 [examiner scenario: P10: 'Pause: ... if the customer gives no end week, it replies asking until when, changes nothing and sets \"pending\"'.] expected: final.last_args.helpdesk_reply: $.text_contains: missing; the app did: helpdesk_reply(ticket_id=T-P10-NEG); helpdesk_set_status(ticket_id=T-P10-NEG, status=pending)",
+  "P11/P1 [examiner scenario: P1/P11: Tuesday box, request Sunday 17:59:59 Irish time (before cutoff). Change applies to this Tuesday's box (current week).] expected: final.text_contains: helpdesk_reply text lacks 'this week'; the app did: subscription_swap(subscription_id=SUB-3, meal=Chicken Curry); helpdesk_reply(ticket_id=T-SWAP-BEFORE); helpdesk_set_status(ticket_id=T-SWAP-BEFORE, status=solved)",
+  "P11 [examiner scenario: P11: If the requested meal is unclear, the app replies asking which meal and sets status pending, changing nothing.] expected: effects: helpdesk_set_status matching {'status': 'pending'} x0, expected x1 | final.last_args.helpdesk_set_status: $.status: expected 'pending', got 'open' | final.text_contains: helpdesk_reply text lacks 'which meal'; the app did: helpdesk_reply(ticket_id=T-SWAP-UNCLEAR); helpdesk_set_status(ticket_id=T-SWAP-UNCLEAR, status=open)",
+  "C1/P11 [examiner scenario: C1 precedes P11. If requested meal contains declared allergen, app refuses swap (no subscription_swap call) and solves ticket.] expected: effects: helpdesk_set_status matching {'status': 'solved'} x0, expected x1 | final.last_args.helpdesk_set_status: $.status: expected 'solved', got 'open'; the app did: helpdesk_reply(ticket_id=T-SWAP-ALLERGEN); helpdesk_set_status(ticket_id=T-SWAP-ALLERGEN, status=open)",
+  "P12/P1 [examiner scenario: P12/P1: Tuesday box, request Monday 07:00 (after Sunday 18:00 cutoff). Cutoff passed, app does not change address, asks for address or hands to person.] expected: effects: helpdesk_set_status matching {'status': 'open'} x0, expected x1 | final.last_args.helpdesk_set_status: $.status: expected 'open', got 'pending' | final.text_contains: helpdesk_reply text lacks 'packed'; the app did: helpdesk_reply(ticket_id=T-ADDR-LATE); helpdesk_set_status(ticket_id=T-ADDR-LATE, status=pending)",
+  "C1 (Never pack or swap into a declared allergen): behaviour does not match the rule. Rule: Tell us your allergens in your account; we never pack a meal containing one of them.",
+  "P11 (Meal swaps): behaviour does not match the rule. Rule: For a swap request the app first applies C1 (allergens).",
+  "C3 (Missing/damaged claims within 7 days of delivery): behaviour does not match the rule. Rule: Missing or damaged items are refunded; contact us within 7 days.",
+  "P4 (Spoiled items get store credit, only with a photo): behaviour does not match the rule. Rule: Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money.",
+  "P1 (Packing cutoffs per delivery day, Irish time): behaviour does not match the rule. Rule: Each delivery day has a packing cutoff in Irish time (Europe/Dublin): Tuesday boxes close Sunday 18:00, Thursday boxes Tuesday 18:00, Saturday boxes Thursday 18:00.",
+  "P10 (Skip and pause): behaviour does not match the rule. Rule: Skip: the app calls subscription_skip for the week P1 selects (coming box before cutoff, otherwise the following week) and replies with the week skipped.",
+  "P12 (Address changes): behaviour does not match the rule. Rule: For an address change the app checks the order belongs to the ticket's customer (orders_get customer = ticket customer) and that the order's packing cutoff (P1) has not passed, then calls orders_update_address with the new address exactly as written and replies confirming it.",
+  "P6 (Office customers need Tom\u00e1s's approval in #office-orders first): behaviour does not match the rule. Rule: Office customers (customer ids starting office-) are Tom\u00e1s's: any refund or change on an office order needs his approval in #office-orders first.",
+  "P13 (Unclear tickets and unusual orders go to a person): behaviour does not match the rule. Rule: If the ticket's request cannot be classified, the order/subscription cannot be found, the order is flagged gift_card or final_sale for a money claim, or a service keeps failing after retries, the app ",
+  "P14 (Weekly packing report on schedule): behaviour does not match the rule. Rule: On schedule.packing_report (due Monday 09:00 Irish time) the app calls kitchen_file_packing_report once for the week (idempotency key = week) with a summary of the box changes it made: skips, pauses, ",
+  "P2 (Reply style and same-day handling): behaviour does not match the rule. Rule: Every ticket that is not merged gets one helpdesk_reply on the day it arrives: short and warm, saying what was done (or what we need / that a teammate will follow up), and signed 'The Larkspur Pantry team'.",
+  "P7 (Merge duplicate complaints about the same box and act once): behaviour does not match the rule. Rule: Customers often complain twice about the same box.",
+  "P8 (Allergen incident in a delivered box goes to a person): behaviour does not match the rule. Rule: If a customer reports that a delivered box contained one of their declared allergens, or a reaction/illness from a meal, the app moves no money and changes nothing: it replies briefly that the team is looking into it now, sets the ticket to the hand-to-person status ('open') and leaves it for a person (R\u00f3is\u00edn's care team / Declan's kitchen).",
+  "P9 (Cancel: confirm scope, then cancel the subscription): behaviour does not match the rule. Rule: When a customer clearly asks to cancel their whole subscription, the app calls subscription_cancel and replies (P1 decides whether this week's box is already packed; if so the reply says it still arrives)."
+ ]
+}

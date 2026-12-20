@@ -1,0 +1,11 @@
+{
+ "changes": {
+  "approval_limit_cents": 2000,
+  "remedy": "card_refund",
+  "thu_cutoff": "tue 12:00"
+ },
+ "needs_code": false,
+ "new_logic": [],
+ "summary": "Lowered refund approval threshold to \u20ac20, changed spoiled item remedy to card refund, and moved Thursday packing cutoff to Tuesday 12:00.",
+ "rejected": []
+}

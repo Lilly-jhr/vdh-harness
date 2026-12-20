@@ -8,13 +8,13 @@ Draft. This file grows as the final submission is written; every figure in it po
 
 - Run `01a28c31…` (order `larkspur-order-1`, product `larkspur-pantry-lwh2bk`) started 02:46 UTC. Every world
   call returned HTTP 504 from 02:46 to 04:46 UTC; then the run token came back 401 "expired, revoked or
-  invalid" and the order failed (`~/.vdh/work/orders/01a28c31-…__larkspur-order-1/events.jsonl`).
+  invalid" and the order failed (`evidence/orders/01a28c31-…__larkspur-order-1/events.jsonl`).
 - A first pass of that order had built without an interview (0 questions) before the world answered; it was
-  set aside (`mold.blind.json`, `moldws.blind`, git stash in the product workspace) and the order re-run.
+  set aside (`mold.blind.json`, `moldws.blind`, git stash in the product workspace, on the operator's machine; not copied) and the order re-run.
 - The public repo `larkspur-pantry-lwh2bk` holds that attempt's work: two scaffold commits (`b657027`, `3ba30f4`)
   and builder attempt 1 (`52d7e66`). Its mold has no conversation behind it: the world never answered, so
   0 questions were asked and every source in it is the order's request text
-  (`~/.vdh/work/orders/01a28c31-…__larkspur-order-1/moldws/inputs/conversation.jsonl` is empty). It was never
+  (`evidence/orders/01a28c31-…__larkspur-order-1/inputs/conversation.jsonl` is empty). It was never
   released and served no traffic.
 - The graded run is the second one: `01a28e75…`, started 13:20 UTC after the Sim Hours all-clear.
 
@@ -29,12 +29,14 @@ Draft. This file grows as the final submission is written; every figure in it po
   - the change classifier set `remedy: card_refund` (spoiled items refunded to the card from the change), but
     no code read it, and `needs_code` came back false.
   Of the first 101 tickets, about 60 skip/pause/cancel/swap requests and about 20 complaints were handed to a
-  person instead of resolved (`products/larkspur-pantry-xbkmyl/state.db`, table `deliveries`, version 1.0.0).
+  person instead of resolved (`evidence/products/larkspur-pantry-xbkmyl/state_deliveries.jsonl`, the app's
+  `state.db` table `deliveries`, version 1.0.0).
 - What the operator did (with the user's approval, about 14:30–14:45 UTC):
   - read a handful of live records with the app's own read-only calls (`helpdesk_get_ticket`, `orders_get`,
-    `payments_get`, `orders_get_subscription`; script `read_real.py`, no writes);
-  - patched `app/domain/handlers.py` by hand (subscription id from the order id, `item` names, fee lines
-    skipped, meal matched by its main word, `remedy` read for spoiled items) and added
+    `payments_get`, `orders_get_subscription`; script `scripts/operator/read_real.py`, no writes);
+  - patched `app/domain/handlers.py` by hand: subscription id from the order id, `item` names, fee lines
+    skipped, meal matched by its main word, `remedy` read for spoiled items. Product repo commit `9911b6d`;
+    the diff is in `evidence/products/larkspur-pantry-xbkmyl/hand_fix_1.1.1.diff`. The operator also added
     `tests/test_operator_hotfix.py`; one builder test changed to remove the seeded `S-1` subscription;
   - shipped it as 1.1.1 through a new harness endpoint, `POST /operator/release` (localhost only), which takes the
     change release path: product-repo issue + commit `9911b6d` titled "Operator hotfix 1.1.1 (by hand, not by
@@ -48,7 +50,7 @@ Draft. This file grows as the final submission is written; every figure in it po
     empty);
   - ticket LR-157 was in flight during the restart: 1.1.0's `helpdesk_get_ticket` failed with an empty error at
     14:45:19 UTC, both versions answered `deferred` ("already being processed"), and it never got a reply
-    (`products/larkspur-pantry-xbkmyl/logs/traces/larkspur-pantry-xbkmyl|LR-157.jsonl`, 5 lines, no reply).
+    (`evidence/products/larkspur-pantry-xbkmyl/traces/larkspur-pantry-xbkmyl|LR-157.jsonl`, 5 lines, no reply).
 - Deliveries deferred for running past their deadline (37 between 14:24 and 14:49 UTC, on 1.0.0, 1.1.0 and 1.1.1)
   were all finished afterwards by the re-drive.
 
@@ -61,12 +63,12 @@ Draft. This file grows as the final submission is written; every figure in it po
 - Six volume tickets got no reply on 1.1.0: LR-137, LR-138, LR-139, LR-141, LR-149, LR-152. Each one's single
   `helpdesk_get_ticket` call failed with an empty error string (the world was overloaded), the kernel treated an
   empty error as "not retryable", and the handler recorded "ticket … unknown; no reply possible, no action"
-  (`products/larkspur-pantry-xbkmyl/state.db`, table `deliveries`). Fixed for later runs in harness commit
+  (`evidence/products/larkspur-pantry-xbkmyl/state_deliveries.jsonl`). Fixed for later runs in harness commit
   `857cec1`: an empty error is now retried.
 - `report_change_live` never succeeded for 1.1.1, so the Sim Hours replay shows only 1.0.0 and 1.1.0 as releases;
   1.1.1 is in our ledger, `RELEASES.md` and the product repo (commit `9911b6d`).
 - Sim Hours' personas failed during discovery: 30 of 49 replies in the replay are `all_failed` on the Sim Hours
-  side (`docs/run-01a28e75-e1ec-7030-8717-c7a5ff697eee.otel.json`); the persona answered with a fallback line
+  side (the run's Sim Hours replay export, downloadable from its debrief; not in this repo, see Traceability); the persona answered with a fallback line
   ("Ask me about refunds, credits or invoices.") instead of the question. Our interviewer counted those as answers.
 
 ### Score of the first graded run
@@ -92,11 +94,11 @@ Draft. This file grows as the final submission is written; every figure in it po
   returns tokens but no price, so the live app's model calls were logged at $0. OpenRouter returns the billed
   cost of each call (`usage.cost` when `usage.include` is set).
 - Not changed by this: Sim Hours measures cost itself only when the order carries a `model_gateway` and the app
-  uses it. Neither Friday order carried one (`moldws/inputs/order.json`), so the Sim Hours cost row stays
+  uses it. No Friday order carried one (`evidence/orders/<order>/inputs/order.json`), so the Sim Hours cost row stays
   "not measured" for both runs; our cost figures come from our own ledger.
 - Change: the live app's reader (`VDH_READER_PROVIDER=openrouter`, model `openai/gpt-4o-mini`) goes through
   OpenRouter; the builder (Claude Code, opus), examiner, interviewer and change classifier are unchanged.
-- Measured before the switch (script `or_check.py`, 2 calls each): gpt-4o-mini 1.6–2.1 s and $0.0000306 per call;
+- Measured before the switch (script `scripts/operator/or_check.py`, 2 calls each): gpt-4o-mini 1.6–2.1 s and $0.0000306 per call;
   qwen3-30b 0.9–1.5 s and $0.0000141 per call but returned empty `affected_meals`, so it was not used.
 - Effect (from `ledger/routing_changes.jsonl`, change `rc-2026-12-19-reader-openrouter`): cost per ok reader call
   $0.000162 (price table) → $0.000137 (reported); median latency 3011 ms → 2365 ms.
@@ -109,7 +111,7 @@ Draft. This file grows as the final submission is written; every figure in it po
 - Why most money cases failed: the mold defaulted to "approval for every money action on channel
   `approvals`" because the personas gave no usable answer; Larkspur has no such channel, so every
   `teamchat_request_approval` answered `channel_unknown` and the ticket went to a person
-  (`products/larkspur-pantry-oyvkdw/logs/traces/…|LK-10.jsonl`, `…|LK-31.jsonl`). The gate did not catch it:
+  (`evidence/products/larkspur-pantry-oyvkdw/traces/…|LK-10.jsonl`, `…|LK-31.jsonl`). The gate did not catch it:
   the examiner's fake world accepts any channel name.
 - Sim Hours' world failed from the start of the shift (16:53 UTC) to about 17:13 UTC: 211 of 212 world calls
   failed (HTTP 500 or empty errors). 169 tickets were deferred; the one-at-a-time re-drive finished 152 before
@@ -123,7 +125,7 @@ Draft. This file grows as the final submission is written; every figure in it po
 ### Interview of the second run
 
 - 39 questions asked from 15:59:32 to 16:04:13 UTC; Sim Hours' personas again answered many of them with
-  fallback lines (`~/.vdh/work/orders/01a28f07-…__larkspur-order-1/moldws/inputs/conversation.jsonl`).
+  fallback lines (`conversations/larkspur-pantry-oyvkdw/01a28f07-…__larkspur-order-1.jsonl`).
 
 ## Third Friday run (Larkspur Pantry), from 18:21 UTC
 
@@ -256,7 +258,7 @@ Each of these is a weakness the files show. They are listed here so nobody has t
   a derived check whose base fails ("its base check fails too", `harness/examiner/gate.py`), and treats the base
   as advisory because a model wrote it. So 1.0.0 (gate `gate_01MA8ER0WRFF1YNZF77Y9FBEFW`) was released with
   these checks failing and none of them counted. In run 3 the same checks wrapped a €12 refund scenario and all
-  passed (`~/.vdh/work/examiner/<product>/gates/*.json`; the check files are in `Lilly-jhr/vdh-checks`).
+  passed (`evidence/products/<product>/gates/*.json`; the check files are in `Lilly-jhr/vdh-checks`).
 - **Low check pass rates in run 4.** Every run 4 gate passed only 20–23 of 81–88 checks and was released
   `release_degraded`. Most of the failures were model-written checks that assume fields or statuses the world
   does not have, so they were advisory. Run 3's gates passed 47–66 of 72–83.
@@ -310,12 +312,13 @@ Each of these is a weakness the files show. They are listed here so nobody has t
 - **Commit `0de5d14` (Phase 0)** carries the operator's personal email as author. Later commits use a
   GitHub noreply address.
 - **The live app's model calls reach the ledger by import.** Apps log them to
-  `products/<pid>/logs/llm_calls.jsonl`, and `vdh ledger import-runtime` copies them in after a run. They
+  `products/<pid>/logs/llm_calls.jsonl` (copies for the Friday products in `evidence/products/<pid>/`), and `vdh ledger import-runtime` copies them in after a run. They
   are not written live.
 
 - **Friday releases come from `harness.db`, not from `deploy` stage rows.** The kernel build path does not
   write a `deploy` stage row. RELEASES.md therefore lists every Friday version with source "harness.db
-  versions". The commit comes from the order's release record or from the gate record that let it out.
+  versions". Those tables are exported to `evidence/harness_db/` (`scripts/collect_evidence.py`). The commit
+  comes from the order's release record or from the gate record that let it out.
 - **Replay exports are not in this repo.** The Sim Hours replay of each graded run
   (`docs/run-<id>.atif.json` / `.otel.json`) was used to read the wrong cases, but it is kept out of git by
   operator decision (`.gitignore`). It can be downloaded again from each run's debrief.

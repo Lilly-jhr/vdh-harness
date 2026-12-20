@@ -1,0 +1,3 @@
+{"at": "2026-12-19T17:34:12.523063+00:00", "event": "received", "version": "1.0.0", "request": {"product_id": "larkspur-pantry-oyvkdw", "request_id": "larkspur-pantry-oyvkdw|again-LR-30", "kind": "ticket.created", "virtual_now": "2026-03-12T07:24:00Z", "payload": {"order_id": "LRO-30", "ticket_id": "LR-30"}}}
+{"at": "2026-12-19T17:34:12.523720+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2,P2,A4,A5,P5: skip subscription LRS-30 week 2026-W11; ticket LR-30 solved"}}
+{"at": "2026-12-19T17:34:12.529650+00:00", "event": "response", "version": "1.0.0", "response": {"status": "handled", "summary": "already handled ticket:LR-30: A2,P2,A4,A5,P5: skip subscription LRS-30 week 2026-W11; ticket LR-30 solved"}}

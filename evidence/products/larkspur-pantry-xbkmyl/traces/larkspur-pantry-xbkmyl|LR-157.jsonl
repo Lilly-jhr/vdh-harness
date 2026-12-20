@@ -1,0 +1,5 @@
+{"at": "2026-12-19T14:44:06.937826+00:00", "event": "received", "version": "1.1.0", "request": {"product_id": "larkspur-pantry-xbkmyl", "request_id": "larkspur-pantry-xbkmyl|LR-157", "kind": "ticket.created", "virtual_now": "2026-03-11T13:46:00Z", "payload": {"order_id": "LRO-157", "ticket_id": "LR-157"}}}
+{"at": "2026-12-19T14:45:00.101224+00:00", "event": "received", "version": "1.1.1", "request": {"product_id": "larkspur-pantry-xbkmyl", "request_id": "larkspur-pantry-xbkmyl|LR-157", "kind": "ticket.created", "virtual_now": "2026-03-11T13:46:00Z", "payload": {"order_id": "LRO-157", "ticket_id": "LR-157"}}}
+{"at": "2026-12-19T14:45:00.108102+00:00", "event": "response", "version": "1.1.1", "response": {"status": "deferred", "summary": "ticket:LR-157 is already being processed"}}
+{"at": "2026-12-19T14:45:19.667966+00:00", "event": "world_call", "version": "1.1.0", "tool": "helpdesk_get_ticket", "args": {"ticket_id": "LR-157"}, "ok": false, "error": ""}
+{"at": "2026-12-19T14:45:19.736541+00:00", "event": "response", "version": "1.1.0", "response": {"status": "deferred", "summary": "ticket:LR-157 is already being processed"}}

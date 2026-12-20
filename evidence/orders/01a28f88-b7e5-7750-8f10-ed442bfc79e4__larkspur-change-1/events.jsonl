@@ -1,0 +1,5 @@
+{"at": "2026-12-19T19:43:27.261796Z", "state": "building", "stage": "change.classify", "note": "mapping the change onto the rules"}
+{"at": "2026-12-19T19:43:31.354294Z", "state": "deploying", "stage": "deploy", "note": "starting 1.1.0 beside 1.0.0"}
+{"at": "2026-12-19T19:43:31.665021Z", "state": "building", "stage": "implement.change", "note": "1.1.0 live with the new numbers; building code for: [\"Refunds for missing items over \u20ac20 need Aoife's approval in #accounts\", 'Spoiled items with a photo are refunded to the card instead of credited']"}
+{"at": "2026-12-19T20:25:49.684786Z", "state": "deploying", "stage": "report_change_live", "note": "1.2.0 serving; reporting"}
+{"at": "2026-12-19T20:25:50.230897Z", "state": "failed", "stage": null, "note": "WorldError: initialize: HTTP 401: {\"error\": {\"code\": \"unauthenticated\", \"message\": \"the run token is expired, revoked or invalid; start a new run instead of retrying\"}}"}

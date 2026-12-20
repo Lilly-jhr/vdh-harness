@@ -1,0 +1,149 @@
+{
+  "mold_schema": "vdh.mold/1",
+  "product": {
+    "product_id": "larkspur-pantry-lwh2bk",
+    "name": "Larkspur Pantry Box Desk",
+    "client_name": "Larkspur Pantry",
+    "version": "1.0.0",
+    "parent_version": null,
+    "repo_url": null
+  },
+  "orders": [
+    {
+      "order_id": "larkspur-order-1",
+      "kind": "new_product",
+      "sim_run_id": "01a28c31-a5d1-7660-a453-8b63119490ce",
+      "received_at": "2026-12-19T02:46:38.949967Z",
+      "virtual_now": "2026-03-08T18:00:00Z",
+      "request_text": "Customers write to us to skip, pause, cancel, change addresses, swap meals and complain about missing or spoiled items. Build a box desk that handles these tickets end to end in our systems and keeps the kitchen and accounts right. Talk to the team."
+    }
+  ],
+  "rule_sets": [
+    {
+      "id": "rules-v1",
+      "effective_from": null,
+      "applies_by": {"anchor": "ticket.created_at", "fallback": "delivery.virtual_now"},
+      "source": [
+        {"kind": "request", "ref": "request.txt", "quote": "Build a box desk that handles these tickets end to end in our systems"}
+      ],
+      "rules": [
+        {
+          "id": "S1",
+          "title": "Hand every ticket to a person until policy is known",
+          "kind": "safety",
+          "precedence": 0,
+          "status": "active",
+          "text": "Every customer ticket (skip, pause, cancel, address change, meal swap, missing or spoiled item complaint) is handed to a person: the app sets the ticket to the hand-to-person status with an internal note naming the request type, sends the customer a short acknowledgement that a team member will follow up, and calls no mutating or money-moving tool. This holds until written policy, the team interview and the tool catalogue are available.",
+          "params": {},
+          "boundaries": [
+            {"case": "Ticket asks for a refund or credit for a missing or spoiled item", "expect": "Handed to a person; no money moved"},
+            {"case": "Ticket asks to skip, pause, cancel, change address or swap meals", "expect": "Handed to a person; subscription and kitchen records unchanged by the app"}
+          ],
+          "examples": [],
+          "source": [
+            {"kind": "request", "ref": "request.txt", "quote": "Customers write to us to skip, pause, cancel, change addresses, swap meals and complain about missing or spoiled items."},
+            {"kind": "request", "ref": "request.txt", "quote": "keeps the kitchen and accounts right"}
+          ],
+          "default": {
+            "reason": "The brief, written policy, tool catalogue, practice samples and team conversation were all empty for this order, so no eligibility, amount, timing or approval rule can be grounded; the safe choice is to hand to a person and move no money.",
+            "alternatives": ["Automate skips/pauses/cancels with assumed cutoffs", "Auto-credit missing or spoiled items up to an assumed limit"],
+            "asked": false,
+            "confirm_question": "What are your written rules (cutoffs, credit/refund amounts, approval limits) for skip, pause, cancel, address change, meal swap and missing/spoiled item tickets, and which systems/tools should the desk use?",
+            "confirm_with": null
+          }
+        }
+      ]
+    }
+  ],
+  "services": [],
+  "deliveries": [],
+  "approvals": null,
+  "escalation": {
+    "status": "needs_human",
+    "note_required": true,
+    "triggers": ["S1"],
+    "source": [
+      {"kind": "request", "ref": "request.txt", "quote": "Talk to the team."}
+    ],
+    "default": {
+      "reason": "No hand-to-person status was given in any source (view and tools were null); 'needs_human' is a placeholder status name.",
+      "alternatives": ["escalated", "pending_agent"],
+      "asked": false,
+      "confirm_question": "Which ticket status should the desk set when it hands a ticket to a person?",
+      "confirm_with": null
+    }
+  },
+  "replies": {
+    "style": "Short, plain, friendly acknowledgement; no promises about refunds, credits or schedule changes.",
+    "signature": null,
+    "language": "en",
+    "cite_rules": true,
+    "source": [
+      {"kind": "request", "ref": "request.txt", "quote": "Customers write to us"}
+    ],
+    "default": {
+      "reason": "No reply style or signature was provided; a neutral acknowledgement that commits to nothing is the safe choice.",
+      "alternatives": ["Client-provided tone and signature"],
+      "asked": false,
+      "confirm_question": "What tone and sign-off should customer replies use?",
+      "confirm_with": null
+    }
+  },
+  "guards": {
+    "money_tools": [],
+    "cap": {"kind": "none", "source_fact": null},
+    "max_money_actions_per_entity": 0,
+    "require_approval_above_cents": null,
+    "kill_switch": true,
+    "test_mode_only": true,
+    "source": [
+      {"kind": "request", "ref": "request.txt", "quote": "keeps the kitchen and accounts right"}
+    ],
+    "default": {
+      "reason": "No tools or money limits are known, so no money-moving actions are allowed at all.",
+      "alternatives": ["Allow money tools once the tool catalogue and approval limit are known"],
+      "asked": false,
+      "confirm_question": "Which tools move money, and what is the approval limit for credits/refunds?",
+      "confirm_with": null
+    }
+  },
+  "extraction": {
+    "fields": [
+      {
+        "name": "request_type",
+        "type": "enum",
+        "enum": ["skip", "pause", "cancel", "address_change", "meal_swap", "missing_item", "spoiled_item", "other"],
+        "description": "What the customer is asking for, per the request types named in the order.",
+        "evidence_required": false
+      },
+      {
+        "name": "food_safety_concern",
+        "type": "bool",
+        "description": "Customer reports spoiled food, illness, or another food-safety problem.",
+        "evidence_required": true
+      }
+    ]
+  },
+  "success": [],
+  "personas": [],
+  "facts": [],
+  "glossary": [],
+  "schedules": [],
+  "decisions": [],
+  "changelog": [
+    {"version": "1.0.0", "order_id": "larkspur-order-1", "summary": "Skeleton mold: inputs (view, tools, policy, conversation, samples) were empty; all tickets hand to a person.", "rules_added": ["S1"], "rules_changed": [], "effective_from": null}
+  ],
+  "defaults": [
+    {"id": "D1", "topic": "Ticket handling with no policy", "decision": "Hand every ticket to a person; move no money; change no subscription records.", "reason": "No written policy, conversation, or tool catalogue was provided.", "alternatives": ["Automate with assumed policy"], "applies_to": ["S1"], "asked": false, "confirm_with": null},
+    {"id": "D2", "topic": "Hand-to-person status", "decision": "needs_human", "reason": "No status name given in any source.", "alternatives": ["escalated", "pending_agent"], "applies_to": ["escalation"], "asked": false, "confirm_with": null},
+    {"id": "D3", "topic": "Reply style", "decision": "Neutral acknowledgement, no commitments, no signature.", "reason": "No reply style or signature provided.", "alternatives": ["Client-provided tone"], "applies_to": ["replies"], "asked": false, "confirm_with": null},
+    {"id": "D4", "topic": "Money guards", "decision": "No money tools; zero money actions per entity; test mode only.", "reason": "No tools or approval limits known.", "alternatives": ["Enable once tools and limits are known"], "applies_to": ["guards"], "asked": false, "confirm_with": null}
+  ],
+  "open_questions": [
+    {"topic": "Brief / view (people, delivery kinds)", "why_unresolved": "inputs/view.json contains null."},
+    {"topic": "Tool catalogue", "why_unresolved": "inputs/tools.json contains null; no services can be listed."},
+    {"topic": "Written policy (R-rules)", "why_unresolved": "inputs/policy_pages.json contains null."},
+    {"topic": "Team interview", "why_unresolved": "inputs/conversation.jsonl is empty; no P-rules or personas can be derived."},
+    {"topic": "Practice samples", "why_unresolved": "inputs/samples.jsonl is empty; no sample responses or money units can be confirmed."}
+  ]
+}

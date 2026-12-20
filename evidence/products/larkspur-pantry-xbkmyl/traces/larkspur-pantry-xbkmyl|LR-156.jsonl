@@ -1,0 +1,1 @@
+{"at": "2026-12-19T14:43:53.923276+00:00", "event": "received", "version": "1.1.0", "request": {"product_id": "larkspur-pantry-xbkmyl", "request_id": "larkspur-pantry-xbkmyl|LR-156", "kind": "ticket.created", "virtual_now": "2026-03-11T13:25:00Z", "payload": {"order_id": "LRO-156", "ticket_id": "LR-156"}}}

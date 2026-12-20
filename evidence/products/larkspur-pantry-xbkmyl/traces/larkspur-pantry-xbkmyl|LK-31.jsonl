@@ -1,0 +1,7 @@
+{"at": "2026-12-19T14:40:17.663192+00:00", "event": "received", "version": "1.1.0", "request": {"product_id": "larkspur-pantry-xbkmyl", "request_id": "larkspur-pantry-xbkmyl|LK-31", "kind": "ticket.created", "virtual_now": "2026-03-11T07:00:00Z", "payload": {"order_id": "LKO-31", "ticket_id": "LK-31"}}}
+{"at": "2026-12-19T14:41:20.483476+00:00", "event": "world_call", "version": "1.1.0", "tool": "helpdesk_get_ticket", "args": {"ticket_id": "LK-31"}, "ok": false, "error": "gave up after 2 attempts: "}
+{"at": "2026-12-19T14:41:20.552474+00:00", "event": "deferred_to_job", "version": "1.1.0", "error": "helpdesk_get_ticket: gave up after 2 attempts: "}
+{"at": "2026-12-19T14:41:20.557771+00:00", "event": "response", "version": "1.1.0", "response": {"status": "deferred", "summary": "accepted; will finish when the service recovers (helpdesk_get_ticket: gave up after 2 attempts: )"}}
+{"at": "2026-12-19T14:41:58.583152+00:00", "event": "received", "version": "1.1.0", "request": {"product_id": "larkspur-pantry-xbkmyl", "request_id": "larkspur-pantry-xbkmyl|LK-31", "kind": "ticket.created", "virtual_now": "2026-03-11T07:00:00Z", "payload": {"order_id": "LKO-31", "ticket_id": "LK-31"}}}
+{"at": "2026-12-19T14:41:58.583397+00:00", "event": "duplicate_request", "version": "1.1.0", "response": {"status": "deferred", "summary": "accepted; will finish when the service recovers (helpdesk_get_ticket: gave up after 2 attempts: )"}}
+{"at": "2026-12-19T14:44:08.012390+00:00", "event": "job_done", "version": "1.1.0"}

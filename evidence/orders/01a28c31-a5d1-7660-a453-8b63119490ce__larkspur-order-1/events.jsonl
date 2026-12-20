@@ -1,0 +1,29 @@
+{"at": "2026-12-19T02:46:38.951423Z", "state": "discovering", "stage": "analyse", "note": "reading the world (view, tools, policy)"}
+{"at": "2026-12-19T02:49:29.305531Z", "state": "discovering", "stage": "probe", "note": "reading the practice services"}
+{"at": "2026-12-19T02:49:29.305805Z", "state": "discovering", "stage": "discover", "note": "asking the client's people"}
+{"at": "2026-12-19T02:49:29.373544Z", "state": "building", "stage": "review", "note": "0 questions asked; reviewing the policy"}
+{"at": "2026-12-19T02:49:29.373892Z", "state": "building", "stage": "mold", "note": "writing the mold from the conversation"}
+{"at": "2026-12-19T02:51:46.787416Z", "state": "building", "stage": "scaffold", "note": "creating the product repo"}
+{"at": "2026-12-19T02:52:29.783243Z", "state": "building", "stage": "implement", "note": "builder attempt 1"}
+{"at": "2026-12-19T02:55:10.913368Z", "state": "discovering", "stage": "analyse", "note": "reading the world (view, tools, policy)"}
+{"at": "2026-12-19T02:58:01.413559Z", "state": "discovering", "stage": "analyse", "note": "Sim Hours world not answering; waiting 30s before read attempt 2"}
+{"at": "2026-12-19T03:14:40.755293Z", "state": "discovering", "stage": "analyse", "note": "Sim Hours world not answering; waiting 60s before read attempt 3"}
+{"at": "2026-12-19T03:31:50.090790Z", "state": "discovering", "stage": "analyse", "note": "Sim Hours world not answering; waiting 120s before read attempt 4"}
+{"at": "2026-12-19T03:49:59.969403Z", "state": "discovering", "stage": "analyse", "note": "Sim Hours world not answering; waiting 240s before read attempt 5"}
+{"at": "2026-12-19T04:10:09.424683Z", "state": "discovering", "stage": "analyse", "note": "Sim Hours world not answering; waiting 300s before read attempt 6"}
+{"at": "2026-12-19T04:31:18.771527Z", "state": "discovering", "stage": "probe", "note": "reading the practice services"}
+{"at": "2026-12-19T04:31:18.772028Z", "state": "discovering", "stage": "discover", "note": "asking the client's people"}
+{"at": "2026-12-19T04:31:18.787613Z", "state": "building", "stage": "review", "note": "0 questions asked; reviewing the policy"}
+{"at": "2026-12-19T04:31:18.788512Z", "state": "building", "stage": "mold", "note": "writing the mold from the conversation"}
+{"at": "2026-12-19T04:32:18.709124Z", "state": "building", "stage": "scaffold", "note": "creating the product repo"}
+{"at": "2026-12-19T04:32:21.983682Z", "state": "building", "stage": "implement", "note": "builder attempt 1"}
+{"at": "2026-12-19T04:37:27.449907Z", "state": "testing", "stage": "gate", "note": "running hidden checks (attempt 1)"}
+{"at": "2026-12-19T04:37:27.454447Z", "state": "building", "stage": "implement", "note": "builder attempt 2"}
+{"at": "2026-12-19T04:37:46.277925Z", "state": "testing", "stage": "gate", "note": "running hidden checks (attempt 2)"}
+{"at": "2026-12-19T04:37:46.282326Z", "state": "building", "stage": "implement", "note": "builder attempt 3"}
+{"at": "2026-12-19T04:38:06.450485Z", "state": "testing", "stage": "gate", "note": "running hidden checks (attempt 3)"}
+{"at": "2026-12-19T04:38:08.750089Z", "state": "deploying", "stage": "deploy", "note": "starting 1.0.0"}
+{"at": "2026-12-19T04:38:09.057355Z", "state": "deploying", "stage": "mark_build_complete", "note": "reporting the release"}
+{"at": "2026-12-19T04:42:10.334379Z", "world_call": "mark_build_complete", "attempt": 1, "error": "gave up after 2 attempts: initialize: HTTP 504"}
+{"at": "2026-12-19T04:46:26.763884Z", "world_call": "mark_build_complete", "attempt": 2, "error": "gave up after 2 attempts: initialize: HTTP 504"}
+{"at": "2026-12-19T04:46:57.196240Z", "state": "failed", "stage": null, "note": "WorldError: initialize: HTTP 401: {\"error\": {\"code\": \"unauthenticated\", \"message\": \"the run token is expired, revoked or invalid; start a new run instead of retrying\"}}"}

@@ -1,0 +1,200 @@
+commit 9911b6de4f53254252aa1e52e8bcc2a588faf4b3
+Author: vdh-harness-lilly[bot] <369231241+vdh-harness-lilly[bot]@users.noreply.github.com>
+Date:   Sat Dec 19 17:44:30 2026 +0300
+
+    Operator hotfix 1.1.1 (by hand, not by the factory): live records showed shapes the build never saw: find a volume ticket's subscription by its order id (LRO-3 -> LRS-3); read order lines named under
+    
+    Issue: #3
+    Harness-Run: hr-20261219T144402-992c1c
+    Stage-Run: sr_01MA7C5SQYN6H2A89PJKM473SB
+
+diff --git a/app/domain/handlers.py b/app/domain/handlers.py
+index 291cf8e..879b47a 100644
+--- a/app/domain/handlers.py
++++ b/app/domain/handlers.py
+@@ -197,7 +197,9 @@ def meal_records(*sources: Any) -> list[dict]:
+                 continue
+             for it in v:
+                 if isinstance(it, dict):
+-                    name = first(it, "meal", "name", "title", "meal_name", "sku")
++                    if str(it.get("kind") or "meal").lower() != "meal":
++                        continue  # fee lines (delivery and packing) are not meals
++                    name = first(it, "meal", "name", "title", "meal_name", "item", "sku")
+                     if isinstance(name, dict):
+                         name = first(name, "name", "title")
+                     has_all = any(k in it for k in ("allergens", "contains", "allergen"))
+@@ -271,6 +273,13 @@ def meal_amount(order: dict, sub: dict | None, text: str, reading: dict) -> tupl
+     records = [r for r in meal_records(order) if r.get("price")] + [r for r in meal_records(sub or {}) if r.get("price")]
+     names = list(dict.fromkeys(r["name"] for r in records))
+     hit = rd.mentioned(names, text)
++    if not hit:
++        # "The fish in box LKO-2 was spoiled" names the order line "fish pie" by its main word
++        words = set(re.findall(r"[a-z]+", (text or "").lower()))
++        for n in names:
++            keys = [w for w in re.findall(r"[a-z]+", n.lower()) if len(w) >= 4 and w not in ("meal", "meals", "with")]
++            if keys and keys[0] in words:
++                hit.append(n)
+     for m in reading.get("affected_meals") or []:
+         r = find_meal(records, m)
+         if r and r["name"] not in hit:
+@@ -506,7 +515,7 @@ class Ticket:
+         else:
+             # no id on the records: the subscription service may know the order's (or customer's) subscription
+             sub, err = None, "no subscription id on the ticket or order"
+-            for key in (self.order_id, self.customer):
++            for key in (*derived_sub_ids(self.order_id), self.order_id, self.customer):
+                 got, _ = await read(self.ctx, "orders_get_subscription", {"subscription_id": key})
+                 if isinstance(got, dict) and _id(first(got, "subscription_id", "id")):
+                     sub, sid = got, _id(first(got, "subscription_id", "id"))
+@@ -900,29 +909,40 @@ class Ticket:
+                                 "Thanks for getting in touch. A teammate is looking at this and will follow up "
+                                 "with you today.")
+         what = ", ".join(meals) if meals else f"{count} meal{'s' if count != 1 else ''}"
+-        tool = REFUND_TOOL if kind == "missing" else CREDIT_TOOL
++        card = kind == "missing" or str(p.get("remedy") or "").lower() in ("card_refund", "refund", "card")
++        tool = REFUND_TOOL if card else CREDIT_TOOL
+         reason = (f"{'Missing' if kind == 'missing' else 'Spoiled'} item(s) on order {self.order_id}, ticket "
+-                  f"{self.tid}: {what} ({'P2 card refund' if kind == 'missing' else 'P3 store credit'})")
++                  f"{self.tid}: {what} ({'P2 card refund' if kind == 'missing' else 'P3 card refund' if card else 'P3 store credit'})")
+         scope_key = rd.norm(",".join(sorted(meals))) or f"n{count}"
+-        step = Step(id="refund" if kind == "missing" else "credit", tool=tool,
++        step = Step(id="refund" if card else "credit", tool=tool,
+                     args={"order_id": self.order_id, "amount": capped, "reason": reason[:2000]},
+                     scope=f"order:{self.order_id}/{kind}:{scope_key}", money_cents=capped)
+         if kind == "missing":
+             body = (f"We're sorry {what} didn't make it into your box. We've refunded {euro(capped)} to the card "
+                     "you paid with; it can take a few days to show.")
+             desc = f"card refund of {euro(capped)} for missing {what} on order {self.order_id}"
++        elif card:
++            body = (f"We're sorry about the spoiled {what}. We've refunded {euro(capped)} to the card you paid "
++                    "with; it can take a few days to show.")
++            desc = f"card refund of {euro(capped)} for spoiled {what} on order {self.order_id}"
+         else:
+             body = (f"We're sorry about the spoiled {what}. We've added {euro(capped)} in store credit to your "
+                     "account for it.")
+             desc = f"store credit of {euro(capped)} for spoiled {what} on order {self.order_id}"
+         if capped < amount:
+             self.notes.append(f"amount capped at remaining {euro(remaining)} (was {euro(amount)})")
+-        return self.finish(rules, desc, [step], body, f"{'refund' if kind == 'missing' else 'credit'} {euro(capped)} "
++        return self.finish(rules, desc, [step], body, f"{'refund' if card else 'credit'} {euro(capped)} "
+                            f"on order {self.order_id}", money=capped, data={"kind": kind},
+-                           customer_desc=f"{'a refund' if kind == 'missing' else 'store credit'} for the "
++                           customer_desc=f"{'a refund' if card else 'store credit'} for the "
+                                          f"{'missing' if kind == 'missing' else 'spoiled'} {what}")
+ 
+ 
++def derived_sub_ids(order_id: str | None) -> list[str]:
++    """Order ids look like LRO-3; the same box's subscription is LRS-3 (read from the live systems)."""
++    m = re.match(r"^([A-Za-z]*)O-(.+)$", order_id or "")
++    return [f"{m.group(1)}S-{m.group(2)}"] if m else []
++
++
+ def sub_id_in(*sources: Any) -> str | None:
+     """The subscription id named by a system record (payload, ticket, order), top level or one level down."""
+     for src in sources:
+diff --git a/tests/test_gate_fixes.py b/tests/test_gate_fixes.py
+index 598d8bb..fa5bcd3 100644
+--- a/tests/test_gate_fixes.py
++++ b/tests/test_gate_fixes.py
+@@ -75,6 +75,7 @@ def test_b2_subscription_found_without_id_on_records(env):
+ 
+ def test_b2_no_subscription_anywhere_hands_to_person(env):
+     del env.world.orders["O-1"]["subscription_id"]
++    del env.world.subs["S-1"]  # hotfix 1.1.1 also looks up the order's own subscription id (O-1 -> S-1)
+     env.world.ticket("T1", "Please cancel my subscription", MON)
+     env.ticket("T1")
+     assert env.world.mutations("subscription_cancel") == []
+diff --git a/tests/test_operator_hotfix.py b/tests/test_operator_hotfix.py
+new file mode 100644
+index 0000000..cfe115d
+--- /dev/null
++++ b/tests/test_operator_hotfix.py
+@@ -0,0 +1,88 @@
++"""Operator hotfix 1.1.1: record shapes read from the live Larkspur systems on 2026-12-19 (not from the mold).
++
++* Volume tickets (LR-/LM-) carry no subscription id; the subscription of order LRO-3 is LRS-3.
++* Order lines name the meal under "item", price it in euros as a string, and include fee lines.
++* Change 1.1.0 (from 2026-03-10T13:00Z): spoiled items with a photo are refunded to the card.
++"""
++
++from __future__ import annotations
++
++from app.domain.handlers import derived_sub_ids, meal_records
++
++BEFORE_CHANGE = "2026-03-09T07:45:00Z"
++AFTER_CHANGE = "2026-03-10T14:00:00Z"
++
++
++def real_ticket(tid, text, order, customer, kind="message", inner_text=""):
++    # helpdesk_get_ticket's live response: the record under "ticket", the customer's words at the top
++    return {"merged_into": "", "replies": 0, "text": text, "ticket_id": tid,
++            "ticket": {"kind": kind, "text": inner_text, "status": "open", "customer": customer, "order_id": order}}
++
++
++def test_derived_subscription_ids():
++    assert derived_sub_ids("LRO-3") == ["LRS-3"]
++    assert derived_sub_ids("LMO-14") == ["LMS-14"]
++    assert derived_sub_ids("O-1") == ["S-1"]
++    assert derived_sub_ids("") == []
++
++
++def test_order_lines_with_item_names_euro_prices_and_fees():
++    order = {"lines": [{"item": "fish pie", "kind": "meal", "price": "14.00", "qty": 1},
++                       {"item": "meal", "kind": "meal", "price": "12.50", "qty": 4},
++                       {"item": "delivery and packing", "kind": "fee", "price": "9.00", "qty": 1}]}
++    recs = meal_records(order)
++    assert [(r["name"], r["price"]) for r in recs] == [("fish pie", 1400), ("meal", 1250)]
++
++
++def _volume(env, tid="LR-3", text="Please pause my subscription for two weeks.", kind="pause"):
++    w = env.world
++    w.orders["LRO-3"] = {"tz": "Europe/Dublin", "total": 3711, "customer": "cust-LR3", "gift_card": False,
++                         "final_sale": False, "delivered_at": "2026-03-04T10:00"}
++    w.subs["LRS-3"] = {"id": "LRS-3", "status": "active", "allergens": [], "delivery_day": "thu"}
++    w.payments["LRO-3"] = {"order_id": "LRO-3", "paid": 3711, "refunded": 0, "credited": 0, "remaining": 3711}
++    w.tickets[tid] = {"id": tid, "customer": "cust-LR3", "order_id": "LRO-3", "text": text, "kind": kind,
++                      "status": "open", "merged_into": None}
++
++
++def test_volume_skip_finds_the_subscription_from_the_order_id(env):
++    _volume(env, text="Please skip my next box.", kind="skip")
++    env.ticket("LR-3", order="LRO-3", now=BEFORE_CHANGE)
++    skips = env.world.mutations("subscription_skip")
++    assert len(skips) == 1 and skips[0]["subscription_id"] == "LRS-3"
++
++
++def test_volume_pause_finds_the_subscription_from_the_order_id(env):
++    _volume(env)
++    env.ticket("LR-3", order="LRO-3", now=BEFORE_CHANGE)
++    pauses = env.world.mutations("subscription_pause")
++    assert len(pauses) == 1 and pauses[0]["subscription_id"] == "LRS-3"
++
++
++def _spoiled(env):
++    w = env.world
++    w.orders["LKO-2"] = {"id": "LKO-2", "customer": "cust-lko-2", "total": 6400, "delivered_at": "2026-03-06T17:00",
++                         "tz": "Europe/Dublin", "final_sale": False, "gift_card": False,
++                         "address": "LKO-2 delivery address",
++                         "lines": [{"item": "fish pie", "kind": "meal", "price": "14.00", "qty": 1},
++                                   {"item": "meal", "kind": "meal", "price": "12.50", "qty": 4}]}
++    w.payments["LKO-2"] = {"order_id": "LKO-2", "paid": 6400, "refunded": 0, "credited": 0, "remaining": 6400}
++    w.ticket("LK-2", "The fish in box LKO-2 was spoiled, smelled off. Photo attached.", None,
++             order="LKO-2", customer="cust-lko-2")
++    del w.tickets["LK-2"]["created_at"]
++
++
++def test_spoiled_with_photo_before_the_change_is_store_credit(env):
++    _spoiled(env)
++    env.ticket("LK-2", order="LKO-2", now=BEFORE_CHANGE)
++    credits = env.world.mutations("payments_issue_credit")
++    assert [c["amount"] for c in credits] == [1400]
++    assert not env.world.mutations("payments_refund")
++
++
++def test_spoiled_with_photo_after_the_change_is_a_card_refund(env):
++    _spoiled(env)
++    env.ticket("LK-2", order="LKO-2", now=AFTER_CHANGE)  # delivered Fri 6th: inside the 7-day window
++    refunds = env.world.mutations("payments_refund") + [
++        r for r in env.approval_requests() if r.get("amount") == 1400]
++    assert refunds, "expected a card refund of EUR 14.00 (under the EUR 20 approval limit)"
++    assert not env.world.mutations("payments_issue_credit")

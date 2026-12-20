@@ -1,0 +1,658 @@
+{"at": "2026-12-19T17:01:48.422745+00:00", "event": "received", "version": "1.0.0", "request": {"product_id": "larkspur-pantry-oyvkdw", "request_id": "larkspur-pantry-oyvkdw|LR-42", "kind": "ticket.created", "virtual_now": "2026-03-09T21:31:00Z", "payload": {"order_id": "LRO-42", "ticket_id": "LR-42"}}}
+{"at": "2026-12-19T17:02:21.124221+00:00", "event": "world_call", "version": "1.0.0", "tool": "helpdesk_get_ticket", "args": {"ticket_id": "LR-42"}, "ok": false, "error": "gave up after 2 attempts: "}
+{"at": "2026-12-19T17:02:21.193386+00:00", "event": "deferred_to_job", "version": "1.0.0", "error": "helpdesk_get_ticket: gave up after 2 attempts: "}
+{"at": "2026-12-19T17:02:21.200264+00:00", "event": "response", "version": "1.0.0", "response": {"status": "deferred", "summary": "accepted; will finish when the service recovers (helpdesk_get_ticket: gave up after 2 attempts: )"}}
+{"at": "2026-12-19T17:22:49.041288+00:00", "event": "job_failed", "version": "1.0.0", "error": "maximum recursion depth exceeded", "attempts": 1}
+{"at": "2026-12-19T17:22:49.191367+00:00", "event": "job_failed", "version": "1.0.0", "error": "maximum recursion depth exceeded", "attempts": 1}
+{"at": "2026-12-19T17:22:49.353560+00:00", "event": "world_call", "version": "1.0.0", "tool": "helpdesk_get_ticket", "args": {"ticket_id": "LR-42"}, "ok": false, "error": "maximum recursion depth exceeded"}
+{"at": "2026-12-19T17:22:49.363190+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.503768+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.503967+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.529895+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.530380+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.555826+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.556085+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.582352+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.582620+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.929937+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.930248+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.933753+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.933886+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.936908+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.937040+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.940209+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.940354+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.943217+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.943378+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.946632+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.946767+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.949605+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.949736+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.952572+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.952705+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.955504+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.955635+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.958394+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.958522+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.961267+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.961397+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.964302+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.964431+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.967175+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.967307+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.970055+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.970200+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.972901+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.973027+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.975841+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.975970+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.978752+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.978880+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.981697+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.981838+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.984673+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.984798+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.987943+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.988070+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.991124+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.991269+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.993991+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.994129+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.996893+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.997020+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:49.999733+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:49.999860+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.002641+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.002770+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.005610+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.005737+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.008514+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.008640+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.011354+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.011480+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.014238+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.014367+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.017253+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.017379+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.020241+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.020390+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.023190+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.023318+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.026025+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.026164+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.028892+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.029017+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.031703+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.031829+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.034696+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.034821+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.037643+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.037768+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.040471+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.040599+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.043287+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.043415+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.046364+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.046489+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.049814+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.050013+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.053362+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.053488+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.056291+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.056417+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.059176+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.059335+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.062245+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.062373+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.065075+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.065240+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.067941+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.068065+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.071000+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.071135+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.073878+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.074002+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.077023+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.077170+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.080214+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.080364+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.083218+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.083345+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.087235+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.087390+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.090426+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.090549+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.093431+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.093557+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.096397+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.096520+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.099328+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.099473+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.102332+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.102455+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.105266+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.105391+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.108206+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.108363+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.111042+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.111183+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.113893+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.114015+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.116787+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.116909+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.119618+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.119740+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.122592+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.122715+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.125449+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.125571+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.128319+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.128443+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.131181+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.131320+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.134239+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.134362+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.137151+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.137340+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.140147+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.140307+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.143006+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.143139+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.145943+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.146065+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.148771+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.148894+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.151797+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.151921+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.154689+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.154809+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.157552+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.157675+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.160346+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.160468+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.163129+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.163276+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.165941+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.166061+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.168730+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.168878+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.171481+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.171601+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.174237+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.174372+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.177010+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.177167+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.179730+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.179849+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.182401+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.182522+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.185092+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.185230+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.187958+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.188077+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.191749+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.191876+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.195521+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.195758+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.198573+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.198698+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.201442+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.201563+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.204334+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.204455+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.207569+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.207694+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.210449+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.210571+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.213238+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.213372+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.216005+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.216138+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.218796+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.218917+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.221551+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.221669+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.224284+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.224404+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.227009+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.227141+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.229751+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.229870+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.232782+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.232934+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.235631+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.235752+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.238758+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.238908+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.241847+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.241966+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.244842+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.244960+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.247659+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.247801+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.250767+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.250900+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.253644+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.253762+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.256401+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.256557+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.259311+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.259434+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.262099+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.262256+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.264893+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.265016+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.267933+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.268079+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.270831+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.270953+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.273545+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.273665+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.276276+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.276396+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.279021+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.279156+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.281878+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.281999+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.284726+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.284847+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.287713+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.287833+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.290562+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.290689+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.293333+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.293455+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.296054+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.296189+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.298794+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.298913+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.301495+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.301613+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.304262+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.304392+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.307028+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.307162+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.309809+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.309928+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.312522+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.312642+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.315242+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.315366+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.317950+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.318070+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.320751+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.320870+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.323571+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.323691+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.326392+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.326517+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.329133+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.329259+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.331842+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.331962+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.334655+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.334775+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.337372+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.337523+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.340158+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.340279+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.342810+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.342926+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.345687+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.345805+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.348461+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.348579+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.351263+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.351380+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.353955+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.354070+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.356664+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.356780+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.359448+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.359565+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.362218+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.362343+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.364884+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.365000+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.367538+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.367654+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.370240+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.370357+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.372896+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.373015+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.375549+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.375667+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.378242+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.378359+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.380881+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.380996+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.383516+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.383632+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.386254+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.386376+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.388951+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.389067+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.391799+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.391916+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.394769+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.394912+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.397964+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.398195+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.400948+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.401062+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.403668+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.403783+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.406475+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.406591+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.409152+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.409280+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.412042+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.412172+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.414645+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.414762+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.417236+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.417351+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.419896+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.420011+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.422523+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.422637+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.425100+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.425231+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.427780+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.427896+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.430456+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.430571+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.433149+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.433307+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.435869+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.435980+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.438528+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.438640+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.441139+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.441258+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.443721+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.443865+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.446462+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.446574+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.449164+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.449314+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.452306+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.452423+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.454951+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.455064+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.457550+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.457663+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.460137+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.460258+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.462750+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.462864+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.465366+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.465479+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.468062+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.468198+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.470703+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.470815+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.473250+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.473362+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.475781+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.475893+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.478308+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.478419+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.481006+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.481133+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.483589+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.483700+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.486154+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.486270+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.488749+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.488860+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.491298+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.491408+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.493802+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.493914+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.496390+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.496503+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.499032+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.499159+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.501714+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.501836+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.504379+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.504496+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.506973+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.507085+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.509552+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.509664+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.512127+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.512240+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.514682+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.514791+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.517358+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.517468+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.520242+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.520391+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.522867+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.522997+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.525525+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.525634+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.528049+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.528174+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.530652+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.530764+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.533193+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.533307+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.535845+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.535967+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.538439+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.538549+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.541036+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.541160+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.543528+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.543666+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.546276+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.546389+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.548837+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.548947+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.551551+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.551660+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.554072+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.554207+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.556645+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.556754+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.559218+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.559329+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.561725+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.561832+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.564258+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.564399+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.566811+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.566919+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.569353+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.569474+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.571957+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.572064+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.574453+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.574561+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.577052+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.577178+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.579710+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.579815+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.582263+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.582372+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.584740+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.584853+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.587382+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.587488+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.589904+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.590009+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.592536+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.592643+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.594965+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.595072+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.597463+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.597572+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.599907+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.600013+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.602490+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.602612+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.605073+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.605195+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.607543+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.607650+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.609995+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.610100+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.612526+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.612632+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.614939+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.615044+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.617358+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.617463+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.619814+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.619920+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.622325+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.622435+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.624761+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.624867+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.627268+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.627375+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.629713+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.629819+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.632179+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.632290+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.634718+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.634835+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.637257+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.637363+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.639691+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.639795+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.642178+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.642289+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.644674+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.644779+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.647350+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.647456+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.649750+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.649854+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.652363+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.652468+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.654823+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.654929+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.657286+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.657390+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.659865+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.660005+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.662394+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.662498+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.664816+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.664921+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.667290+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.667407+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.669786+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.669890+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.672214+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.672319+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.674588+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.674691+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.676946+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.677049+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.679369+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.679474+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.681721+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.681823+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.684122+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.684231+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.686507+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.686610+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.688940+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.689042+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.691317+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.691421+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.694013+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.694188+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.697835+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.697953+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.700445+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.700563+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.703023+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.703145+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.705650+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.705756+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.708064+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.708183+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.710517+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.710643+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.712917+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.713019+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.715344+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.715448+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.717725+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.717829+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.720146+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.720255+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.722556+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.722661+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.724983+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.725085+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.727419+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.727523+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.729838+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.729942+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.732283+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.732399+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.734853+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.734956+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.737224+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.737325+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.739539+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.739640+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.741880+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.741982+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.744341+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.744443+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.746870+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.746974+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.749301+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.749403+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.751685+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.751787+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.754179+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.754298+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.756540+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.756642+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.758912+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.759013+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.761335+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.761438+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.763850+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.763966+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.766304+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.766406+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.768659+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.768791+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.770994+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.771092+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.773310+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.773409+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.775638+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.775740+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.777941+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.778041+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.780254+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.780355+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.782561+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.782662+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.784937+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.785044+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.787377+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.787478+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.789930+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.790064+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.792419+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.792555+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.794815+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.794928+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.797292+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.797393+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.799807+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.799926+00:00", "event": "job_done", "version": "1.0.0"}
+{"at": "2026-12-19T17:22:50.802563+00:00", "event": "duplicate_entity", "version": "1.0.0", "outcome": {"status": "handled", "summary": "A2: ticket LR-42 unknown (maximum recursion depth exceeded); no reply possible, no action"}}
+{"at": "2026-12-19T17:22:50.802715+00:00", "event": "job_done", "version": "1.0.0"}

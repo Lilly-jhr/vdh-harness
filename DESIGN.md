@@ -66,9 +66,19 @@ Routing is in `config/routing.yaml` for the build stages. The interview, change-
 ## Checks and how the builder is kept from them
 
 - **Where the checks live.** The examiner works in `$SIMHOURS_WORKDIR/examiner/<product>/`, outside the
-  product workspace. Its checks and gate records are pushed by a second GitHub App (the examiner App), to the
-  separate, private checks repo. The builder process holds no GitHub credentials: the harness makes
-  the product commits itself.
+  product workspace. Its checks are pushed by a second GitHub App (the examiner App,
+  `vdh-examiner-lilly[bot]`) to a separate repo, **`Lilly-jhr/vdh-checks`**: `checks/<product>/checks/*.json`
+  (one file per check; its `covers` field lists the rule ids it tests, and `origin` says whether a model or the
+  harness wrote it) and `checks/<product>/rules.json` (the rules those ids name). The repo was private
+  during the builds and has been public since 2026-12-20T01:48Z. The builder process holds no GitHub
+  credentials: the harness makes the product commits itself.
+- **Gate records.** Each gate writes a summary row to `ledger/gate_records.jsonl` (verdict, checks passed,
+  mutation score, commit) and a full record with every check's trials, failures and the tool calls it observed.
+  The full records of the Friday products are copied to `evidence/products/<product>/gates/`.
+- **Examiner configuration.** The model is set by `examiner_model()` in `harness/stages/services.py`
+  (DashScope `qwen3.6-plus`, or the `VDH_EXAMINE_*` settings). The gate's settings are `GateConfig` in
+  `harness/examiner/gate.py`: money checks run k = 3 times, at most 40 mutants, minimum mutation score 0.80
+  (advisory), and model-written checks advisory (`model_checks_advisory = True`).
 - **The builder jail.** The builder runs in `bwrap` with `--unshare-all --clearenv`. The only writable
   bind is the product workspace. `/usr` and `/etc` are read-only, `/tmp` is a fresh tmpfs, and the
   examiner directory, the checks repo and `.env` are not mounted.
@@ -85,9 +95,11 @@ Routing is in `config/routing.yaml` for the build stages. The interview, change-
   so no network or subprocess.
 - **Mutation testing.** The gate plants bugs in the domain code and records which ones the checks catch
   (`ledger/mutation_runs.jsonl`).
-- **What blocks a release.** A failing money, repeat, injection or boundary check blocks it. Checks
-  written by the model advise and feed back to the builder, but do not block. In rehearsal they were
-  often wrong, as CLAIMS.md says.
+- **What blocks a release.** A failing money, repeat, injection or boundary check written by the harness
+  blocks it. Checks written by the model advise and feed back to the builder, but do not block; in
+  rehearsal they were often wrong, as CLAIMS.md says. A harness-written check is built on top of one
+  model-written scenario; if that scenario fails too, the harness check is set aside. In run 4 that set
+  aside every harness money check (CLAIMS.md, Known gaps).
 - **Verdicts.** `release`, `release_degraded` (blocking checks pass but advisory ones fail on the last
   loop) or `reject`.
 

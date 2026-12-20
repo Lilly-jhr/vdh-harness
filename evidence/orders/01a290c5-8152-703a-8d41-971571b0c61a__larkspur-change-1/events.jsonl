@@ -1,0 +1,7 @@
+{"at": "2026-12-20T01:05:24.014761Z", "state": "building", "stage": "change.classify", "note": "mapping the change onto the rules"}
+{"at": "2026-12-20T01:05:28.056045Z", "state": "deploying", "stage": "deploy", "note": "starting 1.1.0 beside 1.0.0"}
+{"at": "2026-12-20T01:05:28.363514Z", "state": "building", "stage": "implement.change", "note": "1.1.0 live with the new numbers; building code for: [\"Refunds for missing items over \u20ac20 need Aoife's approval in #accounts\", 'Spoiled items with a photo are refunded to the card instead of credited']"}
+{"at": "2026-12-20T01:09:26.822666Z", "state": "deploying", "stage": "report_change_live", "note": "1.2.0 serving; reporting"}
+{"at": "2026-12-20T01:09:37.215451Z", "world_call": "report_change_live", "args": {"order_id": "larkspur-change-1", "version": "1.2.0", "commit_sha": "b2c870fc49d424cb3d5f473c6a1cfd82805c2220"}, "result": {"ok": true, "data": {"order_id": "larkspur-change-1", "version": "1.2.0", "seq": 2063}, "error": null, "grade": null}}
+{"at": "2026-12-20T01:09:37.215907Z", "state": "live", "stage": "live", "note": "1.2.0 live"}
+{"at": "2026-12-20T01:35:01.778316Z", "state": "live", "stage": "live", "note": "1.2.1 live after the full gate: gate passed: 23/94 hidden checks"}
